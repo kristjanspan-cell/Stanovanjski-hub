@@ -1,0 +1,365 @@
+/* Izracuni za Stanovanjski HUB. Prenos formul iz Excel zvezkov (Stanovanje_in_kredit, stanje 4. 12. 2026).
+   Ciste funkcije: brez DOM. Testi: node hub/test_calc.js */
+(function (root) {
+  "use strict";
+
+  // PMT kot v Excelu: r = mesecna mera (decimalno), n = st. mesecev, pv = znesek. Vrne pozitiven obrok.
+  function pmt(r, n, pv) {
+    if (n <= 0) return 0;
+    return r === 0 ? pv / n : pv * r / (1 - Math.pow(1 + r, -n));
+  }
+  function nper(r, pay, bal) {
+    return r === 0 ? bal / pay : -Math.log(1 - bal * r / pay) / Math.log(1 + r);
+  }
+  // Excel RATE(n, -pay, pv): mesecna mera, pri kateri obrok pay odplaca pv v n mesecih.
+  function rate(n, pay, pv) {
+    if (pay * n <= pv) return null;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 200; i++) {
+      const mid = (lo + hi) / 2;
+      if (pmt(mid, n, pv) > pay) hi = mid; else lo = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  /* ---------------- 1. Kalkulator kredita (Kalkulator_kredit_stanovanje.xlsx) ---------------- */
+  function kredit(v) {
+    const ok = v.cena > 0 && v.polog >= 0 && v.polog <= 1;
+    const polog = ok ? v.cena * v.polog : 0;
+    const loan = ok ? v.cena - polog : 0;
+    const z = (x) => +x || 0;
+    const offers = v.ponudbe.map((p) => {
+      const valid = p.ime && p.om >= 0 && p.doba >= 5 && p.doba <= 35 && Number.isInteger(p.doba) && ok;
+      const obrok = valid ? pmt(p.om / 100 / 12, p.doba * 12, loan) : null;
+      const mes = valid ? obrok + z(p.vodenje) + z(p.paket) : null;     // kar gre banki vsak mesec
+      const enkratno = z(p.cenitev) + z(p.odobritev);
+      return { ime: p.ime, om: p.om, doba: p.doba, obrok, vodenje: z(p.vodenje), paket: z(p.paket), cenitev: z(p.cenitev),
+        odobritev: z(p.odobritev), cenitevManjka: p.cenitev == null || p.cenitev === "", mes, enkratno,
+        obresti: valid ? obrok * p.doba * 12 - loan : null,
+        stroski: valid ? (z(p.vodenje) + z(p.paket)) * p.doba * 12 + enkratno : null,
+        vrnes: valid ? mes * p.doba * 12 + enkratno : null };
+    });
+    const sel = offers[v.izbrana] && offers[v.izbrana].obrok != null ? offers[v.izbrana] : null;
+    const ostali = v.stroski.reduce((s, c) => s + z(c.znesek), 0);
+    // kreditna sposobnost: povprecje 13 placilnih list (neto + malica + prevoz + regres enkrat v 13 mesecih)
+    const MIN_OD = 845, OTROK = 299.38, ODRASEL = 507.43;
+    const placniki = (v.placniki || []).map((x) => ({ ime: x.ime, povp: z(x.neto) + z(x.malica) + z(x.prevoz) + z(x.regres) / 13 }));
+    const prihodek = placniki.length ? placniki.reduce((s, x) => s + x.povp, 0) : z(v.prihodek);
+    const k = placniki.filter((x) => x.povp > 0).length || (prihodek > 0 ? 1 : 0);
+    const vzdrz = z(v.otroci) * OTROK + z(v.odrasli) * ODRASEL;
+    const polovica = prihodek / 2, ostaneMin = prihodek - MIN_OD * k - vzdrz;
+    const maxBreme = Math.max(0, Math.min(polovica, ostaneMin) - z(v.obstojeci));
+    const ocena = z(v.ocena) || v.cena;
+    const res = { polog, loan, offers, sel, ostali, prihodek, k, vzdrz, polovica, ostaneMin, maxBreme, placniki,
+      omejitev: polovica <= ostaneMin ? "polovica" : "minimum",
+      ltvMax: 0.8 * ocena, ltvOk: loan <= 0.8 * ocena + 0.5, pologOk: v.polog >= 0.2 - 1e-9, ocena };
+    if (!sel) return res;
+    const r = sel.om / 100, n = sel.doba;
+    res.obrok = sel.obrok;
+    res.mes = sel.mes;
+    res.obresti = sel.obresti;
+    res.vrnes = sel.vrnes;
+    res.gotovina = polog + sel.enkratno + z(v.notar);
+    res.breme = sel.obrok + sel.vodenje;           // vodenje se vracuna v obrok
+    res.sposoben = prihodek > 0 ? res.breme <= maxBreme + 0.005 : null;
+    res.maxKredit = maxBreme > sel.vodenje ? (maxBreme - sel.vodenje) / pmt(r / 12, n * 12, 1) : 0;
+    res.skupaj = sel.mes + ostali;
+    res.ostane = prihodek > 0 ? prihodek - res.skupaj : null;
+    res.delez = prihodek > 0 ? res.breme / prihodek : null;
+    // kaj ce (koraki kot v Excelu: 0,5 o.t., 5 let, 10.000 EUR)
+    res.omGor = pmt((r + 0.005) / 12, n * 12, loan) - sel.obrok;
+    if (n - 5 >= 2) {
+      res.krajsaObrok = pmt(r / 12, (n - 5) * 12, loan);
+      res.krajsaObresti = res.krajsaObrok * (n - 5) * 12 - loan;
+    }
+    res.na10k = pmt(r / 12, n * 12, 10000);
+    // mreza: obrestna mera x doba
+    res.mreza = {
+      dobe: [-2, -1, 0, 1, 2].map((k) => n + 5 * k).map((d) => (d >= 5 && d <= 35 ? d : null)),
+      mere: [-2, -1, 0, 1, 2].map((k) => r + 0.005 * k).map((x) => (x < -1e-7 ? null : Math.max(0, x))),
+    };
+    res.mreza.obroki = res.mreza.mere.map((m) => res.mreza.dobe.map((d) => (m == null || d == null ? null : pmt(m / 12, d * 12, loan))));
+    // po letih: kumulativno glavnica in obresti
+    let bal = loan; const leta = []; let cg = 0, co = 0;
+    for (let y = 1; y <= n; y++) {
+      let oy = 0, gy = 0;
+      for (let m = 0; m < 12; m++) { const i = bal * r / 12; oy += i; gy += sel.obrok - i; bal -= sel.obrok - i; }
+      cg += gy; co += oy; leta.push({ leto: y, glavnica: cg, obresti: co, dolg: Math.max(0, bal), oy, gy });
+    }
+    res.leta = leta;
+    res.delezObresti1 = leta[0].oy / (12 * sel.obrok);
+    res.delezObrestiZadnje = leta[n - 1].oy / (12 * sel.obrok);
+    res.sredina = Math.floor(n / 2);
+    res.dolgSredina = leta[res.sredina - 1] ? leta[res.sredina - 1].dolg : 0;
+    return res;
+  }
+
+  /* ---------------- 2. Primerjava ponudb bank (primerjava_kreditov.xlsx, list Pregled) ---------------- */
+  function ratePath(o, m, shift) {
+    if (m <= o.fiksnoM) return o.fiksna / 100;
+    return Math.max(o.euribor + (shift || 0), 0) / 100 + o.pribitek / 100;
+  }
+  function mesecniStroski(o) { return o.vodenje + o.paket * o.paketov; }
+  // Brez izrednih odplacil (list A_): anuiteta ob 1. mesecu in ob spremembi OM na preostalo dobo.
+  function nacrt(o, loan, shift) {
+    const rows = []; let bal = loan, pay = 0, prev = null;
+    for (let m = 1; m <= o.dobaM; m++) {
+      const r = ratePath(o, m, shift);
+      if (m === 1 || r !== prev) pay = pmt(r / 12, o.dobaM - m + 1, bal);
+      const i = bal * r / 12, pr = pay - i;
+      const fee = mesecniStroski(o) + (m <= o.premijaM ? o.premija : 0);
+      rows.push({ m, r, open: bal, pay, int: i, fee });
+      bal -= pr; prev = r;
+    }
+    return rows;
+  }
+  // Z izrednimi odplacili (list P_): polovica letnega zneska vsakih 6 mesecev, obrok ostane, doba se skrajsa.
+  function nacrtIzredno(o, loan, letno) {
+    let bal = loan, pay = 0, prev = null, months = 0, int = 0, fees = 0, pfee = 0;
+    for (let m = 1; m <= o.dobaM; m++) {
+      if (bal <= 0.005) break;
+      const r = ratePath(o, m, 0);
+      if (m === 1) pay = pmt(r / 12, o.dobaM, bal);
+      else if (r !== prev) pay = pmt(r / 12, Math.min(o.dobaM - m + 1, Math.ceil(nper(prev / 12, pay, bal) - 1e-9)), bal);
+      const i = bal * r / 12, p = Math.min(pay, bal + i), pr = p - i;
+      const ex = m % 6 === 0 ? Math.max(0, Math.min(letno / 2, bal - pr)) : 0;
+      months++; int += i;
+      fees += mesecniStroski(o) + (m <= o.premijaM ? o.premija : 0);
+      if (m <= o.fiksnoM) pfee += o.predcasno / 100 * ex;
+      bal = bal - pr - ex; prev = r;
+    }
+    return { months, int, fees: fees + pfee, pfee };
+  }
+  const NUM = ["fiksna", "fiksnoM", "dobaM", "euribor", "pribitek", "odobritev", "cenitev", "vodenje", "paket", "paketov", "premija", "premijaM", "predcasno"];
+  function opisPonudbe(o) {
+    const fx = (x) => String(+(+x).toFixed(3)).replace(".", ",");
+    if (o.fiksnoM >= o.dobaM) return `fiksna ${fx(o.fiksna)} % vso dobo`;
+    if (o.fiksnoM > 0) return `${fx(o.fiksna)} % fiksno ${fx(o.fiksnoM / 12)} let, nato EURIBOR + ${fx(o.pribitek)} %`;
+    return `spremenljiva: EURIBOR + ${fx(o.pribitek)} %`;
+  }
+  function ponudbe(v) {
+    const out = v.ponudbe.map((raw) => {
+      const o = { ...raw }; NUM.forEach((k) => { o[k] = +o[k] || 0; }); o.dobaM = Math.round(o.dobaM); o.fiksnoM = Math.round(o.fiksnoM);
+      const okRate = o.fiksnoM >= o.dobaM ? raw.fiksna != null && raw.fiksna !== "" : raw.pribitek != null && raw.pribitek !== "";
+      if (!(o.dobaM >= 12 && o.dobaM <= 480 && okRate && v.kredit > 0)) return { ime: raw.ime, invalid: true };
+      const once = o.odobritev + o.cenitev;
+      const rows = nacrt(o, v.kredit, 0);
+      const int = rows.reduce((s, x) => s + x.int, 0);
+      const fees = rows.reduce((s, x) => s + x.fee, 0);
+      const r = {
+        ime: o.ime, opis: opisPonudbe(o),
+        gotovina: v.cena - v.kredit + once + v.notar, banka: once,
+        m1: rows[0].pay + rows[0].fee, obrok1: rows[0].pay, stroski1: rows[0].fee,
+        obresti: int, stroski: fees + once, preplacilo: int + fees + once,
+      };
+      const after = o.fiksnoM > 0 && o.fiksnoM < o.dobaM ? rows[o.fiksnoM] : null;
+      r.fiksnaVsa = !after;
+      r.vrsta = o.fiksnoM >= o.dobaM ? "fiksna" : o.fiksnoM > 0 ? "kombinirana" : "spremenljiva";
+      r.mPo = after ? after.pay + after.fee : rows[Math.min(120, rows.length - 1)].pay + rows[Math.min(120, rows.length - 1)].fee;
+      if (after) r.mPoPlus2 = pmt((Math.max(o.euribor + 2, 0) + o.pribitek) / 100 / 12, o.dobaM - o.fiksnoM, after.open) + after.fee;
+      if (v.izredno > 0) {
+        const x = nacrtIzredno(o, v.kredit, v.izredno);
+        r.izr = { preplacilo: x.int + x.fees + once, leta: x.months / 12, months: x.months, pfee: x.pfee };
+      }
+      return r;
+    });
+    const ok = out.filter((x) => !x.invalid);
+    const best = (k) => (ok.length ? Math.min(...ok.map(k)) : null);
+    return { ponudbe: out, veljavne: ok, min: {
+      gotovina: best((x) => x.gotovina), m1: best((x) => x.m1), mPo: best((x) => x.mPo),
+      preplacilo: best((x) => x.preplacilo), izr: v.izredno > 0 ? best((x) => x.izr.preplacilo) : null } };
+  }
+
+  /* ---------------- 3. Produkti banke (Flat_Calculator.xlsx, list Produkti banke) ---------------- */
+  // Skriti mesecni nacrt: stanje_t = max(0, stanje*(1+r) - obrok - [t mod 6 = 0] * X/2), 480 mesecev.
+  function sched(ratePct, years, loan, X) {
+    const n = years * 12, pay = pmt(ratePct / 1200, n, loan);
+    let b = loan, cnt = 0, sum = 0;
+    for (let t = 0; t < 480; t++) {
+      if (b > 0.005) { cnt++; sum += b; }
+      b = b <= 0.005 ? 0 : Math.max(0, b * (1 + ratePct / 1200) - pay - (((t + 1) % 6 === 0) ? X / 2 : 0));
+    }
+    return { months: cnt, interest: ratePct / 1200 * sum, pay };
+  }
+  function produkti(v) {
+    const n = v.doba * 12, base = pmt(v.om / 1200, n, v.kredit), X = v.izredno || 0;
+    const sb = X > 0 ? sched(v.om, v.doba, v.kredit, X) : null;
+    const s01 = X > 0 ? sched(v.om - 0.1, v.doba, v.kredit, X) : null;
+    const prag = X > 0 ? (sb.interest - s01.interest) / s01.months : base - pmt((v.om - 0.1) / 1200, n, v.kredit);
+    const rows = v.produkti.map((p, idx) => ({ ...p, idx })).filter((p) => p.ime || p.cena || p.znizanje).map((p) => {
+      if (!(p.znizanje > 0) && p.znizanje !== 0) return { ...p };
+      let prihranek;
+      if (X > 0) { const s = sched(v.om - p.znizanje, v.doba, v.kredit, X); prihranek = (sb.interest - s.interest) / s.months; }
+      else prihranek = base - pmt((v.om - p.znizanje) / 1200, n, v.kredit);
+      // ze = kar za tak produkt ze zdaj placujes drugje (npr. avtomobilsko zavarovanje): to ni dodaten strosek
+      const dodatno = (+p.cena || 0) - Math.min(+p.ze || 0, +p.cena || 0);
+      const neto = dodatno - prihranek;
+      // vzamem: "auto" = samo ce se splaca, "da" = vedno (npr. obvezno zavarovanje), "ne" = nikoli
+      const vz = p.vzamem === "da" || p.vzamem === "ne" ? p.vzamem : "auto";
+      return { ...p, vzamem: vz, prihranek, dodatno, neto, da: neto < 0, izbran: vz === "da" || (vz === "auto" && neto < 0) };
+    });
+    const paket = (set) => { const cut = set.reduce((s, r) => s + (+r.znizanje || 0), 0), cena = set.reduce((s, r) => s + (+r.cena || 0), 0), dod = set.reduce((s, r) => s + r.dodatno, 0);
+      const om = v.om - cut, obrok = pmt(om / 1200, n, v.kredit), mes = obrok + cena + v.drugi;
+      return { om, obrok, cena, dodatno: dod, mesecno: mes, skupaj: mes * n + v.enkratni, razlika: obrok + dod - base }; };
+    const izb = paket(rows.filter((r) => r.izbran)), opt = paket(rows.filter((r) => r.da)), brez = paket([]);
+    const omKoncna = izb.om, obrokK = izb.obrok, cena = izb.cena, dodatno = izb.dodatno, mesecno = izb.mesecno, skupaj = izb.skupaj;
+    const razlika = izb.razlika; // na mesec vs brez produktov (kar ze placujes drugje ni dodaten strosek)
+    const res = { dodatno, base, korak01: base - pmt((v.om - 0.1) / 1200, n, v.kredit), prag, rows, omKoncna, obrokK, cenaDa: cena, mesecno, skupaj, razlika, opt, brez,
+      prisiljeni: rows.some((r) => r.vzamem !== "auto") };
+    if (X > 0) {
+      const sf = sched(omKoncna, v.doba, v.kredit, X);
+      res.izr = { months: sf.months, skupaj: v.kredit + sf.interest + (cena + v.drugi) * sf.months + v.enkratni };
+      res.izr.prihranek = skupaj - res.izr.skupaj;
+    }
+    return res;
+  }
+
+  /* ---------------- 4. Prenova: kredit ali varcevanje (list Kredit ali lastna sredstva) ---------------- */
+  function prenovaCore(L, rPct, years, S, retPct, I, c) {
+    const n = years * 12, H = 180, iL = rPct / 1200, i = Math.pow(1 + retPct / 100, 1 / 12) - 1, vv = 1 / (1 + i);
+    const a = (k) => (i === 0 ? k : (1 - Math.pow(vv, k)) / i);
+    const P = pmt(iL, n, L), out = P + c, sok = S > 0, ok = sok && S >= out - 1e-6;
+    const m = sok ? Math.ceil(L / S - 1e-9) : 0, left = sok ? m * S - L : 0;
+    const an = a(n), am = a(m), aH = a(H), gH = Math.pow(1 + i, H);
+    const Bc = S * am - left * Math.pow(vv, m), Ac = out * an + I;
+    return { n, H, i, vv, a, P, out, sok, ok, m, left, an, am, aH, gH, Bc, Ac,
+      D: (Bc - Ac) * gH,
+      AF: ((S - out) * an + S * (aH - an) - I) * gH,
+      BF: m > H ? 0 : (S * (aH - am) + left * Math.pow(vv, m)) * gH,
+      Ain: H * S - out * n - I, Bin: H * S - L, Aren: out * n + I, cost: out * n + I - L };
+  }
+  function prenova(v) {
+    const L = v.znesek, S = v.mesecno, I = v.zavarovanje, c = v.stroski;
+    const k = prenovaCore(L, v.om, v.doba, S, v.donos, I, c);
+    const res = { ...k };
+    delete res.a;
+    if (!k.sok) return res;
+    // stanje v S&P 500 po mesecih (vplacila ob koncu meseca), za graf
+    const potA = [-I], potB = [0]; let bA = -I, bB = 0;
+    for (let t = 1; t <= k.H; t++) {
+      bA = bA * (1 + k.i) + (t <= k.n ? S - k.out : S);
+      bB = bB * (1 + k.i) + (t < k.m ? 0 : t === k.m ? k.m * S - L : S);
+      potA.push(bA); potB.push(bB);
+    }
+    res.potA = potA; res.potB = potB;
+    res.vlozA1 = S - k.out; // mesecno v S&P, dokler odplacujes kredit
+    // meja OM
+    const Pstar = (k.Bc - I) / k.an - c;
+    if (Pstar * k.n <= L * (1 + 1e-12)) res.mejaOM = -1;
+    else { const r = rate(k.n, Pstar, L); res.mejaOM = r == null ? -2 : r * 1200; }
+    // meja mesecnega zneska: D(S) = 0, bisekcija med obrokom in max(L, obrok)
+    const dS = (x) => { const mm = Math.ceil(L / x - 1e-9); return x * k.a(mm) - (mm * x - L) * Math.pow(k.vv, mm) - k.Ac; };
+    let lo = k.out, hi = Math.max(L, k.out);
+    if (dS(hi) < 0) res.mejaS = -1;
+    else { for (let t = 0; t < 60; t++) { const mid = (lo + hi) / 2; if (dS(mid) >= 0) hi = mid; else lo = mid; } res.mejaS = (lo + hi) / 2; }
+    // meja zneska kredita (stroski rastejo sorazmerno z zneskom)
+    const kappa = k.Ac / L;
+    if (k.vv <= kappa) res.mejaL = -1;
+    else {
+      const dL = (x) => { const mm = Math.ceil(x / S - 1e-9); return S * k.a(mm) - (mm * S - x) * Math.pow(k.vv, mm) - kappa * x; };
+      let a = S, b = S * L / k.out;
+      for (let t = 0; t < 60; t++) { const mid = (a + b) / 2; if (dL(mid) > 0) a = mid; else b = mid; }
+      res.mejaL = (a + b) / 2;
+    }
+    return res;
+  }
+
+  /* ---------------- 5. Primerjava dveh stanovanj (list Calculator) ---------------- */
+  function stanovanji(v) {
+    const g = v.skupno;
+    // provizija agencije je po stanovanju (vsaka agencija ima svojo); starejsi vnosi: agencija da/ne + skupna provizija
+    const prov = (s) => (s.provizija != null && s.provizija !== "" ? +s.provizija || 0 : s.agencija ? +g.agencija || 0 : 0);
+    const agFee = (s) => prov(s) / 100 * (1 + (+g.ddv || 0) / 100);
+    const per = v.stanovanji.map((s) => {
+      const polog = s.cena * (1 - g.ltv / 100);
+      const davek = s.cena * s.davek / 100;
+      const agencija = s.cena * agFee(s);
+      const notar = s.cena * g.notar / 100 + g.banka;
+      const gotovina = polog + davek + agencija + notar + s.prenova;
+      const razlika = g.denar - gotovina;
+      const loan = s.cena * g.ltv / 100 + (s.manjkajociVKredit ? Math.abs(razlika) : 0);
+      const obrok = pmt(g.om / 100 / 12, g.doba * 12, loan);
+      // povracilo stroskov prevoza od delodajalca: €/mes na km razdalje (iz tvoje placilne liste), odsteje se od prevoza
+      const km = +s.km || 0, povracilo = km * (+g.povracilo || 0);
+      const mesecno = obrok + s.stroski + s.prevoz - povracilo;
+      const maxCena = Math.max(0, (g.denar - g.banka - s.prenova) / (1 - g.ltv / 100 + s.davek / 100 + agFee(s) + g.notar / 100));
+      // manjkajoci denar (ce ga ne das v stanovanjski kredit): dodatni potrosniski kredit ali varcevanje
+      const manjka = s.manjkajociVKredit ? 0 : Math.max(0, -razlika);
+      const dOm = +g.dodatniOm || 0, dLet = Math.min(7, Math.max(1, Math.round(+g.dodatniDoba || 7)));
+      const dObrok = manjka > 0 ? pmt(dOm / 1200, dLet * 12, manjka) : 0;
+      const dObresti = manjka > 0 ? dObrok * dLet * 12 - manjka : 0;
+      const varcujem = +g.varcujem || 0, mesecevVarcevanja = manjka > 0 && varcujem > 0 ? Math.ceil(manjka / varcujem) : null;
+      const m2 = +s.m2 || 0, voznja = +s.voznja || 0;
+      const ocene = Object.values(s.ocene || {}).map(Number).filter((x) => x >= 1 && x <= 10);
+      return { ...s, provizija: prov(s), polog, davek: davek, agencija, notar, gotovina, razlika, loan, obrok, mesecno, maxCena,
+        dosegljivo: razlika >= -0.5, manjka, dObrok, dObresti, dLet, mesecnoZacetek: mesecno + dObrok, mesecevVarcevanja,
+        cenaM2: m2 ? s.cena / m2 : null, mesecnoM2: m2 ? mesecno / m2 : null, urVoznje: voznja ? (voznja * 21) / 60 : null,
+        ocena: ocene.length ? ocene.reduce((x, y) => x + y, 0) / ocene.length : null, km, povracilo,
+        // vse, kar placas v dobi stanovanjskega kredita: gotovina ob nakupu (tudi tisti del, ki ga das iz dodatnega kredita), obresti dodatnega kredita, vsi mesecni stroski
+        skupaj: gotovina + dObresti + mesecno * 12 * g.doba };
+    });
+    const [A, B] = per;
+    const naEvro = pmt(g.om / 100 / 12, g.doba * 12, 1) * g.ltv / 100;
+    return { A, B, naEvro, mejaA: naEvro ? A.cena + (B.mesecno - A.mesecno) / naEvro : null,
+      mejaB: naEvro ? B.cena - (B.mesecno - A.mesecno) / naEvro : null, prevozNaCeno: naEvro ? Math.abs(B.prevoz - A.prevoz) / naEvro : null };
+  }
+
+
+  /* ---------------- 6. Odplacevanje kredita (dnevnik) ---------------- */
+  // datumi kot "YYYY-MM-DD" (lokalno); k-ti obrok (1..) zapade k-1 mesecev po prvem obroku, dan omejen na dolzino meseca
+  function ymd(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || "")); return m ? [+m[1], +m[2], +m[3]] : null; }
+  function zapadlost(start, k) {
+    const d = ymd(start); if (!d) return null;
+    let y = d[0], mo = d[1] - 1 + (k - 1); y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12;
+    const last = new Date(y, mo + 1, 0).getDate();
+    return `${y}-${String(mo + 1).padStart(2, "0")}-${String(Math.min(d[2], last)).padStart(2, "0")}`;
+  }
+  function odplacilo(v, danes) {
+    const z = (x) => +x || 0, L = z(v.znesek), n = Math.round(z(v.doba) * 12), r = z(v.om) / 1200, fee = z(v.stroski);
+    if (!(L > 0 && n > 0 && ymd(v.zacetek))) return { ok: false };
+    const pay = pmt(r, n, L);
+    // izredna odplacila: pristejemo jih obroku, ki je zadnji zapadel do datuma (obrok ostane, doba se skrajsa)
+    const extra = {};
+    (v.izredna || []).forEach((e) => { if (!(z(e.znesek) > 0) || !ymd(e.datum)) return; let k = 1; while (k < n && zapadlost(v.zacetek, k + 1) <= e.datum) k++; extra[k] = (extra[k] || 0) + z(e.znesek); });
+    const rows = []; let bal = L;
+    for (let k = 1; k <= n && bal > 0.005; k++) {
+      const i = bal * r, p = Math.min(pay, bal + i), pr = p - i, ex = Math.min(extra[k] || 0, bal - pr);
+      bal = bal - pr - ex;
+      rows.push({ k, datum: zapadlost(v.zacetek, k), obrok: p, obresti: i, glavnica: pr, izredno: ex, stroski: fee, stanje: Math.max(0, bal) });
+    }
+    // brez izrednih (za primerjavo)
+    let b0 = L, int0 = 0; for (let k = 1; k <= n; k++) { const i = b0 * r; int0 += i; b0 -= pay - i; }
+    const done = rows.filter((x) => x.datum <= danes), m = done.length, sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+    const res = { ok: true, n, pay, rows, m, nDej: rows.length,
+      placano: sum(done, (x) => x.obrok + x.izredno + x.stroski), obresti: sum(done, (x) => x.obresti), glavnica: sum(done, (x) => x.glavnica + x.izredno),
+      stroski: sum(done, (x) => x.stroski), izredno: sum(done, (x) => x.izredno), dolg: m ? done[m - 1].stanje : L,
+      naslednji: rows[m] || null, konec: rows.length ? rows[rows.length - 1].datum : null,
+      obrestiSkupaj: sum(rows, (x) => x.obresti), obrestiBrezIzrednih: int0 };
+    res.obrestiSe = res.obrestiSkupaj - res.obresti;
+    res.prihranekIzredna = int0 - res.obrestiSkupaj;
+    res.mesecevManj = n - rows.length;
+    // primerjava s spremenljivo: EURIBOR + pribitek, mera se nastavi vsakih 6 mesecev, anuiteta se preracuna na preostalo dobo
+    const eu = (v.euribor || []).filter((e) => /^\d{4}-\d{2}$/.test(e.mesec) && e.v !== null && e.v !== "" && isFinite(+e.v)).map((e) => ({ mesec: e.mesec, v: +e.v })).sort((a, b) => (a.mesec < b.mesec ? -1 : 1));
+    if (eu.length && v.pribitek !== null && v.pribitek !== "" && isFinite(+v.pribitek)) {
+      const euZa = (ym) => { let x = eu[0].v; for (const e of eu) if (e.mesec <= ym) x = e.v; return x; };
+      let bv = L, payv = 0, rv = null; const vr = [];
+      for (let k = 1; k <= Math.min(m, n); k++) {
+        const reset = (k - 1) % 6 === 0;
+        if (reset) { const nr = (Math.max(0, euZa(rows[k - 1].datum.slice(0, 7))) + z(v.pribitek)) / 1200; if (nr !== rv) { rv = nr; payv = pmt(rv, n - k + 1, bv); } }
+        const i = bv * rv; bv -= payv - i;
+        vr.push({ k, datum: rows[k - 1].datum, mera: rv * 1200, obrok: payv, obresti: i });
+      }
+      const nowEu = euZa(danes.slice(0, 7));
+      res.var = { rows: vr, obresti: sum(vr, (x) => x.obresti), placano: sum(vr, (x) => x.obrok), meraZdaj: Math.max(0, nowEu) + z(v.pribitek), euriborZdaj: nowEu,
+        obrokZdaj: vr.length ? vr[vr.length - 1].obrok : pmt((Math.max(0, nowEu) + z(v.pribitek)) / 1200, n, L) };
+      // brez izrednih odplacil pri obeh, da je primerjava posteno enaka: razlika samo v obrestih na isti obrok
+      res.var.razlika = res.var.placano - sum(done, (x) => x.obrok); // + = spremenljiva bi stala vec
+      res.var.razlikaObresti = res.var.obresti - res.obresti;
+    }
+    return res;
+  }
+
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, zapadlost };
+  if (typeof module !== "undefined") module.exports = api;
+  root.Calc = api;
+})(typeof window !== "undefined" ? window : globalThis);

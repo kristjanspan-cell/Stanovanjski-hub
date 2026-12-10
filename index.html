@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stanovanjski HUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a family's money desk, calm and exact
+   IDEA a bank's printed rate sheet: ruled rows, one big figure per answer
+   PICTURE each tool's live answer drawn large beside its inputs; home = five answer cards
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 leads, claret #b4232c for "more expensive"
+   TYPE Spectral 600 for titles and big figures, Inter for everything else
+   LAYOUT laptop: inputs left, answer right; phone: title, answer, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5d5853,#a3a2b5);--line:light-dark(#e3e0dc,#2a2c40);--soft:light-dark(#f4f3f1,#161829);--acc:light-dark(#1d2bd8,#8f9bff);--accs:light-dark(#e8eafc,#1c2150);--bad:light-dark(#b4232c,#ff8a8f);--bads:light-dark(#fbe9ea,#3a1a20);--inp:light-dark(#fff6cc,#262a44);--inpl:light-dark(#c9a400,#e0c15a)}
+:root{--acc-soft:color-mix(in srgb,var(--acc) 45%,transparent);--on-acc:color-mix(in srgb,var(--bg) 82%,transparent);--on-acc-bg:color-mix(in srgb,var(--bg) 20%,transparent);--ok:light-dark(#12a150,#51cf66);--c-int:light-dark(#e8590c,#ff922b);--c-fee:light-dark(#f59f00,#fcc419);--track:light-dark(#e9ebf3,#262a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:Spectral,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:22px;margin:0 0 10px}
+p{margin:0 0 10px}
+.lead{color:var(--mute);max-width:62ch;margin-top:10px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between}
+.save{font-size:13px;color:var(--mute)}
+a{color:var(--acc)}
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:24px}
+.tile{display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--bg);transition:border-color .15s,transform .15s}
+.tile:hover,.tile:focus-visible{border-color:var(--acc);transform:translateY(-2px)}
+.tile b{font-size:18px}
+.tile .big{font-size:clamp(30px,3.6vw,40px);color:var(--acc);margin-top:6px}
+.tile small{color:var(--mute);font-size:14px}
+.tile .go{margin-top:auto;padding-top:10px;color:var(--acc);font-weight:600;font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start;margin-top:20px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:18px}
+.res{background:var(--soft);border-color:transparent}
+@media(min-width:901px){.res{position:sticky;top:12px}}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+.blk{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.blk:first-child{border-top:0;padding-top:0;margin-top:0}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font:700 18px/1.2 Inter,system-ui,sans-serif;margin:0 0 12px}
+.sh span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--bg);font-size:14px;flex:none}
+.sh small{font-weight:400;font-size:14px;color:var(--mute);flex-basis:100%;padding-left:36px}
+.g{display:grid;gap:10px 12px;align-items:end}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lf label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lf select{width:100%;min-height:44px;font:600 16px Inter,system-ui,sans-serif;border:1.5px solid var(--inpl);background:var(--inp);color:var(--ink);border-radius:6px;padding:0 10px}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.offer{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.offer.on{border:2px solid var(--acc);padding:11px;background:var(--accs)}
+.oh{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.oh input.name{flex:1;font-weight:700;font-size:17px}
+.g+.g{margin-top:10px}
+[hidden]{display:none!important}
+.ofoot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.ofoot .of{margin:0}
+.del{flex:none;background:none;border:0;min-height:32px;padding:0 2px;color:var(--mute);font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.del:hover{color:var(--bad)}
+.choose{flex:none;white-space:nowrap;padding:0 12px}
+.offer.on .choose{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.of{font-size:14px;color:var(--mute)}
+.of b{color:var(--ink)}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) 9em 36px;gap:8px;align-items:center;margin-bottom:8px}
+.offer.off{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;font-weight:500;font-size:14px}
+details.more{margin-top:6px}
+details.proc summary{cursor:pointer;list-style:none}
+details.proc summary::-webkit-details-marker{display:none}
+details.proc[open] summary small{display:none}
+details.more summary{min-height:40px;font-size:14px}
+.pdfbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0}
+button.primary{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.a4{--ink:#141729;--mute:#6b6f80;--line:#e6e8f0;--soft:#f4f5fa;--acc:#2f3ae0;--accs:#eceefd;--bad:#e03131;--bads:#fdecec;--inp:#fff;--inpl:#d9dce8;--bg:#fff;color-scheme:light;width:794px;min-height:1123px;margin:0 auto 20px;background:#fff;color:var(--ink);padding:0 0 18px;font:12px/1.35 Inter,system-ui,sans-serif;box-shadow:0 2px 18px rgba(0,0,0,.25)}
+.a4 .a4top{display:flex;justify-content:space-between;align-items:center;background:var(--acc);color:#fff;padding:10px 24px}
+.a4 .a4top b{display:block;font:600 22px/1.1 Spectral,Georgia,serif}
+.a4 .a4top span{font-size:11px;opacity:.85}
+.a4 .a4top .dd{font-size:12px;font-weight:600;opacity:1;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px}
+.a4 #form,.a4 #res{padding:0 22px}
+.a4 .dpanel{background:var(--soft);border-radius:10px;padding:7px 10px 8px;margin-top:10px}
+.a4 .dtitle,.a4 .ct{font-size:10.5px;font-weight:700;color:var(--mute);letter-spacing:.02em;margin-bottom:4px}
+.a4 .g{gap:4px 8px}
+.a4 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.a4 .g6{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px}
+.a4 .lf label{font-size:10px;font-weight:600;color:var(--mute);margin-bottom:1px}
+.a4 input[type=text]{min-height:0;height:22px;font-size:12px;font-weight:600;padding:2px 22px 2px 6px;border:1px solid var(--inpl);border-radius:6px;background:#fff}
+.a4 input[type=text]:focus{border-color:var(--acc)}
+.a4 input.name{padding-right:6px;font-weight:500}
+.a4 .u span{font-size:10px;right:6px}
+.a4 table{font-size:12px}
+.a4 table.fx{table-layout:fixed}
+.a4 .dt{margin-top:6px}
+.a4 .dt th{font-size:10px;font-weight:600;color:var(--mute);padding:1px 3px;border:0}
+.a4 .dt td{padding:1px 3px;border:0}
+.a4 .dt td input{min-width:0!important}
+.a4 .dt tr.on td input{border-color:var(--acc);background:var(--accs)}
+.a4 .dot{min-height:0;height:20px;width:20px;padding:0;border:0;background:none;color:var(--acc);font-size:14px}
+.a4 .dsplit{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:10px;align-items:end}
+.a4 .kpis{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;margin-top:10px}
+.a4 .kpi{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 3px rgba(20,23,41,.06)}
+.a4 .kpi .kh{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;color:var(--mute)}
+.a4 .kpi .ki{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--accs);color:var(--acc)}
+.a4 .kpi b{font:700 19px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.a4 .kpi small{font-size:9.5px;color:var(--mute)}
+.a4 .kpi.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.a4 .kpi.main .kh,.a4 .kpi.main small{color:rgba(255,255,255,.85)}
+.a4 .kpi.main .ki{background:rgba(255,255,255,.18);color:#fff}
+.a4 .kpi.main b{font-size:24px}
+.a4 .dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.a4 .card{border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-top:8px;box-shadow:0 1px 3px rgba(20,23,41,.06)}
+.a4 .dgrid .card{margin-top:0}
+.a4 .gauge{height:10px;border-radius:99px;background:#eef0f6;overflow:hidden}
+.a4 .gauge i{display:block;height:100%;border-radius:99px}
+.a4 .gauge i.ok{background:#12a150}
+.a4 .gauge i.no{background:var(--bad)}
+.a4 .gl{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);margin-top:4px}
+.a4 .gl b{color:var(--ink)}
+.a4 .cv{margin:5px 0 2px;font-weight:700;font-size:11.5px}
+.a4 .cv.ok{color:#12a150}
+.a4 .cv.no{color:var(--bad)}
+.a4 .muted{color:var(--mute);margin:0}
+.a4 .stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#eef0f6}
+.a4 .stack i{display:block;height:100%}
+.a4 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:10.5px;color:var(--mute)}
+.a4 .leg em{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.a4 .leg.col{flex-direction:column;gap:6px;margin:0}
+.a4 .leg.col span{display:flex;align-items:center}
+.a4 .leg.col b{margin-left:auto;padding-left:10px;color:var(--ink);font-size:12px}
+.a4 .dn{display:flex;align-items:center;gap:12px}
+.a4 .dn .leg{flex:1}
+.a4 .li{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid var(--line);font-size:11.5px}
+.a4 .li:last-child{border:0}
+.a4 .ob{display:grid;grid-template-columns:200px minmax(0,1fr) 62px 104px;gap:10px;align-items:center;padding:2px 6px;border-radius:6px}
+.a4 .ob.on{background:var(--accs)}
+.a4 .ob .on1{font-weight:600;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a4 .ob .on1 small{font-weight:400;font-size:9.5px;color:var(--mute);margin-left:6px}
+.a4 .obar{height:10px;background:#eef0f6;border-radius:99px;overflow:hidden}
+.a4 .obar i{display:block;height:100%;background:#a5abf3;border-radius:99px}
+.a4 .ob.on .obar i{background:var(--acc)}
+.a4 .ob b{text-align:right;font-size:12.5px}
+.a4 .ob .tot{text-align:right;font-size:10.5px;color:var(--mute)}
+.a4 .ob .best{color:#12a150;font-weight:700}
+.a4 .heat{width:100%;border-collapse:separate;border-spacing:3px}
+.a4 .heat th{font-size:10px;font-weight:600;color:var(--mute);text-align:right;padding:0 4px;border:0}
+.a4 .heat td{text-align:right;padding:2px 6px;border-radius:5px;border:0;font-variant-numeric:tabular-nums}
+.a4 .heat td.cur{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
+.a4 .a4f{margin:10px 22px 0;padding-top:6px;border-top:1px solid var(--line);font-size:9.5px;color:var(--mute)}
+.a4 .pv{display:block;height:22px;line-height:22px;padding:0 22px 0 6px;font-size:12px;font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.a4 .pv.l{text-align:left;padding-right:6px;font-weight:600}
+.a4 .pv.ph{color:var(--mute);font-weight:400}
+.a4 .dt tr.on .pv{color:var(--acc)}
+.res:has(.dash){position:static;background:transparent;border:0;padding:0}
+.dash{display:grid;gap:12px}
+.dash .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.dash .kpis{grid-template-columns:minmax(0,1fr)}}
+.dash .kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;background:var(--soft)}
+.dash .kpi .kh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}
+.dash .kpi .ki{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accs);color:var(--acc)}
+.dash .kpi b{font:700 clamp(20px,2.2vw,26px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.dash .kpi small{font-size:12.5px;color:var(--mute)}
+.dash .kpi.main{grid-column:1/-1;background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.dash .kpi.main .kh,.dash .kpi.main small{color:var(--on-acc)}
+.dash .kpi.main .ki{background:var(--on-acc-bg);color:var(--bg)}
+.dash .kpi.main b{font:600 clamp(40px,5vw,56px)/1.05 Spectral,Georgia,serif}
+.dash .card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--soft)}
+.dash .ct{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:8px}
+.dash .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.dash .dgrid{grid-template-columns:minmax(0,1fr)}}
+.dash .gauge{height:12px;border-radius:99px;background:var(--track);overflow:hidden}
+.dash .gauge i{display:block;height:100%;border-radius:99px}
+.dash .gauge i.ok{background:var(--ok)}
+.dash .gauge i.no{background:var(--bad)}
+.dash .gl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:6px}
+.dash .gl b{color:var(--ink)}
+.dash .cv{margin:8px 0 0;font-weight:700;font-size:14px}
+.dash .cv.ok{color:var(--ok)}
+.dash .cv.no{color:var(--bad)}
+.dash .muted{color:var(--mute);margin:0;font-size:13px}
+.dash .stack{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--track)}
+.dash .stack i{display:block;height:100%}
+.dash .leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:var(--mute)}
+.dash .leg b{color:var(--ink);margin-left:4px}
+.dash .leg em{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;flex:none}
+.dash .leg.col{flex-direction:column;gap:6px}
+.dash .leg.col span{display:flex;align-items:center}
+.dash .leg.col b{margin-left:auto;padding-left:10px}
+.dash .dn{display:flex;align-items:center;gap:14px}
+.dash .dn .leg{flex:1;margin:0}
+.dash .ob{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;grid-template-areas:"n b v" "n b t";column-gap:12px;align-items:center;padding:5px 8px;border-radius:8px}
+.dash .ob.on{background:var(--accs)}
+.dash .ob .on1{grid-area:n;font-weight:600;font-size:14px;min-width:0}
+.dash .ob .on1 small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.dash .ob .obar{grid-area:b;height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.dash .obar i{display:block;height:100%;background:var(--acc-soft);border-radius:99px}
+.dash .ob.on .obar i{background:var(--acc)}
+.dash .ob b{grid-area:v;text-align:right;font-size:15px;white-space:nowrap}
+.dash .ob .tot{grid-area:t;text-align:right;font-size:12px;color:var(--mute);white-space:nowrap}
+.dash .ob .best{color:var(--ok);font-weight:700}
+.dash .heat{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px}
+.dash .heat th{font-size:12px;font-weight:600;color:var(--mute);text-align:right;padding:0 6px;border:0;white-space:nowrap}
+.dash .heat td{text-align:right;padding:5px 8px;border-radius:6px;border:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dash .heat td.cur{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
+.dash .li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.dash .li:last-child{border:0}
+.dash .li b{text-align:right}
+.dash .kpi.good b{color:var(--ok)}
+.dash .kpi.wrap b{white-space:normal;font-size:clamp(17px,1.7vw,20px);line-height:1.2}
+.dash .kpi.bad b{color:var(--bad)}
+.dash .kpi.main.bad{background:var(--bad);border-color:var(--bad)}
+.dash .kpi.main.bad b{color:var(--bg)}
+.dash .kpi .kh{min-width:0}
+.dash .obar.st{display:flex}
+.dash .obar.st i{border-radius:0}
+.dash .obar.mark{position:relative;overflow:visible}
+.dash .obar.mark::after{content:"";position:absolute;left:var(--m);top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
+.dash .ob .worse{color:var(--bad);font-weight:700}
+.dash .ob2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:12px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+.dash .ob2:last-of-type{border-bottom:0}
+.dash .ob2 .on1{font-weight:600;font-size:14px}
+.dash .ob2 .on1 small{display:block;font-weight:400;font-size:12px;color:var(--mute);line-height:1.3}
+.dash .ob2{padding:5px 8px}
+.dash .pair{display:grid;gap:3px}
+.dash .pair>div:not(.risk){display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center}
+.dash .pair b{text-align:right;font-size:14px;white-space:nowrap}
+.dash .obar i.alt{background:var(--acc-soft)}
+.dash .pair .obar i{background:var(--acc)}
+.dash .pair .obar i.alt{background:var(--acc-soft)}
+.dash .risk{font-size:12px;color:var(--mute)}
+.dash .risk b{font-size:12px;color:var(--c-int)}
+.dash .pair .obar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.dash .ocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dash .oc-h{margin-bottom:6px}
+.dash .oc-h b{display:block;font:600 22px/1.15 Spectral,Georgia,serif}
+.dash .oc-h small{color:var(--mute);font-size:13px}
+.dash .om{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.dash .om span{display:block;font-size:13px;color:var(--mute)}
+.dash .om small{display:block;font-size:12px;color:var(--mute)}
+.dash .om>div:last-child{text-align:right}
+.dash .om b{display:block;font:700 20px/1.2 Inter,system-ui,sans-serif;white-space:nowrap}
+.dash .pr{padding:8px 0;border-bottom:1px solid var(--line)}
+.dash .pr:last-of-type{border-bottom:0}
+.dash .prh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.dash .prh b{font-size:14px}
+.dash .pb{display:grid;grid-template-columns:70px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:12.5px;color:var(--mute);margin-top:3px}
+.dash .pb b{text-align:right;color:var(--ink);white-space:nowrap}
+.dash .pb .obar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.dash .dtab{width:100%;font-size:13.5px}
+.dash .dtab th,.dash .dtab td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.dash .dtab tr:nth-child(6) td,.dash .dtab tr:last-child td{font-weight:700}
+.dash .ob .obar{height:10px;background:var(--track);border-radius:99px}
+.pdfhost{position:fixed;left:-20000px;top:0;z-index:-1}
+.pdfdoc{--acc-soft:rgba(47,58,224,.42);--on-acc:rgba(255,255,255,.85);--on-acc-bg:rgba(255,255,255,.2);--ink:#141729;--mute:#6b6f80;--line:#e6e8f0;--soft:#f6f7fb;--acc:#2f3ae0;--accs:#eceefd;--bad:#e03131;--bads:#fdecec;--ok:#12a150;--c-int:#e8590c;--c-fee:#f59f00;--track:#e9ebf3;--inp:#fff;--inpl:#d9dce8;--bg:#fff;color-scheme:light;width:794px;background:#fff;color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;padding-bottom:16px}
+.pdfdoc .a4top{display:flex;justify-content:space-between;align-items:center;background:var(--acc);color:#fff;padding:12px 26px}
+.pdfdoc .a4top b{display:block;font:600 22px/1.1 Spectral,Georgia,serif}
+.pdfdoc .a4top span{font-size:11px;opacity:.85}
+.pdfdoc .a4top .dd{font-size:12px;font-weight:600;opacity:1;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pdfdoc .pdfsec{padding:12px 26px 0}
+.pdfdoc .pdft{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.04em;margin-bottom:6px}
+.a4 .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 12px;margin:4px 0 6px}
+.a4 .kv span{display:block;font-size:10px;color:var(--mute)}
+.a4 .kv b{font-size:12.5px}
+.a4 .pt{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:11.5px;background:#fff;border-radius:6px}
+.a4 .pt th{font-size:10px;color:var(--mute);font-weight:600;text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+.a4 .pt td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.a4 .pt tr:last-child td{border-bottom:0}
+.a4 .pt .n{text-align:right}
+.a4 .pt b.selc{color:var(--acc)}
+.pdfdoc .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.pdfdoc .kv span{display:block;font-size:10.5px;color:var(--mute)}
+.pdfdoc .kv b{font-size:13.5px}
+.pdfdoc .pt{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+.pdfdoc .pt th{font-size:10.5px;color:var(--mute);font-weight:600;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.pdfdoc .pt td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.pdfdoc .pt .n{text-align:right}
+.pdfdoc .dash .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pdfdoc .dash .kpi.main b{font-size:44px}
+.pdfdoc .dash .kpi b{font-size:22px}
+.pdfdoc .pill{display:inline-block;white-space:nowrap;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accs);color:var(--acc);font-weight:600}
+.pdfdoc .pill.no{background:var(--bads);color:var(--bad)}
+.pdfdoc .pdff{margin:14px 26px 0;padding-top:6px;border-top:1px solid var(--line);font-size:10px;color:var(--mute)}
+.pdfbar .back{min-height:0}
+.tile.wide{grid-column:1/-1}
+.tbar{display:block;height:12px;border-radius:99px;background:var(--track);overflow:hidden;margin:4px 0 2px}
+.tbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.tsplit{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute)}
+.tsplit b{color:var(--ink)}
+input.dt{width:100%;font:600 16px Inter,system-ui,sans-serif;padding:8px 10px;min-height:44px;border:1.5px solid var(--inpl);background:var(--inp);color:var(--ink);border-radius:6px}
+.cost:has(.lf){align-items:end}
+.dash .log tr.fut td{color:var(--mute)}
+.dash .log td,.dash .log th{white-space:nowrap}
+.ab{display:grid;gap:8px}
+.abr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.abr>label{font-size:14px;font-weight:600}
+.abr>label small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.abh input.name{font-weight:700;font-size:16px}
+.seg{display:flex;border:1.5px solid var(--inpl);border-radius:6px;overflow:hidden;min-height:44px}
+.seg button{flex:1;border:0;border-radius:0;min-height:0;background:var(--inp);color:var(--mute);font-weight:600}
+.seg button.on{background:var(--acc);color:var(--bg)}
+.dash .scr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.dash .scr span{font-size:14px}
+.dash .scr b{text-align:right;font-size:15px;white-space:nowrap}
+.dash .scr b.g{color:var(--ok)}
+.dash .scr.head b{font:700 15px Inter,system-ui,sans-serif;color:var(--mute);white-space:normal}
+.dash .vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dash .vsb{border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+.dash .vsb.fx{background:var(--accs)}
+.dash .vsb.vr{background:var(--track)}
+.dash .vsb span{font-size:12px;font-weight:600;color:var(--mute)}
+.dash .vsb b{font:700 22px/1.15 Inter,system-ui,sans-serif}
+.dash .vsb.fx b{color:var(--acc)}
+.dash .vsb.vr b{color:var(--c-int)}
+.dash .vsb small{font-size:11.5px;color:var(--mute)}
+.dash .scr.save{background:var(--accs);border-radius:8px;border-bottom:0;padding:8px;margin:4px -8px;align-items:center}
+.dash .scr.save span{font-weight:700;font-size:15px}
+.dash .scr.save b{color:var(--ok);font:700 20px/1.1 Inter,system-ui,sans-serif}
+.dash .scr.tot span,.dash .scr.tot b{font-weight:700;font-size:16px}
+.dash .scr.sub{padding:3px 0;border-bottom:0}
+.dash .scr.sub span{padding-left:14px;color:var(--mute);font-size:13px}
+.dash .scr.sub b{font-weight:500;font-size:13px;color:var(--mute)}
+.dash .bars2{display:grid;gap:6px;margin-top:12px}
+.dash .bars2>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 80px;gap:10px;align-items:center;font-size:13px}
+.dash .bars2 b{text-align:right}
+.dash .bars2 .obar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.dash .bars2 .obar i{background:var(--acc-soft)}
+details.card>summary{color:var(--mute);font-size:13px;font-weight:700;min-height:28px}
+.ct2{font-weight:700;font-size:14px;margin:16px 0 6px}
+.dash .scr b.r{color:var(--bad)}
+.dash .sumcard p{margin:0;font-size:15.5px;line-height:1.5}
+.vz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}
+.vz>span{font-size:13px;font-weight:600;color:var(--mute)}
+.vz .seg{min-height:38px}
+.vz .seg button{font-size:13px;padding:0 6px}
+.dash .scr.p4{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr)}
+.dash .scr.sel{background:var(--accs);border-radius:8px;padding-left:8px;padding-right:8px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--accs);font-size:15px}
+.verdict.bad{background:var(--bads)}
+.list{margin:0;padding-left:20px}
+.list li{margin:4px 0}
+.list.check{list-style:"☐  "}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.f:last-child{border-bottom:0}
+.f label{font-size:15px}
+.f label small{display:block;color:var(--mute);font-size:13px}
+.u{position:relative}
+.u span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:14px;pointer-events:none}
+input[type=text]{width:100%;font:600 16px Inter,system-ui,sans-serif;padding:9px 40px 9px 10px;min-height:44px;border:1.5px solid var(--inpl);background:var(--inp);color:var(--ink);border-radius:6px;text-align:right}
+input.name{text-align:left;padding-right:10px;font-weight:500}
+input::placeholder{color:var(--mute);font-weight:400}
+input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input.err{border-color:var(--bad)}
+.sec{font-weight:600;margin:16px 0 4px;font-size:15px}
+.sec:first-child{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.lt td input[type=text]{min-width:5.5em}
+.lt td:first-child input{min-width:9em}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+.x{min-height:36px;width:36px;padding:0;color:var(--mute)}
+.pick{width:22px;height:22px;accent-color:var(--acc)}
+.answer .big{font-size:clamp(40px,6vw,64px);color:var(--acc);white-space:nowrap}
+.answer .k{font-size:14px;color:var(--mute);margin-bottom:4px}
+.say{font-size:17px;margin:12px 0}
+.rows{margin-top:14px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.row.tot span{font-weight:700}
+.bars{margin-top:14px;display:grid;gap:10px}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.bar .lab span:last-child{white-space:nowrap;font-weight:600}
+.track{height:14px;background:var(--line);border-radius:3px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;background:var(--acc)}
+.track i.b{background:var(--bad)}
+.track i.s{background:color-mix(in srgb,var(--acc) 40%,transparent)}
+.good{color:var(--acc);font-weight:600}
+.dear{color:var(--bad);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card h2{margin-bottom:2px}
+.card .m{padding:10px 0;border-top:1px solid var(--line)}
+.card .m .k{font-size:13px;color:var(--mute)}
+.card .m .v{font-family:Spectral,Georgia,serif;font-size:30px;font-weight:600;line-height:1.1;white-space:nowrap}
+.card .m small{display:block;font-size:13px}
+.pill{display:inline-block;white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--accs);color:var(--acc);font-weight:600}
+.pill.no{background:var(--bads);color:var(--bad)}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--acc)}
+.grid5 td.cur{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.foot{border-top:1px solid var(--line);margin-top:28px;padding-top:12px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.f{grid-template-columns:minmax(0,1fr) 8.5em}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+
+/* WIDE SCREEN: everything on one screen. Header in one row, inputs left in two columns, answer right in flowing columns; each side scrolls on its own only if it must */
+.treset{margin-left:auto}
+@media(min-width:1200px) and (min-height:560px){
+  .band:has(.thead){padding:10px 20px 0}
+  .wrap:has(.thead){max-width:2400px}
+  .thead{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .thead .back{min-height:32px;font-size:14px}
+  .thead .top{flex-wrap:nowrap;gap:12px;align-items:baseline}
+  .thead h1{font-size:26px;white-space:nowrap}
+  .thead .lead{margin:0;font-size:13px;max-width:none;flex:1 1 300px;line-height:1.35}
+  .thead .pdfbar{margin:0;gap:10px}
+  .thead .pdfbar button{min-height:34px;font-size:14px}
+  .thead .treset{margin-left:0}
+  .tool{margin-top:10px;gap:14px;grid-template-columns:var(--fw,44%) minmax(0,1fr);align-items:stretch}
+  .tool>#form,.tool>.rcol{height:var(--h,calc(100dvh - 100px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .tool>.rcol>.res{position:static}
+  .tool>#form{padding:12px 14px}
+  .fcols{column-count:var(--fc,2);column-gap:22px;column-rule:1px solid var(--line)}
+  .tool>#form .blk{break-inside:avoid;border-top:0;padding-top:0;margin:0 0 14px}
+  .tool>#form .offer,.tool>#form .g,.tool>#form .lf,.tool>#form .cost,.tool>#form .ofoot,.tool>#form .chips,.tool>#form .hint,.tool>#form details,.tool>#form table{break-inside:avoid}
+  .tool>#form .sh{break-after:avoid}
+  .tool>#form .blk:has(.offer){break-inside:auto}
+  .tool>#form .sh{font-size:15px;margin-bottom:8px}
+  .tool>#form .sh span{width:22px;height:22px;font-size:12px}
+  .tool>#form .sh small{font-size:12.5px;padding-left:32px}
+  .tool>#form .g{gap:6px 8px}
+  .tool>#form .g+.g{margin-top:6px}
+  .tool>#form .lf label{font-size:12px;margin-bottom:2px}
+  .tool>#form input[type=text],.tool>#form input.dt,.tool>#form .lf select{min-height:34px;font-size:14.5px;padding-top:5px;padding-bottom:5px}
+  .tool>#form .u span{font-size:12.5px;right:8px}
+  .tool>#form input[type=text]{padding-right:30px}
+  .tool>#form input.name{padding-right:8px}
+  .tool>#form button{min-height:34px;font-size:14px}
+  .tool>#form .chip{min-height:30px;font-size:13px}
+  .tool>#form .offer{padding:9px;margin-bottom:8px}
+  .tool>#form .offer.on{padding:8px}
+  .tool>#form .oh{margin-bottom:6px}
+  .tool>#form .oh input.name{font-size:15px}
+  .tool>#form .ofoot{margin-top:8px;padding-top:6px}
+  .tool>#form .hint{font-size:12px;margin-top:6px}
+  .tool>#form .cost{margin-bottom:5px;grid-template-columns:minmax(0,1fr) 6.5em 30px;gap:6px}
+  .tool>#form .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tool>#form .cost button{min-height:30px;padding:0}
+  .rcol .dash{display:block;columns:2 330px;column-gap:12px}
+  .rcol .dash>*{break-inside:avoid;margin:0 0 12px}
+  .rcol .dash>.kpis,.rcol .dash>.full{column-span:all}
+  .rcol .dash .dgrid{display:contents}
+  .rcol .dash .dgrid>*{break-inside:avoid;margin:0 0 12px;display:block}
+  .rcol .dash .kpis{grid-template-columns:minmax(0,1.5fr);grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:10px}
+  .rcol .dash .kpi.main{grid-column:auto}
+  .rcol .dash .kpi{padding:10px 12px}
+  .rcol .dash .kpi.main b{font-size:clamp(34px,2.6vw,46px)}
+  .rcol .dash .kpi b{font-size:clamp(18px,1.35vw,24px)}
+  .rcol .dash .card{padding:10px 12px}
+  .rcol .dash .ocards{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .rcol .dash .heat{font-size:12.5px;border-spacing:3px}
+  .rcol .dash .heat td{padding:4px 5px}
+  .rcol .dash .heat th{padding:0 3px}
+  .rcol .dash .card{overflow-x:auto}
+  #after .dash{margin-top:0!important}
+  .rcol #after .proc{margin-top:0!important;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:13px}
+  .rcol #after .proc .sh{margin:0;font-size:13px;cursor:pointer}
+  .rcol #after .proc[open] .sh{margin-bottom:8px}
+  .rcol #after .dash{display:grid;gap:12px}
+  .rcol #after .dash>*{margin:0}
+  #after>*:first-child{margin-top:0}
+}
+
+/* COMPACT FORM (wide screens): like a printed registration form - label left, small filled line field right, tight rows */
+@media(min-width:1200px) and (min-height:560px){
+  .tool>#form{padding:10px 14px;font-size:13px}
+  .tool>#form .g{grid-template-columns:minmax(0,1fr)!important;gap:2px}
+  .tool>#form .g+.g{margin-top:2px}
+  .tool>#form .lf,.tool>#form .f{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:8px;min-height:27px;padding:0;border:0;border-bottom:1px dotted var(--line)}
+  .tool>#form .lf label,.tool>#form .f label{font-size:12.5px;font-weight:500;color:var(--ink);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tool>#form .f label small{display:none}
+  .tool>#form input[type=text],.tool>#form input.dt,.tool>#form select,.tool>#form .lf select{min-height:0!important;height:23px;font:600 13px Inter,system-ui,sans-serif!important;padding:1px 6px!important;border:0!important;border-bottom:1.5px solid var(--inpl)!important;border-radius:3px 3px 0 0!important;background:var(--inp)}
+  .tool>#form .u input[type=text]{padding-right:22px!important}
+  .tool>#form .u input[type=text][style*="padding-right"]{padding-right:40px!important}
+  .tool>#form .u span{font-size:10.5px;right:5px}
+  .tool>#form input.name{padding-right:6px!important;font-weight:600}
+  .tool>#form input:focus{border-bottom-color:var(--acc)!important;outline:0}
+  .tool>#form .sh{font:700 12px/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--acc);margin:0 0 6px;padding-bottom:4px;border-bottom:1.5px solid var(--acc-soft)}
+  .tool>#form .sh span{width:18px;height:18px;font-size:10.5px;letter-spacing:0}
+  .tool>#form .sh small{font-size:11px;text-transform:none;letter-spacing:0;color:var(--mute);padding-left:28px}
+  .tool>#form .blk{margin:0 0 12px}
+  .tool>#form .offer{padding:6px 8px;margin-bottom:6px;border-radius:6px}
+  .tool>#form .offer.on{padding:5px 7px}
+  .tool>#form .oh{gap:6px;margin-bottom:3px}
+  .tool>#form .oh input.name{font-size:13px;font-weight:700}
+  .tool>#form button{min-height:24px;font-size:12px;padding:0 9px;border-radius:4px}
+  .tool>#form .choose{padding:0 8px}
+  .tool>#form .ofoot{margin-top:4px;padding-top:4px;gap:8px}
+  .tool>#form .of{font-size:11.5px;line-height:1.35}
+  .tool>#form .del{min-height:0;font-size:11.5px}
+  .tool>#form .hint{font-size:11px;line-height:1.35;margin-top:4px}
+  .tool>#form .chips{gap:5px;margin-top:6px}
+  .tool>#form .chip{min-height:22px;font-size:11.5px;padding:0 8px}
+  .tool>#form .cost{grid-template-columns:minmax(0,1fr) 92px 22px;gap:5px;margin-bottom:2px}
+  .tool>#form .cost button{min-height:22px;padding:0;font-size:11px}
+  .tool>#form .cost:has(.lf){grid-template-columns:minmax(0,1fr) 112px 26px;align-items:end;gap:8px;margin-bottom:4px}
+  .tool>#form .alignx .lf{padding-right:34px}
+  .tool>#form .cost .lf{display:block;min-height:0;border:0}
+  .tool>#form .cost .lf label{font-size:10.5px;color:var(--mute);margin-bottom:1px}
+  .tool>#form .cost:has(.lf) button{padding:0;min-height:23px;width:26px}
+  .tool>#form .seg{min-height:23px!important;border-width:1px;border-radius:4px}
+  .tool>#form .seg button{min-height:0;font-size:11px;padding:0 5px;line-height:1.15}
+  .tool>#form .vz{gap:6px;font-size:12px}
+  .tool>#form .ab{gap:2px}
+  .tool>#form .abr{gap:6px;min-height:27px;border-bottom:1px dotted var(--line)}
+  .tool>#form .abr>label{font-size:12.5px;font-weight:500}
+  .tool>#form .abr{grid-template-columns:minmax(0,1fr) 86px 86px}
+  .tool>#form .abr>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tool>#form .abr>label small{display:none}
+  .tool>#form .abh input.name{font-size:13px}
+  .tool>#form details.more summary{min-height:24px;font-size:12px}
+  .tool>#form table{font-size:12px}
+  .tool>#form th,.tool>#form td{padding:2px 4px}
+  .tool>#form .offer .g.g3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px 6px}
+  .tool>#form .offer .g.g2,.tool>#form .offer .g.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px 6px}
+  .tool>#form .offer .lf{display:block;min-height:0;border:0}
+  .tool>#form .offer .lf label{font-size:10.5px;color:var(--mute);margin-bottom:1px}
+  .rcol .dash{columns:3 330px}
+  .rcol .dash>*,.rcol .dash .dgrid>*{margin-bottom:10px}
+  .rcol .dash .kpis{gap:8px}
+  .rcol .dash .kpi{padding:8px 10px;gap:2px}
+  .rcol .dash .kpi .kh{font-size:12px;gap:6px}
+  .rcol .dash .kpi .ki{width:22px;height:22px;border-radius:6px}
+  .rcol .dash .kpi b{font-size:clamp(17px,1.2vw,21px)}
+  .rcol .dash .kpi.main b{font-size:clamp(28px,2.1vw,36px)}
+  .rcol .dash .kpi small{font-size:11.5px;line-height:1.35}
+  .rcol .dash .card{padding:8px 10px}
+  .rcol .dash .ct{font-size:12px;margin-bottom:5px}
+  .rcol .dash .li{padding:3px 0;font-size:12.5px}
+  .rcol .dash .muted,.rcol .dash .leg,.rcol .dash .gl{font-size:12px}
+  .rcol .dash .cv{font-size:13px;margin-top:5px}
+  .rcol .dash .ob{padding:3px 6px}
+  .rcol .dash .ob .on1{font-size:12.5px}
+  .rcol .dash .ob b{font-size:13px}
+  .rcol .dash .scr{padding:4px 0;gap:6px}
+  .rcol .dash .scr span{font-size:12.5px}
+  .rcol .dash .scr b{font-size:13px}
+  .rcol .dash .scr.head b{font-size:12px}
+  .rcol .dash .scr.tot span,.rcol .dash .scr.tot b{font-size:13.5px}
+  .rcol .dash .scr.save{padding:7px 8px}
+  .rcol .dash .scr.save span{font-size:14px}
+  .rcol .dash .scr.save b{font-size:19px}
+  .tool>.rcol{display:flex;flex-direction:column;gap:10px}
+  .rcol #after .proc .sh small{flex-basis:auto;padding-left:6px}
+  .tool>.rcol>#res{flex:0 0 auto;display:flex;flex-direction:column}
+  .tool>.rcol.fill>#res{flex:1 0 auto}
+  .tool>.rcol>#after:empty{display:none}
+  .rcol .dash.jl{display:flex;flex-direction:column;gap:10px;columns:auto;flex:0 0 auto}
+  .rcol.fill .dash.jl{flex:1 0 auto}
+  .rcol.fill .dash.jl .dcols{flex:1 0 auto}
+  .rcol .dash.jl>*{margin:0}
+  .rcol .dash.jl .dcols{flex:0 0 auto;display:grid;grid-template-columns:repeat(var(--dc,3),minmax(0,1fr));gap:10px;align-items:stretch}
+  .rcol .dash.jl .dcol{display:flex;flex-direction:column;gap:10px}
+  .rcol .dash.jl .dcol>*{margin:0;flex:1 0 auto}
+  .rcol .dash .heat{font-size:12px;border-spacing:2px}
+  .rcol .dash .heat td{padding:3px 4px}
+}
+
+/* HOME: each tool tile has its own colour from the dashboards (indigo, yellow, green, orange, pink, teal) */
+:root{--t1:var(--acc);--t2:var(--c-fee);--t3:var(--ok);--t4:var(--c-int);--t5:light-dark(#c2255c,#f783ac);--t6:light-dark(#0c8599,#3bc9db)}
+h1 .hub{color:var(--acc)}
+.tiles .tile{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--tc) 28%,var(--line));background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--tc) 16%,transparent),transparent 60%),var(--soft)}
+.tiles .tile::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--tc)}
+.tiles .tile:hover,.tiles .tile:focus-visible{border-color:var(--tc);box-shadow:0 10px 30px -12px color-mix(in srgb,var(--tc) 55%,transparent)}
+.tile .th{display:flex;align-items:center;gap:10px}
+.tile .ti{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;flex:none;background:color-mix(in srgb,var(--tc) 18%,transparent);color:var(--tc)}
+.tile .ti svg{width:18px;height:18px}
+.tiles .tile .big{color:var(--tc)}
+.tiles .tile .go{color:var(--tc)}
+.tiles .tile .tbar i{background:var(--tc)}
+.tiles{grid-auto-rows:1fr}
+.tile .hl{display:block;margin-top:2px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--tc) 14%,transparent);font-size:14px;color:var(--ink)}
+.tile .hl b{font-size:18px;color:var(--tc);margin-right:2px}
+.tile .bigrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin-top:6px}
+.tile .bigrow .big{margin-top:0}
+.tile .side{font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap}
+
+/* on-screen A4 sheet of a tool, with dashed lines where a new page starts */
+.a4sheet{width:794px;min-height:1123px;margin:0 auto 24px;box-shadow:0 2px 18px rgba(0,0,0,.25);position:relative;background:#fff}
+.a4sheet::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 1121px,rgba(224,49,49,.55) 1121px 1123px)}
+
+/* compact printable A4 (all tools except the loan calculator, which has its own A4) */
+.pdfdoc.cmp{font-size:11.5px;line-height:1.38;padding-bottom:8px}
+.pdfdoc.cmp .a4top{padding:9px 22px}
+.pdfdoc.cmp .a4top b{font-size:20px}
+.pdfdoc.cmp .pdfsec{padding:8px 20px 0}
+.pdfdoc.cmp .pdft{font-size:10px;margin-bottom:4px}
+.pdfdoc.cmp .kv{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 10px;padding:7px 10px;border-radius:8px}
+.pdfdoc.cmp .kv span{font-size:9.5px}
+.pdfdoc.cmp .kv b{font-size:11.5px}
+.pdfdoc.cmp .pt{font-size:10.5px;margin:5px 0}
+.pdfdoc.cmp .pt th{font-size:9.5px;padding:2px 5px}
+.pdfdoc.cmp .pt td{padding:2px 5px}
+.pdfdoc.cmp .dash{gap:8px}
+.pdfdoc.cmp .dash .kpis{grid-template-columns:minmax(0,1.5fr);grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px}
+.pdfdoc.cmp .dash .kpi.main{grid-column:auto}
+.pdfdoc.cmp .dash .kpi{padding:7px 9px;gap:1px;border-radius:9px}
+.pdfdoc.cmp .dash .kpi .kh{font-size:10px;gap:5px}
+.pdfdoc.cmp .dash .kpi .ki{width:18px;height:18px;border-radius:5px}
+.pdfdoc.cmp .dash .kpi .ki svg{width:11px;height:11px}
+.pdfdoc.cmp .dash .kpi b{font-size:17px}
+.pdfdoc.cmp .dash .kpi.main b{font-size:26px}
+.pdfdoc.cmp .dash .kpi small{font-size:9.5px;line-height:1.3}
+.pdfdoc.cmp .dash .dcols{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.pdfdoc.cmp .dash .dcol{display:flex;flex-direction:column;gap:8px}
+.pdfdoc.cmp .dash .card{padding:7px 9px;border-radius:9px}
+.pdfdoc.cmp .dash .ct{font-size:10px;margin-bottom:4px}
+.pdfdoc.cmp .dash .li{padding:2px 0;font-size:10.5px}
+.pdfdoc.cmp .dash .muted,.pdfdoc.cmp .dash .leg,.pdfdoc.cmp .dash .gl,.pdfdoc.cmp .dash .risk{font-size:10px}
+.pdfdoc.cmp .dash .leg{gap:3px 10px;margin-top:4px}
+.pdfdoc.cmp .dash .cv{font-size:11px;margin-top:3px}
+.pdfdoc.cmp .dash .gauge{height:8px}
+.pdfdoc.cmp .dash .stack{height:9px}
+.pdfdoc.cmp .dash .ob{padding:2px 5px;column-gap:8px}
+.pdfdoc.cmp .dash .ob .on1{font-size:11px}
+.pdfdoc.cmp .dash .ob .on1 small,.pdfdoc.cmp .dash .ob2 .on1 small{font-size:9.5px}
+.pdfdoc.cmp .dash .ob b{font-size:11.5px}
+.pdfdoc.cmp .dash .ob .tot{font-size:9.5px}
+.pdfdoc.cmp .dash .obar{height:7px}
+.pdfdoc.cmp .dash .ob2{padding:3px 5px;gap:8px}
+.pdfdoc.cmp .dash .ob2 .on1{font-size:11px}
+.pdfdoc.cmp .dash .pair b{font-size:11px}
+.pdfdoc.cmp .dash .pair .obar{height:7px}
+.pdfdoc.cmp .dash .scr{padding:2px 0;gap:6px}
+.pdfdoc.cmp .dash .scr span{font-size:10.5px}
+.pdfdoc.cmp .dash .scr b{font-size:11px}
+.pdfdoc.cmp .dash .scr.head b{font-size:10px}
+.pdfdoc.cmp .dash .scr.tot span,.pdfdoc.cmp .dash .scr.tot b{font-size:11.5px}
+.pdfdoc.cmp .dash .scr.save{padding:4px 6px;margin:2px -6px}
+.pdfdoc.cmp .dash .scr.save span{font-size:11.5px}
+.pdfdoc.cmp .dash .scr.save b{font-size:14px}
+.pdfdoc.cmp .dash .sumcard p{font-size:11px;margin:0}
+.pdfdoc.cmp .dash .vsb{padding:5px 7px}
+.pdfdoc.cmp .dash .vsb b{font-size:16px}
+.pdfdoc.cmp .dash .vsb small,.pdfdoc.cmp .dash .vsb span{font-size:9.5px}
+.pdfdoc.cmp .dash svg[viewBox]{max-height:150px!important}
+.pdfdoc.cmp .dash .kpi svg,.pdfdoc.cmp .dash .ki svg{max-height:none!important}
+.pdfdoc.cmp .dash .ocards{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.pdfdoc.cmp .dash .ocards .card{font-size:10.5px}
+.pdfdoc.cmp .dash .dtab,.pdfdoc.cmp .dtab{font-size:10px;table-layout:auto;width:100%}
+.pdfdoc.cmp .dash .dtab th,.pdfdoc.cmp .dash .dtab td{padding:2px 4px;font-size:10px;white-space:nowrap}
+.pdfdoc.cmp .dash .oc-h b{font-size:16px}
+.pdfdoc.cmp .dash .oc-h small{font-size:10px}
+.pdfdoc.cmp .dash .om{padding:4px 0;gap:6px}
+.pdfdoc.cmp .dash .om span{font-size:10.5px}
+.pdfdoc.cmp .dash .om small{font-size:9.5px}
+.pdfdoc.cmp .dash .om b{font-size:14px}
+.pdfdoc.cmp .dash .om .pill{font-size:9.5px;padding:1px 6px}
+.pdfdoc.cmp .dash .pb{font-size:10.5px;grid-template-columns:60px minmax(0,1fr) 70px;gap:6px}
+.pdfdoc.cmp .dash .prh b{font-size:11.5px}
+.pdfdoc.cmp .dash .pr{padding:4px 0}
+.pdfdoc.cmp .dash .dwide>.card{width:100%}
+.pdfdoc.cmp .dash .dwide svg[viewBox]{max-height:210px!important}
+.pdfdoc.cmp .pdff{font-size:9.5px;padding:6px 20px 0}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap" id="app"><h1>Stanovanjski HUB</h1><p class="lead">Nalagam izračune …</p></div></div>
+<script src="defaults.js?v=11"></script>
+<script src="calc.js?v=11"></script>
+<script>
+{
+const C = window.Calc, DEF = window.HUB_DEFAULTS, app = document.getElementById("app");
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = (d) => new Intl.NumberFormat("sl-SI", { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = (x, d = 0) => (x == null || !isFinite(x) ? "–" : nf(d).format(x) + " €");
+const num = (x, d = 2) => (x == null || !isFinite(x) ? "–" : nf(d).format(x));
+const vLetih = (y) => y + (y % 100 === 1 ? " letu" : " letih");
+const let_ = (y) => { const m = Math.min(y % 100, 5); return y + " " + ["let", "leto", "leti", "leta", "leta", "let"][m]; };
+const mes_ = (n) => { const m = Math.min(n % 100, 5); return n + " " + ["mesecev", "mesec", "meseca", "mesece", "mesece", "mesecev"][m]; };
+const trajanje = (months) => { const y = Math.floor(months / 12), r = months % 12; return y === 0 ? mes_(r) : let_(y) + (r ? " in " + mes_(r) : ""); };
+// "3,45" "3.45" "250.000" "250 000" "1.234,5" -> stevilo
+function parse(s) {
+  s = String(s).trim().replace(/[\s€%]/g, "");
+  if (s === "") return null;
+  if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (s.includes(",")) s = s.replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  const x = Number(s);
+  return isFinite(x) ? x : NaN;
+}
+const show = (x, scale) => (x == null || x === "" ? "" : String(+(x * (scale || 1)).toFixed(4)).replace(".", ","));
+
+/* ---------- stanje in shranjevanje ---------- */
+const META = DEF._meta || {}, KEY = META.kljuc || "stanovanjski-hub-v1";
+let S = clone(DEF), db = null, uid = null, saveT = null;
+// shranjene stevilke + nova polja iz zacetnih (starejse shrambe nimajo vodenja, placnikov ...)
+function upgrade(saved) {
+  const out = clone(DEF);
+  for (const t of Object.keys(saved || {})) out[t] = t === "_meta" ? out[t] : Object.assign(clone(DEF[t] || {}), saved[t]);
+  const k = out.kredit, dk = DEF.kredit;
+  k.ponudbe = (k.ponudbe || []).map((p) => { const d = dk.ponudbe.find((x) => x.ime === p.ime) || {}; const o = { vodenje: null, paket: null, cenitev: null, odobritev: 0 };
+    for (const f of Object.keys(o)) if (!(f in p)) p[f] = f in d ? d[f] : o[f]; return p; });
+  if (saved && saved.kredit && !saved.kredit.placniki && saved.kredit.prihodek > 0 && Math.abs(saved.kredit.prihodek - (dk.placniki || []).reduce((s, p) => s + (+p.neto || 0), 0)) > 0.5)
+    k.placniki = [{ ime: "Plačnik 1", neto: saved.kredit.prihodek, malica: 0, prevoz: 0, regres: 0 }];
+  delete k.prihodek;
+  (out.stanovanji && out.stanovanji.stanovanji || []).forEach((x, i) => { if (x.provizija == null) x.provizija = x.agencija ? (+out.stanovanji.skupno.agencija || 2) : 0;
+    const d = (DEF.stanovanji.stanovanji[i] || {}); if (!("km" in x)) x.km = d.km ?? null;
+    if (!("m2" in x)) { x.m2 = d.m2 ?? null; x.voznja = d.voznja ?? null; x.ocene = clone(d.ocene || {}); x.manjkajociVKredit = false; } });
+  if (out.stanovanji) { const sk = out.stanovanji.skupno, ds = DEF.stanovanji.skupno; ["dodatniOm", "dodatniDoba", "varcujem", "povracilo"].forEach((f) => { if (!(f in sk)) sk[f] = ds[f] ?? null; }); }
+  return out;
+}
+try { const ls = JSON.parse(localStorage.getItem(KEY) || "null"); if (ls) S = upgrade(ls); } catch (e) {}
+const saveEl = () => document.getElementById("save");
+function setSave(t) { const e = saveEl(); if (e) e.textContent = t; }
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    if (db && uid) {
+      try { await db.collection("data/users/" + uid).doc("hub").set({ v: JSON.stringify(S), t: Date.now() }); setSave("Shranjeno v tvoj račun (vidiš samo ti)."); }
+      catch (e) { setSave("Shranjeno le v tem brskalniku."); }
+    } else setSave("Shranjeno v tem brskalniku.");
+  }, 600);
+}
+(async () => {
+  try {
+    if (!window.claude?.use) return;
+    const [d, u] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!d || !u) return;
+    uid = await u.id(); db = d;
+    if (!uid) return;
+    const snap = await db.collection("data/users/" + uid).doc("hub").get();
+    const val = snap && (typeof snap.data === "function" ? snap.data() : snap);
+    if (val && val.v) { S = upgrade(JSON.parse(val.v)); route(); setSave("Naložene tvoje shranjene številke."); }
+    else setSave("Tvoje spremembe se shranijo v tvoj račun (vidiš jih samo ti).");
+  } catch (e) { /* brez db: ostane brskalnik */ }
+})();
+
+/* ---------- vnosna polja ---------- */
+// pot do vrednosti v S, npr. "kredit.ponudbe.2.om"
+const getP = (p) => p.split(".").reduce((o, k) => (o == null ? o : o[k]), S);
+function setP(p, val) { const ks = p.split("."), last = ks.pop(); const o = ks.reduce((o, k) => o[k], S); o[last] = val; }
+function inp(path, unit, scale, cls, ph) {
+  const v = getP(path);
+  return `<div class="u"><input type="text" inputmode="decimal" id="i-${esc(path)}" data-p="${esc(path)}" data-s="${scale || 1}" value="${esc(show(v, scale))}" class="${cls || ""}"${unit && unit.length > 2 ? ` style="padding-right:${unit.length * 8 + 18}px"` : ""}${ph ? ` placeholder="${esc(ph)}"` : ""} aria-label="${esc(path)}">${unit ? `<span>${esc(unit)}</span>` : ""}</div>`;
+}
+const txt = (path) => `<input type="text" class="name" id="i-${esc(path)}" data-p="${esc(path)}" data-t="1" value="${esc(getP(path))}">`;
+const field = (label, path, unit, hint, scale) => `<div class="f"><label for="i-${esc(path)}">${label}${hint ? `<small>${hint}</small>` : ""}</label>${inp(path, unit, scale)}</div>`;
+const yn = (label, path) => `<div class="f"><label for="i-${esc(path)}">${label}</label><select id="i-${esc(path)}" data-p="${esc(path)}" data-b="1" style="min-height:44px;font:16px Inter,sans-serif;border:1px solid var(--inpl);background:var(--inp);color:var(--ink);border-radius:6px;padding:0 8px"><option value="1"${getP(path) ? " selected" : ""}>Da</option><option value="0"${getP(path) ? "" : " selected"}>Ne</option></select></div>`;
+function bar(label, val, max, cls, txtv) {
+  const w = max > 0 ? Math.max(0, Math.min(100, (val / max) * 100)) : 0;
+  return `<div class="bar"><div class="lab"><span>${label}</span><span>${txtv ?? eur(val)}</span></div><div class="track"><i class="${cls || ""}" style="width:${w}%"></i></div></div>`;
+}
+const vs = (x, min, unit) => (Math.abs(x - min) < 0.5 ? `<span class="pill">✔ najugodnejše</span>` : `<span class="pill no">+${eur(x - min)} ${unit || "več"}</span>`);
+
+function pofoot(i) {
+  const x = C.ponudbe({ ...S.ponudbe, izredno: 0 }).ponudbe[i];
+  if (!x || x.invalid) return "vpiši obrestno mero, fiksno obdobje in dobo";
+  return `${esc(x.opis)} · na začetku <b>${eur(x.m1)} na mesec</b> · preplačano ${eur(x.preplacilo)}`;
+}
+function pfoot(x) {
+  if (x.neto == null) return "vpiši ceno in znižanje";
+  return `prihranek pri obrokih ${eur(x.prihranek, 2)} − dodaten strošek ${eur(x.dodatno, 2)} = <b class="${x.da ? "good" : "dear"}">${x.da ? "✔ splača se, " + eur(-x.neto, 2) + " na mesec manj" : "✖ ne splača se, " + eur(x.neto, 2) + " na mesec več"}</b> · ${x.izbran ? "<b>izbran</b>" : "ni izbran"}`;
+}
+/* ---------- orodja ---------- */
+const TOOLS = [
+  { id: "kredit", c: "--t1", ic: "bank", ime: "Kalkulator kredita", kaj: "Obrok z vodenjem in paketom, gotovina ob nakupu, kreditna sposobnost in koliko ostane od plače." },
+  { id: "ponudbe", c: "--t2", ic: "scale", ime: "Ponudbe bank", kaj: "Tri ponudbe drug ob drugi: gotovina, mesečno in skupaj preplačano." },
+  { id: "produkti", c: "--t3", ic: "pct", ime: "Produkti banke", kaj: "Ali se zavarovanje ali paket splača zaradi nižje obrestne mere." },
+  { id: "prenova", c: "--t4", ic: "trend", ime: "Prenova: kredit ali varčevanje", kaj: "Prenova takoj s kreditom ali najprej varčevanje, primerjava po 15 letih." },
+  { id: "stanovanji", c: "--t5", ic: "home", ime: "Primerjava stanovanj", kaj: "Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita." },
+  { id: "odplacilo", c: "--t6", ic: "cash", ime: "Odplačevanje kredita", kaj: "Koliko je plačano, koliko še dolguješ in ali se je fiksna mera splačala." },
+];
+const R = {};
+
+R.kredit = { live() {
+  C.kredit(S.kredit).offers.forEach((o, i) => { const e = document.getElementById("of-" + i); if (e) e.innerHTML = o.mes != null ? `obrok ${eur(o.obrok)} + vodenje in paket ${eur(o.vodenje + o.paket, 2)} = <b>${eur(o.mes)} na mesec</b>` : "vpiši obrestno mero in dobo (5–35 let)"; });
+}, form() {
+  const k = S.kredit;
+  const lf = (label, path, unit, scale, ph) => `<div class="lf"><label for="i-${esc(path)}">${label}</label>${inp(path, unit, scale, "", ph)}</div>`;
+  return `<section class="blk"><h3 class="sh"><span>1</span>Stanovanje</h3><div class="g g2">
+  ${lf("Cena stanovanja", "kredit.cena", "€")}${lf("Lastna sredstva (polog)", "kredit.polog", "%", 100)}
+  ${lf("Ocenjena vrednost (cenitev)", "kredit.ocena", "€", 1, "= cena")}${lf("Notar in vpis hipoteke", "kredit.notar", "€")}</div></section>
+  <section class="blk"><h3 class="sh"><span>2</span>Ponudbe bank<small>klikni ponudbo, ki jo računaš</small></h3>
+  ${k.ponudbe.map((p, i) => { const on = k.izbrana === i; const o = C.kredit(S.kredit).offers[i];
+    return `<div class="offer${on ? " on" : ""}"><div class="oh"><button class="choose" data-izb="${i}" aria-pressed="${on}">${on ? "● Izbrana" : "○ Izberi"}</button>${txt(`kredit.ponudbe.${i}.ime`)}</div>
+    <div class="g g3">${lf("Obrestna mera", `kredit.ponudbe.${i}.om`, "%")}${lf("Doba", `kredit.ponudbe.${i}.doba`, "let")}${lf("Vodenje kredita", `kredit.ponudbe.${i}.vodenje`, "€/mes")}
+    ${lf("Paket računa", `kredit.ponudbe.${i}.paket`, "€/mes")}${lf("Cenitev", `kredit.ponudbe.${i}.cenitev`, "€", 1, "vpiši")}${lf("Odobritev", `kredit.ponudbe.${i}.odobritev`, "€")}</div>
+    <div class="ofoot"><div class="of" id="of-${i}">${o && o.mes != null ? `obrok ${eur(o.obrok)} + vodenje in paket ${eur(o.vodenje + o.paket, 2)} = <b>${eur(o.mes)} na mesec</b>` : "vpiši obrestno mero in dobo (5–35 let)"}</div><button class="del" data-del="kredit.ponudbe.${i}">Odstrani</button></div></div>`; }).join("")}
+  <button data-add="kredit.ponudbe">+ ponudba</button>
+  ${META.kreditNamig ? `<p class="hint">${esc(META.kreditNamig)}</p>` : ""}</section>
+  <section class="blk"><h3 class="sh"><span>3</span>Kreditna sposobnost<small>povprečje zadnjih 13 plačilnih list</small></h3>
+  ${(k.placniki || []).map((x, i) => `<div class="offer"><div class="oh">${txt(`kredit.placniki.${i}.ime`)}</div>
+    <div class="g g4">${lf("Neto plača", `kredit.placniki.${i}.neto`, "€")}${lf("Malica", `kredit.placniki.${i}.malica`, "€")}${lf("Prevoz", `kredit.placniki.${i}.prevoz`, "€")}${lf("Regres (letno)", `kredit.placniki.${i}.regres`, "€")}</div><div class="ofoot"><span></span><button class="del" data-del="kredit.placniki.${i}">Odstrani</button></div></div>`).join("")}
+  <button data-add="kredit.placniki">+ plačnik</button>
+  <div class="g g3" style="margin-top:12px">${lf("Otroci do 18 let", "kredit.otroci", "")}${lf("Brezposelni odrasli", "kredit.odrasli", "")}${lf("Obstoječi obroki", "kredit.obstojeci", "€/mes")}</div>
+  <p class="hint">Obstoječi obroki: drugi krediti, leasing, obročni nakupi, limit, kreditne kartice.</p></section>
+  <section class="blk"><h3 class="sh"><span>4</span>Mesečni stroški gospodinjstva</h3>
+  ${k.stroski.map((c, i) => `<div class="cost">${txt(`kredit.stroski.${i}.ime`)}${inp(`kredit.stroski.${i}.znesek`, "€")}<button class="x" data-del="kredit.stroski.${i}" aria-label="Odstrani strošek">✕</button></div>`).join("")}
+  <button data-add="kredit.stroski">+ strošek</button></section>`;
+}, result() {
+  const r = C.kredit(S.kredit), k = S.kredit;
+  if (!r.sel) return `<p class="say">Izberi ponudbo, ki ima vpisano obrestno mero in dobo (5 do 35 let).</p>`;
+  const s = r.sel, ok = r.offers.filter((o) => o.mes != null), sk = s.stroski;
+  const minM = Math.min(...ok.map((o) => o.mes)), maxM = Math.max(...ok.map((o) => o.mes)), minV = Math.min(...ok.map((o) => o.vrnes));
+  const kpi = (cls, ic, l, v, sub) => `<div class="kpi ${cls}"><div class="kh"><span class="ki">${ico(ic)}</span>${l}</div><b>${v}</b><small>${sub}</small></div>`;
+  const cap = r.maxBreme, use = r.breme, pct = cap > 0 ? Math.min(100, (use / cap) * 100) : 100, inc = r.prihodek;
+  const bud = inc > 0 ? [["Banka", r.mes, "var(--acc)"], ["Ostali stroški", r.ostali, "var(--c-fee)"], ["Ostane", Math.max(0, r.ostane), "var(--ok)"]] : [];
+  const g = r.mreza, cells = g.obroki.flat().filter((x) => x != null), lo = Math.min(...cells), hi = Math.max(...cells);
+  const heat = (v) => { const t = hi > lo ? (v - lo) / (hi - lo) : 0; return `color-mix(in srgb, ${t < 0.5 ? "var(--ok)" : "var(--bad)"} ${Math.round(Math.abs(t - 0.5) * 70 + 8)}%, transparent)`; };
+  const lim = r.omejitev === "polovica" ? "polovica povprečnega prihodka" : `ostati mora ${eur(845)} na plačnika${r.vzdrz ? " in znesek za vzdrževane" : ""}`;
+  return `<div class="dash">
+  <div class="kpis">${kpi("main", "bank", "Mesečno banki", eur(r.mes), `${esc(s.ime)} · ${num(s.om, 2)} %, ${let_(s.doba)}<br>obrok ${eur(r.obrok, 2)} + vodenje ${eur(s.vodenje, 2)} + paket ${eur(s.paket, 2)}`)}
+  ${kpi("", "cash", "Gotovina ob nakupu", eur(r.gotovina), `polog ${eur(r.polog)} + cenitev in odobritev ${eur(s.enkratno)}${s.cenitevManjka ? " (cenitev ni vpisana)" : ""} + notar ${eur(+k.notar || 0)}`)}
+  ${kpi("", "key", "Kredit", eur(r.loan), `${num(r.loan / (+k.ocena || k.cena) * 100, 0)} % ocenjene vrednosti`)}
+  ${kpi("", "sum", "Skupaj banki", eur(r.vrnes), `v ${s.doba === 1 ? "1 letu" : s.doba + " letih"} · obresti ${eur(r.obresti)}`)}</div>
+  <div class="card"><div class="ct">Kreditna sposobnost</div>${inc > 0 ? `<div class="gauge"><i class="${r.sposoben ? "ok" : "no"}" style="width:${pct}%"></i></div>
+    <div class="gl"><span>Obrok z vodenjem <b>${eur(use)}</b></span><span>največ <b>${eur(cap)}</b></span></div>
+    <p class="cv ${r.sposoben ? "ok" : "no"}">${r.sposoben ? "✔ Obrok je v okviru kreditne sposobnosti" : "✖ Obrok presega kreditno sposobnost"}</p>
+    <div class="gl"><span>Meja: ${lim}${k.obstojeci ? `, minus drugi obroki ${eur(k.obstojeci)}` : ""}</span><span>največji kredit <b>${eur(Math.floor(r.maxKredit / 100) * 100)}</b></span></div>` : `<p class="muted">Vpiši plače plačnikov in vidiš kreditno sposobnost.</p>`}
+    ${!r.ltvOk ? `<p class="cv no">Kredit ${eur(r.loan)} je več kot 80 % ocenjene vrednosti (${eur(r.ltvMax)}).</p>` : ""}${!r.pologOk ? `<p class="cv no">Lastnih sredstev mora biti vsaj 20 %.</p>` : ""}</div>
+  <div class="dgrid">
+  <div class="card"><div class="ct">Mesečni proračun · prihodek ${eur(inc)}</div>${inc > 0 ? `<div class="stack">${bud.map(([l, v, col]) => `<i style="width:${(v / inc) * 100}%;background:${col}"></i>`).join("")}</div>
+    <div class="leg col">${bud.map(([l, v, col]) => `<span><em style="background:${col}"></em>${l}<b>${eur(v)}</b></span>`).join("")}</div>
+    ${r.ostane < 0 ? `<p class="cv no">Stroški presegajo prihodek za ${eur(-r.ostane)} na mesec.</p>` : `<p class="muted" style="margin-top:6px">Obrok z vodenjem je ${num(r.delez * 100, 0)} % prihodka.</p>`}` : `<p class="muted">Vpiši plače plačnikov.</p>`}</div>
+  <div class="card"><div class="ct">Kam gre denar v ${s.doba === 1 ? "1 letu" : s.doba + " letih"}</div><div class="dn">${donut([{ v: r.loan, c: "var(--acc)" }, { v: r.obresti, c: "var(--c-int)" }, { v: sk, c: "var(--c-fee)" }], r.vrnes, "skupaj banki", { track: "var(--track)", ink: "var(--ink)", mute: "var(--mute)", size: 104 })}
+    <div class="leg col"><span><em style="background:var(--acc)"></em>Kredit<b>${eur(r.loan)}</b></span><span><em style="background:var(--c-int)"></em>Obresti<b>${eur(r.obresti)}</b></span><span><em style="background:var(--c-fee)"></em>Stroški banke<b>${eur(sk)}</b></span></div></div></div></div>
+  <div class="card"><div class="ct">Mesečni stroški gospodinjstva · ${eur(r.ostali)}</div>
+  <div class="leg">${k.stroski.filter((x) => +x.znesek).map((x) => `<span>${esc(x.ime)} <b>${eur(+x.znesek)}</b></span>`).join("")}</div></div>
+  <div class="card"><div class="ct">Primerjava ponudb · mesečno banki</div>
+  ${r.offers.map((o, i) => o.mes == null ? "" : `<div class="ob${k.izbrana === i ? " on" : ""}"><span class="on1">${esc(o.ime)}<small>${num(o.om, 2)} % · ${o.doba} let</small></span><span class="obar"><i style="width:${(o.mes / maxM) * 100}%"></i></span><b class="${Math.abs(o.mes - minM) < 0.5 ? "best" : ""}">${eur(o.mes)}</b><span class="tot${Math.abs(o.vrnes - minV) < 0.5 ? " best" : ""}">skupaj ${eur(o.vrnes)}</span></div>`).join("")}
+  <p class="muted" style="margin-top:6px">Zeleno: najnižji mesečni znesek in najmanj skupaj banki.</p></div>
+  <div class="card"><div class="ct">Kaj če? Obrok glede na obrestno mero in dobo · kredit ${eur(r.loan)}</div>
+  <div class="scroll"><table class="heat"><thead><tr><th></th>${g.dobe.map((d) => d == null ? "" : `<th>${d} let</th>`).join("")}</tr></thead><tbody>${g.mere.map((m, i) => m == null ? "" : `<tr><th>${m == null ? "–" : num(m * 100, 2) + " %"}</th>${g.obroki[i].map((o, j) => g.dobe[j] == null ? "" : `<td${o == null ? "" : ` style="background:${heat(o)}"`} class="${i === 2 && j === 2 ? "cur" : ""}">${eur(o)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="li"><span>Obrestna mera +0,5 o.t.</span><b>+${eur(r.omGor)} na mesec</b></div>
+  ${r.krajsaObrok ? `<div class="li"><span>Doba 5 let krajša</span><b>+${eur(r.krajsaObrok - r.obrok)} na mesec, ${eur(r.obresti - r.krajsaObresti)} manj obresti</b></div>` : ""}
+  <div class="li"><span>Vsakih 10.000 € kredita</span><b>${eur(r.na10k)} na mesec</b></div>
+  <div class="li"><span>Delež obresti v obroku</span><b>${num(r.delezObresti1 * 100, 0)} % v 1. letu, ${num(r.delezObrestiZadnje * 100, 0)} % v zadnjem</b></div></div></div>`;
+}, after() {
+  const P = META.postopek || {
+    naslov: "Postopek in dokumentacija",
+    koraki: ["Oddaš vlogo z dokumentacijo; banka potrdi obrestno mero.", "Cenitev nepremičnine pri cenilcu, ki ga določi banka (običajno jo uredi banka).",
+      "Banka posodi največ 80 % ocenjene vrednosti, vsaj 20 % so lastna sredstva.", "Najprej plačaš lastna sredstva, banka kot zadnja nakaže razliko do kupnine iz kredita.",
+      "Pri notarju podpišeš pogodbo in vpis hipoteke.", "Od oddane dokumentacije do izplačila običajno mineta 1–2 meseca.",
+      "Dodatni produkti banke lahko prinesejo nižjo obrestno mero: preveri v orodju Produkti banke."],
+    dokumenti: ["Zadnje plačilne liste (pogosto 12 ali 13)", "Pogodba o zaposlitvi", "Cenitev nepremičnine (pri cenilcu banke)",
+      "Gradbeno in uporabno dovoljenje, energetska izkaznica", "Osnutek prodajne pogodbe", "Zemljiškoknjižni izpisek nepremičnine, ki se zastavlja",
+      "Izbrisno dovoljenje, če je nepremičnina pod hipoteko", "Obrazci banke za vlogo", "Veljaven osebni dokument"] };
+  return P ? `<details class="blk proc" style="margin-top:20px"><summary class="sh"><span>i</span>${esc(P.naslov)} <small>klikni za prikaz</small></summary><div class="g g2">
+  <div><div class="sec">Postopek</div><ol class="list">${P.koraki.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+  <div><div class="sec">Dokumentacija</div><ul class="list check">${P.dokumenti.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div></details>` : "";
+} };
+
+R.ponudbe = { form() {
+  const P = S.ponudbe, k = C.kredit(S.kredit);
+  const lf = (label, path, unit, scale, ph, tip) => `<div class="lf"><label for="i-${esc(path)}" title="${esc(tip || label)}">${label}</label>${inp(path, unit, scale, "", ph)}</div>`;
+  const op = (i) => `ponudbe.ponudbe.${i}.`;
+  return `${META.ponudbe ? `<p class="hint" style="margin:0 0 14px">${esc(META.ponudbe)} Preveri pri banki, preden se odločiš.</p>` : ""}
+  <section class="blk"><h3 class="sh"><span>1</span>Stanovanje in kredit<small>enako za vse ponudbe</small></h3>
+  <div class="g g2">${lf("Cena stanovanja", "ponudbe.cena", "€")}${lf("Znesek kredita", "ponudbe.kredit", "€")}${lf("Notar in vpis hipoteke", "ponudbe.notar", "€")}</div>
+  ${k.sel ? `<button data-prevzemi-p="1" style="margin-top:10px">Prevzemi ceno, kredit in notarja iz kalkulatorja kredita</button>` : ""}</section>
+  <section class="blk"><h3 class="sh"><span>2</span>Ponudbe<small>fiksno obdobje cela doba = fiksna · 0 = spremenljiva · vmes = kombinirana</small></h3>
+  ${P.ponudbe.map((o, i) => `<div class="offer"><div class="oh">${txt(op(i) + "ime")}</div>
+    <div class="g g3">${lf("Fiksna obrestna mera", op(i) + "fiksna", "%")}${lf("Fiksno obdobje", op(i) + "fiksnoM", "let", 1 / 12)}${lf("Doba (mesecev)", op(i) + "dobaM", "mes.")}</div>
+    <div class="g g3" id="pe-${i}"${(+o.fiksnoM || 0) >= (+o.dobaM || 0) ? ' hidden' : ""}>${lf("Po fiksnem: EURIBOR", op(i) + "euribor", "%")}${lf("+ pribitek", op(i) + "pribitek", "%")}</div>
+    <details class="more"><summary>Stroški banke in zavarovanje</summary><div class="g g3">
+    ${lf("Odobritev", op(i) + "odobritev", "€", 1, "0")}${lf("Cenitev", op(i) + "cenitev", "€", 1, "0")}${lf("Vodenje kredita", op(i) + "vodenje", "€/mes", 1, "0")}
+    ${lf("Paket računa", op(i) + "paket", "€/mes", 1, "0")}${lf("Število paketov", op(i) + "paketov", "", 1, "1")}${lf("Življenjsko zav.", op(i) + "premija", "€/mes", 1, "0")}
+    ${lf("… koliko časa", op(i) + "premijaM", "let", 1 / 12, "0")}</div></details>
+    <div class="ofoot"><div class="of" id="po-${i}">${pofoot(i)}</div><button class="del" data-del="ponudbe.ponudbe.${i}">Odstrani</button></div></div>`).join("")}
+  ${P.ponudbe.length < 4 ? `<button data-add="ponudbe.ponudbe">+ ponudba</button>` : ""}</section>`;
+}, live() {
+  S.ponudbe.ponudbe.forEach((o, i) => { const e = document.getElementById("po-" + i); if (e) e.innerHTML = pofoot(i);
+    const g = document.getElementById("pe-" + i); if (g) g.hidden = (+o.fiksnoM || 0) >= (+o.dobaM || 0) && (+o.dobaM || 0) > 0; });
+}, result() {
+  const r = C.ponudbe({ ...S.ponudbe, izredno: 0 }), P = r.veljavne, mn = r.min;
+  if (!P.length) return `<p class="say">Vpiši vsaj eno ponudbo: obrestno mero, fiksno obdobje in dobo.</p>`;
+  const by = (f) => P.reduce((a, b) => (f(b) < f(a) ? b : a));
+  const bT = by((x) => x.preplacilo), bM = by((x) => x.m1), bG = by((x) => x.gotovina);
+  const worst = P.reduce((a, b) => (b.preplacilo > a.preplacilo ? b : a));
+  const mx = Math.max(...P.map((x) => x.preplacilo)), mxM = Math.max(...P.map((x) => Math.max(x.m1, x.mPo, x.mPoPlus2 || 0)));
+  return `<div class="dash">
+  <div class="kpis">${kpi("main", "bank", "Najmanj skupaj preplačaš v celi dobi", esc(bT.ime), `${eur(bT.preplacilo)} obresti in stroškov · ${esc(bT.opis)}`)}
+  ${kpi("", "cash", "Najnižji mesečni znesek", eur(bM.m1), esc(bM.ime))}
+  ${kpi("", "key", "Najmanj gotovine ob nakupu", eur(bG.gotovina), esc(bG.ime))}
+  ${kpi("", "sum", "Razlika najdražja – najcenejša", eur(worst.preplacilo - bT.preplacilo), "skupaj preplačano v celi dobi")}</div>
+  <div class="card"><div class="ct">Skupaj preplačano · obresti in stroški banke</div>
+  ${P.map((x) => `<div class="ob${x === bT ? " on" : ""}"><span class="on1">${esc(x.ime)}<small>${esc(x.opis)}</small></span><span class="obar st"><i style="width:${(x.obresti / mx) * 100}%;background:var(--c-int)"></i><i style="width:${((x.preplacilo - x.obresti) / mx) * 100}%;background:var(--c-fee)"></i></span><b class="${x === bT ? "best" : ""}">${eur(x.preplacilo)}</b><span class="tot">${x === bT ? "najugodnejše" : "+" + eur(x.preplacilo - bT.preplacilo)}</span></div>`).join("")}
+  <div class="leg"><span><em style="background:var(--c-int)"></em>obresti</span><span><em style="background:var(--c-fee)"></em>stroški banke (odobritev, cenitev, vodenje, paketi, življenjsko)</span></div></div>
+  <div class="card"><div class="ct">Mesečno na začetku in po fiksnem obdobju</div>
+  ${P.map((x) => `<div class="ob2"><span class="on1">${esc(x.ime)}<small class="risk">${x.vrsta === "kombinirana" ? `EURIBOR +2 o.t.: <b>${eur(x.mPoPlus2)}</b>` : x.vrsta === "fiksna" ? "obrok enak vso dobo" : "sledi EURIBOR"}</small></span><div class="pair"><div><span class="obar"><i style="width:${(x.m1 / mxM) * 100}%"></i></span><b>${eur(x.m1)}</b></div>${Math.abs(x.m1 - x.mPo) >= 0.5 ? `<div><span class="obar"><i class="alt" style="width:${(x.mPo / mxM) * 100}%"></i></span><b>${eur(x.mPo)}</b></div>` : ""}</div></div>`).join("")}
+  <div class="leg"><span><em style="background:var(--acc)"></em>na začetku</span><span><em style="background:var(--acc-soft)"></em>po fiksnem obdobju (pri ${S.ponudbe.ponudbe.some((o) => +o.fiksnoM > 0 && +o.fiksnoM < +o.dobaM) ? "kombiniranih" : "fiksnih"}) oz. čez 10 let</span></div></div>
+  <p class="muted">Ni všteto: zavarovanje stanovanja, enako pri vseh. Preveri pri banki, preden se odločiš.</p></div>`;
+}, after() {
+  const r = C.ponudbe({ ...S.ponudbe, izredno: 0 }), mn = r.min;
+  return `<div class="dash" style="margin-top:20px"><div class="ocards">${r.ponudbe.map((x) => x.invalid ? `<div class="card"><div class="ct">${esc(x.ime || "Nova ponudba")}</div><p class="muted">Vpiši obrestno mero, fiksno obdobje in dobo.</p></div>` : `<div class="card"><div class="oc-h"><b>${esc(x.ime)}</b><small>${esc(x.opis)}</small></div>
+  ${[["Gotovina ob nakupu", x.gotovina, mn.gotovina, `polog ${eur(S.ponudbe.cena - S.ponudbe.kredit)} + banka ${eur(x.banka)} + notar ${eur(S.ponudbe.notar)}`, ""],
+     ["Mesečno na začetku", x.m1, mn.m1, `obrok ${eur(x.obrok1)} + stroški ${eur(x.stroski1)}`, " na mesec"],
+     [x.vrsta === "kombinirana" ? "Po fiksnem obdobju" : "Čez 10 let", x.mPo, mn.mPo, x.vrsta === "kombinirana" ? `EURIBOR +2 o.t.: ${eur(x.mPoPlus2)}` : x.vrsta === "fiksna" ? "obrok enak vso dobo" : "sledi EURIBOR", " na mesec"],
+     ["Skupaj preplačano", x.preplacilo, mn.preplacilo, `obresti ${eur(x.obresti)} + stroški ${eur(x.stroski)}`, ""]].map(([l, v, m, sub, u]) => `<div class="om"><div><span>${l}</span><small>${sub}</small></div><div><b>${eur(v)}</b>${Math.abs(v - m) < 0.5 ? `<span class="pill">✔ najugodnejše</span>` : `<span class="pill no">+${eur(v - m)}${u}</span>`}</div></div>`).join("")}</div>`).join("")}</div></div>`;
+} };
+
+R.produkti = { live() {
+  const r = C.produkti(S.produkti);
+  r.rows.forEach((x) => { const e = document.getElementById("pf-" + x.idx); if (e) e.innerHTML = pfoot(x); });
+}, form() {
+  const p = S.produkti, k = C.kredit(S.kredit);
+  const lf = (label, path, unit, ph) => `<div class="lf"><label for="i-${esc(path)}">${label}</label>${inp(path, unit, 1, "", ph)}</div>`;
+  const r = C.produkti(p), byIdx = Object.fromEntries(r.rows.map((x) => [x.idx, x]));
+  const have = new Set(p.produkti.map((x) => (x.ime || "").toLowerCase()));
+  const chips = (META.produktiBanke || []).filter((n) => !have.has(n.toLowerCase()));
+  return `<section class="blk"><h3 class="sh"><span>1</span>Kredit<small>obrestna mera brez produktov</small></h3>
+  <div class="g g3">${lf("Znesek kredita", "produkti.kredit", "€")}${lf("Doba", "produkti.doba", "let")}${lf("Obrestna mera", "produkti.om", "%")}</div>
+  ${k.sel ? `<button data-prevzemi="1" style="margin-top:10px">Prevzemi iz kalkulatorja kredita: ${esc(k.sel.ime)}</button>` : ""}</section>
+  <section class="blk"><h3 class="sh"><span>2</span>Produkti<small>cena na mesec in za koliko banka zniža obrestno mero</small></h3>
+  ${p.produkti.map((x, i) => { const vz = x.vzamem === "da" || x.vzamem === "ne" ? x.vzamem : "auto"; return `<div class="offer${byIdx[i] && byIdx[i].neto != null ? (byIdx[i].izbran ? " on" : " off") : ""}"><div class="oh">${txt(`produkti.produkti.${i}.ime`)}</div>
+    <div class="g g3">${lf("Cena", `produkti.produkti.${i}.cena`, "€/mes")}${lf("Znižanje obr. mere", `produkti.produkti.${i}.znizanje`, "o.t.")}${lf("Že plačuješ drugje", `produkti.produkti.${i}.ze`, "€/mes", "0")}</div>
+    <div class="vz"><span>Vzamem</span><div class="seg">${[["auto", "če se splača"], ["da", "vedno (obvezno)"], ["ne", "nikoli"]].map(([v, t]) => `<button class="${vz === v ? "on" : ""}" data-set="produkti.produkti.${i}.vzamem" data-v="${v}">${t}</button>`).join("")}</div></div>
+    <div class="ofoot"><div class="of" id="pf-${i}">${byIdx[i] ? pfoot(byIdx[i]) : ""}</div><button class="del" data-del="produkti.produkti.${i}">Odstrani</button></div></div>`; }).join("")}
+  ${p.produkti.length < 8 ? `<button data-add="produkti.produkti">+ produkt</button>` : ""}
+  ${chips.length && p.produkti.length < 8 ? `<div class="chips"><span class="note">${esc(META.produktiNaslov || "Dodaj produkt:")}</span>${chips.map((n) => `<button class="chip" data-chip="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div>` : ""}
+  <p class="hint">»Že plačuješ drugje«: če tako zavarovanje že imaš (npr. avtomobilsko), šteje le razlika v ceni. Pusti prazno, če bi produkt vzel samo zaradi nižje obrestne mere.</p></section>
+  <section class="blk"><h3 class="sh"><span>3</span>Ostali stroški kredita</h3>
+  <div class="g g2">${lf("Drugi obvezni stroški", "produkti.drugi", "€/mes")}${lf("Enkratni stroški", "produkti.enkratni", "€")}</div>
+  <p class="hint">Drugi obvezni: paket računa, vodenje kredita. Enkratni: odobritev, cenitev, notar.</p></section>
+  <section class="blk"><h3 class="sh"><span>4</span>Hitrejše odplačevanje</h3>
+  <div class="g g2">${lf("Izredno odplačilo na leto", "produkti.izredno", "€", "0")}</div>
+  <p class="hint">Polovica v 6. in polovica v 12. mesecu, obrok ostane, kredit se prej odplača. 0 = brez.</p></section>`;
+}, result() {
+  const r = C.produkti(S.produkti), p = S.produkti, X = p.izredno > 0;
+  const rows = r.rows.filter((x) => x.neto != null), mx = Math.max(1, ...rows.map((x) => Math.max(x.prihranek, x.dodatno)));
+  const d = r.razlika;
+  const nIzb = r.rows.filter((x) => x.izbran).length;
+  const cmp = [["Brez produktov", r.brez], ["Z izbranimi produkti", { om: r.omKoncna, mesecno: r.mesecno, skupaj: r.skupaj }], ["Samo tisti, ki se splačajo", r.opt]];
+  const minT = Math.min(...cmp.map(([, x]) => x.skupaj));
+  return `<div class="dash">
+  <div class="kpis">${kpi("main", "bank", `Na mesec skupaj z izbranimi produkti (${nIzb})`, eur(r.mesecno), `obrok ${eur(r.obrokK, 2)} + produkti ${eur(r.cenaDa, 2)} + drugi stroški ${eur(p.drugi, 2)}`)}
+  ${kpi("", "pct", "Obrestna mera", num(r.omKoncna, 2) + " %", `brez produktov ${num(p.om, 2)} %`)}
+  ${kpi(d < -0.005 ? "good" : d > 0.005 ? "bad" : "", "trend", "Razlika na mesec", (d < 0 ? "−" : d > 0 ? "+" : "") + eur(Math.abs(d), 2), d < -0.005 ? "manj kot brez produktov" : d > 0.005 ? "več kot brez produktov" : "noben produkt se ne splača")}
+  ${kpi("", "sum", `Skupaj v ${p.doba === 1 ? "1 letu" : p.doba + " letih"}`, eur(r.skupaj), "z enkratnimi stroški")}</div>
+  <div class="card"><div class="scr head p4"><span>Primerjava</span><b>Obr. mera</b><b>Na mesec</b><b>Skupaj v ${p.doba} letih</b></div>
+  ${cmp.map(([l, x], i) => `<div class="scr p4${i === 1 ? " sel" : ""}"><span>${l}</span><b>${num(x.om, 2)} %</b><b>${eur(x.mesecno)}</b><b class="${Math.abs(x.skupaj - minT) < 1 ? "g" : ""}">${eur(x.skupaj)}</b></div>`).join("")}
+  <p class="muted" style="margin-top:6px">${Math.abs(r.skupaj - r.opt.skupaj) < 1 ? "Izbrani produkti so hkrati najugodnejša izbira." : `Izbrani produkti stanejo skupaj ${eur(r.skupaj - r.opt.skupaj)} več kot samo tisti, ki se splačajo${r.prisiljeni ? " (zaradi produktov, ki jih vzameš vedno ali nikoli)" : ""}.`} Zeleno je najceneje.</p></div>
+  <div class="card"><div class="ct">Ali se produkt splača? · prihranek pri obrokih proti dodatnemu strošku</div>
+  ${rows.length ? rows.map((x) => `<div class="pr"><div class="prh"><b>${esc(x.ime || "Produkt")}</b><span><span class="pill${x.da ? "" : " no"}">${x.da ? "✔ splača se · " + eur(-x.neto, 2) + " manj" : "✖ ne splača se · " + eur(x.neto, 2) + " več"}</span> <span class="pill ${x.izbran ? "" : "no"}" style="${x.izbran ? "" : "opacity:.7"}">${x.izbran ? "izbran" + (x.vzamem === "da" ? " (vedno)" : "") : "ni izbran" + (x.vzamem === "ne" ? " (nikoli)" : "")}</span></span></div>
+    <div class="pb"><span>prihranek</span><span class="obar"><i style="width:${(x.prihranek / mx) * 100}%;background:var(--ok)"></i></span><b>${eur(x.prihranek, 2)}</b></div>
+    <div class="pb"><span>strošek</span><span class="obar"><i style="width:${(x.dodatno / mx) * 100}%;background:var(--bad)"></i></span><b>${eur(x.dodatno, 2)}</b></div></div>`).join("") : `<p class="muted">Vpiši ceno in znižanje obrestne mere vsaj enega produkta.</p>`}
+  <div class="gl" style="margin-top:10px"><span>Produkt se splača, če za vsakih 0,1 o.t. znižanja stane manj kot</span><b>${eur(r.prag, 2)} na mesec</b></div></div>
+  <div class="card"><div class="ct">Hitrejše odplačevanje${X ? ` · ${eur(p.izredno)} na leto` : ""}</div>
+  ${X ? `<div class="gauge"><i class="ok" style="width:${(r.izr.months / (p.doba * 12)) * 100}%"></i></div>
+    <div class="gl"><span>Kredit traja <b>${trajanje(r.izr.months)}</b></span><span>namesto ${let_(p.doba)}</span></div>
+    <div class="li" style="margin-top:8px"><span>Skupaj plačaš z izrednim odplačilom</span><b>${eur(r.izr.skupaj)}</b></div><div class="li"><span>Prihranek</span><b style="color:var(--ok)">${eur(r.izr.prihranek)}</b></div>` : `<p class="muted">Vpiši izredno odplačilo na leto (levo, razdelek 4) in vidiš, koliko prej odplačaš kredit in koliko prihraniš.</p>`}</div>
+  <p class="muted">Strošek produkta je njegova cena minus to, kar za tak produkt že plačuješ drugje. Fiksna mera vso dobo.${X ? " Izredno odplačilo: polovica v 6. in 12. mesecu, nadomestilo banke ni všteto." : ""}</p></div>`;
+} };
+
+R.prenova = { form() {
+  const lf = (label, path, unit, ph) => `<div class="lf"><label for="i-${esc(path)}" title="${esc(label)}">${label}</label>${inp(path, unit, 1, "", ph)}</div>`;
+  return `<section class="blk"><h3 class="sh"><span>1</span>Prenova in kredit</h3>
+  <div class="g g3">${lf("Znesek prenove", "prenova.znesek", "€")}${lf("Obrestna mera", "prenova.om", "%")}${lf("Doba kredita", "prenova.doba", "let")}</div>
+  <div class="g g3">${lf("Zavarovanje (enkratno)", "prenova.zavarovanje", "€", "0")}${lf("Drugi stroški kredita", "prenova.stroski", "€/mes", "0")}</div>
+  <p class="hint">Kredit = znesek prenove. Doba do 15 let, obrok vsaj 50 €. Drugi stroški: npr. davek na boniteto.</p></section>
+  <section class="blk"><h3 class="sh"><span>2</span>Tvoj denar<small>enak mesečni znesek v obeh primerih</small></h3>
+  <div class="g g3">${lf("Vsak mesec daš na stran", "prenova.mesecno", "€/mes")}${lf("Donos S&P 500 na leto", "prenova.donos", "%")}</div>
+  <p class="hint">Na stran daš toliko, kot ti ostane po vseh stroških. S kreditom gre del za obrok, ostalo v S&P 500; brez kredita najprej varčuješ za prenovo.</p></section>`;
+}, result() {
+  const r = C.prenova(S.prenova), p = S.prenova;
+  if (!r.sok) return `<p class="say">Vpiši, koliko lahko vsak mesec daš na stran.</p>`;
+  if (!r.ok) return `<div class="dash"><div class="kpis">${kpi("main bad", "trend", "Bolj se splača", "Previsok obrok", `obrok ${eur(r.out)} je višji od ${eur(p.mesecno)}, ki jih daš na stran. Podaljšaj dobo ali vpiši večji mesečni znesek.`)}</div></div>`;
+  const wait = trajanje(r.m), eq = Math.abs(r.D) < 0.5, mx = Math.max(r.AF, r.BF);
+  const verdict = eq ? "Enako" : r.D > 0 ? "Kredit" : "Brez kredita";
+  return `<div class="dash">
+  <div class="kpis">${kpi("main", "trend", "Bolj se splača", verdict, eq ? "obe možnosti dajo po 15 letih enako" : r.D > 0 ? `po 15 letih ${eur(r.D)} več v S&P 500, prenova ${wait} prej` : `po 15 letih ${eur(-r.D)} več v S&P 500, a prenova počaka ${wait}`)}
+  ${kpi("", "bank", "Obrok kredita", eur(r.P, 2), `${let_(p.doba)} · ${num(p.om, 2)} %`)}
+  ${kpi("wrap", "home", "Prenova brez kredita", r.m > r.H ? "po 15+ letih" : "čez " + wait, "s kreditom takoj")}
+  ${kpi("", "cash", "Obresti in stroški kredita", eur(r.cost), "toliko manj gre v S&P 500")}</div>
+  <div class="card"><div class="ct">V S&P 500 po 15 letih</div>
+  <div class="ob on"><span class="on1">S kreditom<small>prenova takoj · ${eur(r.vlozA1)}/mes v S&P ${let_(p.doba)}, nato ${eur(p.mesecno)}/mes</small></span><span class="obar"><i style="width:${(r.AF / mx) * 100}%"></i></span><b class="${r.AF >= r.BF ? "best" : ""}">${eur(r.AF)}</b><span class="tot">vplačano ${eur(r.Ain)}</span></div>
+  <div class="ob"><span class="on1">Brez kredita<small>${wait} varčuješ za prenovo, nato ${eur(p.mesecno)}/mes v S&P</small></span><span class="obar"><i style="width:${(r.BF / mx) * 100}%"></i></span><b class="${r.BF > r.AF ? "best" : ""}">${eur(r.BF)}</b><span class="tot">vplačano ${eur(r.Bin)}</span></div>
+  <p class="muted" style="margin-top:6px">»Vplačano« je samo denar za prenovo, ki ga daš v S&P 500 v 15 letih (ne denar za nakup stanovanja). Ostalo je donos.</p></div>
+  <div class="card"><div class="ct">Stanje v S&P 500 iz meseca v mesec</div>${prenovaChart(r, p)}
+  <div class="leg"><span><em style="background:var(--acc)"></em>s kreditom: prenova takoj, vlagaš razliko do obroka</span><span><em style="background:var(--c-int)"></em>brez kredita: najprej varčuješ, nato vlagaš ves znesek</span></div></div>
+  <div class="dgrid">
+  <div class="card"><div class="ct">V 15 letih daš na stran ${eur(r.H * p.mesecno)}</div>
+  <div class="ct" style="font-weight:600">S kreditom</div><div class="stack"><i style="width:${(r.Aren / (r.H * p.mesecno)) * 100}%;background:var(--c-fee)"></i><i style="width:${(r.Ain / (r.H * p.mesecno)) * 100}%;background:var(--acc)"></i></div>
+  <div class="ct" style="font-weight:600;margin-top:8px">Brez kredita</div><div class="stack"><i style="width:${(p.znesek / (r.H * p.mesecno)) * 100}%;background:var(--c-fee)"></i><i style="width:${(r.Bin / (r.H * p.mesecno)) * 100}%;background:var(--acc)"></i></div>
+  <div class="leg"><span><em style="background:var(--c-fee)"></em>za prenovo</span><span><em style="background:var(--acc)"></em>v S&P 500</span></div></div>
+  <div class="card"><div class="ct">Meja, kjer sta možnosti enaki</div>
+  <div class="li"><span>Obrestna mera kredita</span><b>${r.mejaOM === -1 ? "nobena" : r.mejaOM === -2 ? "–" : "pod " + num(r.mejaOM, 2) + " %"}</b></div>
+  <div class="li"><span>Znesek kredita</span><b>${r.mejaL === -1 ? "noben" : "do " + eur(Math.floor(r.mejaL))}</b></div>
+  <div class="li"><span>Na stran vsak mesec</span><b>${r.mejaS === -1 ? "–" : "vsaj " + eur(Math.ceil(r.mejaS))}</b></div>
+  ${r.P < 50 - 1e-6 ? `<p class="cv no">Obrok je pod 50 € (posojilodajalec zahteva vsaj 50 €).</p>` : ""}</div></div>
+  <p class="muted">Pred davkom. Donos je povprečen in enak vsako leto, v resnici niha. Brez kredita prihranki čakajo na računu brez obresti. Nizka obrestna mera kredita delodajalca je lahko boniteta (FURS): vpiši jo med mesečne stroške.</p></div>`;
+} };
+
+function prenovaChart(r, p) {
+  const W = 640, H = 230, L = 46, Rr = 12, T = 16, B = 26, N = r.H, A = r.potA, Bv = r.potB, mx = Math.max(...A, ...Bv, 1);
+  const x = (t) => L + (t / N) * (W - L - Rr), y = (v) => T + (1 - Math.max(0, v) / mx) * (H - T - B);
+  const path = (arr) => arr.map((v, t) => `${t ? "L" : "M"}${x(t).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * mx);
+  const mark = (t, txt, col) => t > 0 && t < N ? `<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}" stroke="${col}" stroke-dasharray="3 4"/><text x="${x(t) + 4}" y="${T + 10}" fill="${col}" font-size="10.5">${txt}</text>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:250px" font-family="Inter,sans-serif" font-size="11">
+  ${ticks.map((v) => `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" fill="var(--mute)">${Math.round(v / 1000)}k</text>`).join("")}
+  ${[0, 3, 6, 9, 12, 15].map((yr) => `<text x="${x(yr * 12)}" y="${H - 8}" text-anchor="middle" fill="var(--mute)">${yr} let</text>`).join("")}
+  ${mark(r.m, "prenova brez kredita", "var(--c-fee)")}${mark(r.n, "kredit odplačan", "var(--acc)")}
+  <path d="${path(Bv)}" fill="none" stroke="var(--c-int)" stroke-width="3"/>
+  <path d="${path(A)}" fill="none" stroke="var(--acc)" stroke-width="3"/>
+  <text x="${W - Rr}" y="${y(A[N]) - 8}" text-anchor="end" fill="var(--acc)" font-weight="700" stroke="var(--bg)" stroke-width="4" paint-order="stroke">s kreditom ${Math.round(A[N]).toLocaleString("sl-SI")} €</text>
+  <text x="${W - Rr}" y="${y(Bv[N]) + 16}" text-anchor="end" fill="var(--c-int)" font-weight="700" stroke="var(--bg)" stroke-width="4" paint-order="stroke">brez kredita ${Math.round(Bv[N]).toLocaleString("sl-SI")} €</text></svg>`;
+}
+const KRIT = [["lokacija", "Lokacija"], ["mir", "Mir, hrup, cesta"], ["svetloba", "Svetloba, izgled"], ["okolica", "Okolica, trgovine, narava"], ["razporeditev", "Razporeditev prostorov"]];
+R.stanovanji = { form() {
+  const sp = (i) => `stanovanji.stanovanji.${i}.`, k = C.kredit(S.kredit);
+  S.stanovanji.stanovanji.forEach((x) => { x.ocene = x.ocene || {}; });
+  const row = (label, key, unit, hint) => `<div class="abr"><label title="${esc(label + (hint ? " – " + hint : ""))}">${label}${hint ? `<small>${hint}</small>` : ""}</label>${[0, 1].map((i) => inp(sp(i) + key, unit)).join("")}</div>`;
+  const lf = (label, path, unit, ph) => `<div class="lf"><label for="i-${esc(path)}" title="${esc(label)}">${label}</label>${inp(path, unit, 1, "", ph)}</div>`;
+  return `<section class="blk"><h3 class="sh"><span>1</span>Stanovanji</h3>
+  <div class="ab"><div class="abr abh"><span></span>${[0, 1].map((i) => txt(sp(i) + "ime")).join("")}</div>
+  ${row("Cena", "cena", "€")}${row("Velikost", "m2", "m²")}${row("Davek na promet", "davek", "%", "kar plačaš ti")}${row("Provizija agencije", "provizija", "%", "brez DDV · 0 = brez")}
+  ${row("Stroški stanovanja", "stroski", "€/mes")}${row("Prevoz (strošek)", "prevoz", "€/mes", "gorivo, vozovnica, parkirnina")}${row("Razdalja do dela", "km", "km", "v eno smer")}${row("Vožnja na dan", "voznja", "min", "tja in nazaj")}${row("Prenova, selitev", "prenova", "€")}</div>
+  <div class="g g3" style="margin-top:12px">${lf("Povračilo prevoza na km", "stanovanji.skupno.povracilo", "€/mes")}</div>
+  <p class="hint">Povračilo, ki ga dobiš od delodajalca, na km razdalje: znesek s plačilne liste deljen s sedanjo razdaljo (npr. 53,24 € / 4,4 km = 12,10 €). Odšteje se od prevoza. Preveri v računovodstvu, ali se res obračuna po km.</p></section>
+  <section class="blk"><h3 class="sh"><span>2</span>Tvoja ocena<small>1 = slabo, 10 = odlično · ne vpliva na denarne številke</small></h3>
+  <div class="ab">${KRIT.map(([key, label]) => row(label, "ocene." + key, "/10")).join("")}</div></section>
+  <section class="blk"><h3 class="sh"><span>3</span>Denar in kredit<small>enako za obe</small></h3>
+  <div class="g g4">${lf("Denar, ki ga imaš", "stanovanji.skupno.denar", "€")}${lf("Banka posodi", "stanovanji.skupno.ltv", "%")}${lf("Obrestna mera", "stanovanji.skupno.om", "%")}${lf("Doba", "stanovanji.skupno.doba", "let")}</div>
+  ${k.sel ? `<button data-prevzemi-s="1" style="margin-top:10px">Prevzemi obrestno mero in dobo: ${esc(k.sel.ime)}</button>` : ""}
+  <div class="ct2">Če denarja za nakup zmanjka</div>
+  <div class="g g3">${lf("Dodatni kredit: obr. mera", "stanovanji.skupno.dodatniOm", "%")}${lf("Doba (največ 7 let)", "stanovanji.skupno.dodatniDoba", "let")}${lf("Ali privarčuješ na mesec", "stanovanji.skupno.varcujem", "€/mes")}</div>
+  <p class="hint">Davka, agencije in notarja banka ne da v stanovanjski kredit (največ 80 % vrednosti). Razliko pokriješ z dodatnim potrošniškim kreditom ali počakaš, da jo privarčuješ.</p></section>
+  <section class="blk"><h3 class="sh"><span>4</span>Stroški nakupa<small>enako za obe</small></h3>
+  <div class="g g4">${lf("DDV na provizijo", "stanovanji.skupno.ddv", "%")}${lf("Notar in ZK", "stanovanji.skupno.notar", "% cene")}${lf("Stroški banke", "stanovanji.skupno.banka", "€", "0")}</div></section>`;
+}, result() {
+  const r = C.stanovanji(S.stanovanji), A = r.A, B = r.B, d = B.mesecno - A.mesecno, g = S.stanovanji.skupno;
+  const cheap = Math.abs(d) < 0.5 ? null : d > 0 ? A : B, dear = cheap === A ? B : A;
+  const anyM = A.manjka > 0 || B.manjka > 0;
+  const best = (a, b, low) => (a == null || b == null || Math.abs(a - b) < 0.005 ? [0, 0] : (a < b) === low ? [1, 0] : [0, 1]);
+  const line = (label, a, b, opt) => { opt = opt || {}; const [ga, gb] = opt.nob ? [0, 0] : best(a, b, !opt.high);
+    const f = opt.f || ((x) => eur(x)); return `<div class="scr${opt.tot ? " tot" : ""}${opt.sub ? " sub" : ""}"><span>${label}</span><b class="${opt.cls ? opt.cls(a) : ga ? "g" : ""}">${a == null ? "–" : f(a)}</b><b class="${opt.cls ? opt.cls(b) : gb ? "g" : ""}">${b == null ? "–" : f(b)}</b></div>`; };
+  const okc = (x) => (x >= -0.5 ? "g" : "r");
+  const ocA = A.ocena, ocB = B.ocena, hasOc = ocA != null || ocB != null;
+  // povzetek: stanovanje, ki ti je bolj vsec (ali vecje), in koliko to stane
+  const pref = hasOc && ocA != null && ocB != null && Math.abs(ocA - ocB) >= 0.05 ? (ocB > ocA ? B : A) : (+B.m2 > +A.m2 ? B : +A.m2 > +B.m2 ? A : null);
+  const oth = pref === A ? B : A;
+  let sum = "";
+  if (pref) { const dm = pref.mesecno - oth.mesecno, dm2 = (+pref.m2 || 0) - (+oth.m2 || 0);
+    sum = `<b>${esc(pref.ime)}</b>${pref.ocena != null && oth.ocena != null ? ` ti je bolj všeč (ocena ${num(pref.ocena, 1)} proti ${num(oth.ocena, 1)})` : " je večje"}${dm2 ? ` in ima ${num(Math.abs(dm2), 0)} m² ${dm2 > 0 ? "več" : "manj"}` : ""}. Skupaj v ${let_(g.doba)} stane ${Math.abs(pref.skupaj - oth.skupaj) < 1 ? "enako" : `<b>${eur(Math.abs(pref.skupaj - oth.skupaj))} ${pref.skupaj > oth.skupaj ? "več" : "manj"}</b>`}${anyM ? ` (na mesec prvih ${pref.dLet} let ${eur(Math.abs(pref.mesecnoZacetek - oth.mesecnoZacetek))} ${pref.mesecnoZacetek > oth.mesecnoZacetek ? "več" : "manj"}, kasneje ${eur(Math.abs(dm))} ${dm > 0 ? "več" : "manj"})` : ` (${eur(Math.abs(dm))} na mesec ${dm > 0 ? "več" : "manj"})`}${pref.urVoznje != null && oth.urVoznje != null && Math.abs(pref.urVoznje - oth.urVoznje) >= 0.5 ? `, vožnje je ${num(Math.abs(pref.urVoznje - oth.urVoznje), 0)} ur na mesec ${pref.urVoznje > oth.urVoznje ? "več" : "manj"}` : ""}${pref.manjka > oth.manjka + 0.5 ? `, ob nakupu pa rabiš ${eur(pref.manjka - oth.manjka)} več denarja` : ""}.`; }
+  const dt = B.skupaj - A.skupaj, cT = Math.abs(dt) < 1 ? null : dt > 0 ? A : B, oT = cT === A ? B : A;
+  const d1 = B.mesecnoZacetek - A.mesecnoZacetek;
+  const mm = (x, n) => (Math.abs(x) < 0.5 ? "enako" : `${esc((x > 0 ? A : B).ime)} ${eur(Math.abs(x))} ceneje`);
+  return `<div class="dash">
+  <div class="kpis">${kpi("main", "home", `Skupaj ceneje v ${let_(g.doba)}`, cT ? esc(cT.ime) : "Enako", cT ? `${eur(Math.abs(dt))} manj kot ${esc(oT.ime)} · na mesec ${anyM ? `prvih ${A.dLet} let ${mm(d1)}, kasneje ${mm(d)}` : mm(d)}` : "obe stanovanji stanejo skupaj enako")}${cT ? kpi("good", "cash", `Prihranek v ${let_(g.doba)}`, eur(Math.abs(dt)), `${esc(oT.ime)} ${eur(oT.skupaj)} · ${esc(cT.ime)} ${eur(cT.skupaj)}`) +
+    (anyM ? kpi(Math.abs(d1) < 0.5 ? "" : "good", "scale", `Na mesec prvih ${A.dLet} let`, Math.abs(d1) < 0.5 ? "enako" : eur(Math.abs(d1)), Math.abs(d1) < 0.5 ? "" : `${esc((d1 > 0 ? A : B).ime)} ceneje`) : "") +
+    kpi(Math.abs(d) < 0.5 ? "" : "good", "trend", anyM ? "Na mesec kasneje" : "Na mesec", Math.abs(d) < 0.5 ? "enako" : eur(Math.abs(d)), Math.abs(d) < 0.5 ? "" : `${esc((d > 0 ? A : B).ime)} ceneje`) : ""}</div>
+  ${sum ? `<div class="card sumcard"><p>${sum}</p></div>` : ""}
+  <div class="card"><div class="scr head"><span>Denar</span><b>${esc(A.ime)}</b><b>${esc(B.ime)}</b></div>
+  ${line("Gotovina ob nakupu", A.gotovina, B.gotovina, { tot: 1 })}
+  ${line("Tvoj denar " + eur(g.denar), A.razlika, B.razlika, { f: (x) => (x >= -0.5 ? "✔ ostane " : "✖ manjka ") + eur(Math.abs(x)), cls: okc })}
+  ${anyM ? line(`Dodatni kredit ${num(+g.dodatniOm || 0, 1)} %, ${A.dLet} let`, A.dObrok, B.dObrok, { f: (x) => (x ? "+" + eur(x) + "/mes" : "ni potreben"), nob: 1 }) +
+    line("obresti dodatnega kredita", A.dObresti, B.dObresti, { sub: 1, nob: 1 }) +
+    line(`ali privarčuj (${eur(+g.varcujem || 0)}/mes)`, A.mesecevVarcevanja, B.mesecevVarcevanja, { f: (x) => trajanje(x), sub: 1, nob: 1 }) +
+    line(`Na mesec prvih ${A.dLet} let`, A.mesecnoZacetek, B.mesecnoZacetek, { tot: 1 }) : ""}
+  ${line(anyM ? "Na mesec kasneje" : "Na mesec skupaj", A.mesecno, B.mesecno, { tot: 1 })}
+  ${line("kredit", A.obrok, B.obrok, { sub: 1, nob: 1 })}${line("stroški stanovanja", A.stroski, B.stroski, { sub: 1, nob: 1 })}${line("prevoz", A.prevoz, B.prevoz, { sub: 1, nob: 1 })}${A.povracilo || B.povracilo ? line("povračilo prevoza", -A.povracilo, -B.povracilo, { sub: 1, nob: 1, f: (x) => (x ? "−" + eur(-x) : "0 €") }) : ""}
+  ${line(`Skupaj v ${let_(g.doba)}`, A.skupaj, B.skupaj, { tot: 1 })}
+  ${cT ? `<div class="scr save"><span>Prihranek v ${let_(g.doba)}</span><b>${cT === A ? eur(Math.abs(dt)) : ""}</b><b>${cT === B ? eur(Math.abs(dt)) : ""}</b></div>` : ""}
+  ${line("Stanovanjski kredit", A.loan, B.loan)}
+  <p class="muted" style="margin-top:8px">Zeleno je ugodneje. ${r.naEvro ? `Na mesec bi bili enaki, če bi ${esc(A.ime)} stalo ${eur(Math.round(r.mejaA / 100) * 100)} ali ${esc(B.ime)} ${eur(Math.round(r.mejaB / 100) * 100)}.` : ""}</p></div>
+  <div class="card"><div class="scr head"><span>Velikost in lokacija</span><b>${esc(A.ime)}</b><b>${esc(B.ime)}</b></div>
+  ${line("Velikost", +A.m2 || null, +B.m2 || null, { f: (x) => num(x, 0) + " m²", high: 1 })}
+  ${line("Cena na m²", A.cenaM2, B.cenaM2)}
+  ${line("Na mesec na m²", A.mesecnoM2, B.mesecnoM2, { f: (x) => eur(x, 2) })}
+  ${line("Vožnja na mesec", A.urVoznje, B.urVoznje, { f: (x) => num(x, 0) + " ur" })}
+  ${!A.m2 || !B.m2 ? `<p class="muted" style="margin-top:6px">Vpiši velikost obeh stanovanj (levo).</p>` : ""}</div>
+  <div class="card"><div class="scr head"><span>Tvoja ocena</span><b>${esc(A.ime)}</b><b>${esc(B.ime)}</b></div>
+  ${hasOc ? KRIT.map(([key, label]) => line(label, +(A.ocene || {})[key] || null, +(B.ocene || {})[key] || null, { f: (x) => num(x, 0), high: 1, sub: 1 })).join("") + line("Povprečje", ocA, ocB, { f: (x) => num(x, 1) + " / 10", high: 1, tot: 1 }) : `<p class="muted">Oceni obe stanovanji od 1 do 10 (levo, razdelek 2). Ocena ne vpliva na denarne številke.</p>`}</div>
+  <details class="card"><summary>Razčlenitev gotovine ob nakupu</summary>
+  ${line("Polog", A.polog, B.polog, { nob: 1 })}${line("Davek na promet", A.davek, B.davek, { nob: 1 })}${line("Agencija z DDV", A.agencija, B.agencija, { nob: 1 })}${line("Notar, ZK, banka", A.notar, B.notar, { nob: 1 })}${line("Prenova, selitev", A.prenova, B.prenova, { nob: 1 })}
+  ${line("Najvišja cena, ki jo pokrije tvoj denar", A.maxCena, B.maxCena, { nob: 1 })}</details>
+  <p class="muted">»Skupaj« = gotovina ob nakupu + obresti dodatnega kredita + vsi mesečni stroški v dobi kredita. Del vsakega obroka postane tvoj delež stanovanja. Vožnja: 21 delovnih dni na mesec.</p></div>`;
+} };
+
+/* ---------- odplacevanje kredita (dnevnik) ---------- */
+const danesYmd = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const fmtD = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? `${+m[3]}. ${+m[2]}. ${m[1]}` : "–"; };
+const fmtM = (s) => { const m = /^(\d{4})-(\d{2})/.exec(s || ""); return m ? `${+m[2]}/${m[1]}` : "–"; };
+const ODPL0 = { ime: "", znesek: null, om: null, doba: 30, stroski: 0, zacetek: "2026-01-15", izredna: [], euribor: [{ mesec: "2026-11", v: 2.973 }], pribitek: 1.5 };
+function initOdplacilo() {
+  if (!DEF.odplacilo) DEF.odplacilo = clone(ODPL0);
+  const o = S.odplacilo || (S.odplacilo = clone(DEF.odplacilo));
+  if (o.znesek == null) { const k = C.kredit(S.kredit), s = k.sel; if (s) Object.assign(o, { ime: s.ime, znesek: Math.round(k.loan), om: s.om, doba: s.doba, stroski: +(s.vodenje + s.paket).toFixed(2) }); }
+}
+const datIn = (path, kind) => `<input type="${kind || "date"}" class="dt" id="i-${esc(path)}" data-p="${esc(path)}" data-dt="1" value="${esc(getP(path) || "")}">`;
+function lineChart(r) {
+  const W = 640, H = 210, L = 46, Rr = 10, T = 14, B = 26, n = r.rows.length, maxV = r.rows[0].stanje + r.rows[0].glavnica + r.rows[0].izredno;
+  const x = (k) => L + (k / n) * (W - L - Rr), y = (v) => T + (1 - v / maxV) * (H - T - B);
+  const pts = [[0, maxV]].concat(r.rows.map((q) => [q.k, q.stanje]));
+  const path = (arr) => arr.map(([k, v], i) => `${i ? "L" : "M"}${x(k).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const past = pts.slice(0, r.m + 1), fut = pts.slice(r.m);
+  const area = past.length > 1 ? `${path(past)}L${x(r.m).toFixed(1)},${y(0)}L${x(0)},${y(0)}Z` : "";
+  const years = []; for (let k = 0; k <= n; k += 60) years.push(k);
+  const yTicks = [0, 0.5, 1].map((f) => f * maxV);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:240px" font-family="Inter,sans-serif" font-size="11">
+  ${yTicks.map((v) => `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" fill="var(--mute)">${Math.round(v / 1000)}k</text>`).join("")}
+  ${years.map((k) => `<text x="${x(k)}" y="${H - 8}" text-anchor="middle" fill="var(--mute)">${r.rows[Math.max(0, k - 1)] ? r.rows[Math.max(0, k - 1)].datum.slice(0, 4) : ""}</text>`).join("")}
+  ${area ? `<path d="${area}" fill="var(--acc-soft)" opacity=".55"/>` : ""}
+  <path d="${path(fut)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 4"/>
+  ${past.length > 1 ? `<path d="${path(past)}" fill="none" stroke="var(--acc)" stroke-width="3"/>` : ""}
+  <line x1="${x(r.m)}" x2="${x(r.m)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/>
+  <circle cx="${x(r.m)}" cy="${y(r.dolg)}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>
+  <text x="${Math.min(x(r.m) + 10, W - 130)}" y="${Math.max(y(r.dolg) - 12, T + 12)}" fill="var(--ink)" font-weight="700" stroke="var(--bg)" stroke-width="4" paint-order="stroke">danes: ${Math.round(r.dolg).toLocaleString("sl-SI")} €</text></svg>`;
+}
+function rateChart(o, fix) {
+  // variable rate (6M EURIBOR + margin) per entered month vs the fixed rate; shaded green where fixed is cheaper, red where dearer
+  const pr = +o.pribitek || 0, eu = (o.euribor || []).filter((e) => /^\d{4}-\d{2}$/.test(e.mesec || "") && e.v !== null && e.v !== "" && isFinite(+e.v)).map((e) => ({ m: e.mesec, r: Math.max(0, +e.v) + pr })).sort((a, b) => (a.m < b.m ? -1 : 1));
+  if (eu.length < 2) return "";
+  const mi = (ym) => +ym.slice(0, 4) * 12 + +ym.slice(5, 7) - 1, m0 = mi(eu[0].m), m1 = Math.max(mi(eu[eu.length - 1].m) + 1, m0 + 6);
+  const W = 640, H = 170, L = 50, Rr = 12, T = 12, B = 24;
+  const vals = eu.map((e) => e.r).concat([fix]), lo = Math.floor((Math.min(...vals) - 0.15) * 4) / 4, hi = Math.ceil((Math.max(...vals) + 0.15) * 4) / 4;
+  const x = (m) => L + ((m - m0) / (m1 - m0)) * (W - L - Rr), y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const segs = eu.map((e, i) => ({ a: mi(e.m), b: i + 1 < eu.length ? mi(eu[i + 1].m) : m1, r: e.r }));
+  const shade = segs.map((g) => `<rect x="${x(g.a).toFixed(1)}" width="${(x(g.b) - x(g.a)).toFixed(1)}" y="${Math.min(y(g.r), y(fix)).toFixed(1)}" height="${Math.abs(y(g.r) - y(fix)).toFixed(1)}" fill="${g.r >= fix ? "var(--ok)" : "var(--bad)"}" opacity=".18"/>`).join("");
+  const step = segs.map((g, i) => `${i ? "L" : "M"}${x(g.a).toFixed(1)},${y(g.r).toFixed(1)}L${x(g.b).toFixed(1)},${y(g.r).toFixed(1)}`).join("");
+  const st = (hi - lo) > 1.5 ? 0.5 : 0.25, ticks = []; for (let v = lo; v <= hi + 1e-9; v += st) ticks.push(v);
+  const xl = [m0, Math.round((m0 + m1) / 2), m1].map((m) => `${(m % 12) + 1}/${Math.floor(m / 12)}`);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:190px" font-family="Inter,sans-serif" font-size="11">
+  ${ticks.map((v) => `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" fill="var(--mute)">${num(v, 2)} %</text>`).join("")}
+  ${shade}
+  <line x1="${L}" x2="${W - Rr}" y1="${y(fix)}" y2="${y(fix)}" stroke="var(--acc)" stroke-width="2.5"/>
+  <path d="${step}" fill="none" stroke="var(--c-int)" stroke-width="2.5"/>
+  ${[m0, (m0 + m1) / 2, m1].map((m, i) => `<text x="${x(m)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === 2 ? "end" : "middle"}" fill="var(--mute)">${xl[i]}</text>`).join("")}</svg>
+  <div class="leg"><span><em style="background:var(--acc)"></em>fiksna ${num(fix, 2)} %</span><span><em style="background:var(--c-int)"></em>spremenljiva (EURIBOR + ${num(pr, 2)} %)</span><span><em style="background:var(--ok);opacity:.5"></em>fiksna cenejša</span><span><em style="background:var(--bad);opacity:.5"></em>fiksna dražja</span></div>`;
+}
+R.odplacilo = { form() {
+  initOdplacilo();
+  const o = S.odplacilo, lf = (label, path, unit, ph) => `<div class="lf"><label for="i-${esc(path)}" title="${esc(label)}">${label}</label>${inp(path, unit, 1, "", ph)}</div>`;
+  const k = C.kredit(S.kredit);
+  return `<section class="blk"><h3 class="sh"><span>1</span>Kredit<small>fiksna obrestna mera, kot je v pogodbi</small></h3>
+  <div class="oh">${txt("odplacilo.ime")}</div>
+  <div class="g g3">${lf("Znesek kredita", "odplacilo.znesek", "€")}${lf("Obrestna mera", "odplacilo.om", "%")}${lf("Doba", "odplacilo.doba", "let")}</div>
+  <div class="g g3"><div class="lf"><label for="i-odplacilo.zacetek">Prvi obrok</label>${datIn("odplacilo.zacetek")}</div>${lf("Vodenje in paket", "odplacilo.stroski", "€/mes", "0")}</div>
+  ${k.sel ? `<button data-prevzemi-o="1" style="margin-top:10px">Prevzemi iz kalkulatorja kredita: ${esc(k.sel.ime)}</button>` : ""}</section>
+  <section class="blk"><h3 class="sh"><span>2</span>Izredna odplačila<small>obrok ostane, kredit se prej odplača</small></h3>
+  ${(o.izredna || []).map((e, i) => `<div class="cost"><div class="lf"><label for="i-odplacilo.izredna.${i}.datum">Datum</label>${datIn(`odplacilo.izredna.${i}.datum`)}</div><div class="lf"><label for="i-odplacilo.izredna.${i}.znesek">Znesek</label>${inp(`odplacilo.izredna.${i}.znesek`, "€")}</div><button class="x" data-del="odplacilo.izredna.${i}" aria-label="Odstrani">✕</button></div>`).join("") || `<p class="hint" style="margin:0 0 8px">Še ni izrednih odplačil.</p>`}
+  <button data-add="odplacilo.izredna">+ izredno odplačilo</button></section>
+  <section class="blk"><h3 class="sh"><span>3</span>Primerjava s spremenljivo mero<small>6-mesečni EURIBOR + pribitek, mera se spremeni vsakih 6 mesecev</small></h3>
+  <div class="g g3 alignx">${lf("Pribitek spremenljive", "odplacilo.pribitek", "%")}</div>
+  <div class="eulist">${(o.euribor || []).map((e, i) => `<div class="cost"><div class="lf"><label for="i-odplacilo.euribor.${i}.mesec">Mesec</label>${datIn(`odplacilo.euribor.${i}.mesec`, "month")}</div><div class="lf"><label for="i-odplacilo.euribor.${i}.v">6M EURIBOR</label>${inp(`odplacilo.euribor.${i}.v`, "%")}</div><button class="x" data-del="odplacilo.euribor.${i}" aria-label="Odstrani">✕</button></div>`).join("")}</div>
+  <button data-add-eu="1">+ mesec</button>
+  <p class="hint">Enkrat na mesec vpiši 6-mesečni EURIBOR (npr. euribor-rates.eu). Za mesece brez vpisa velja zadnja vpisana vrednost.</p></section>`;
+}, result() {
+  initOdplacilo();
+  const o = S.odplacilo, r = C.odplacilo(o, danesYmd());
+  if (!r.ok) return `<p class="say">Vpiši znesek kredita, obrestno mero, dobo in datum prvega obroka.</p>`;
+  const pct = (r.m / r.nDej) * 100, pctG = (r.glavnica / o.znesek) * 100;
+  const v = r.var, nx = r.naslednji;
+  const last = r.rows.slice(Math.max(0, r.m - 6), r.m), next = r.rows.slice(r.m, r.m + 3);
+  const lr = (q, fut) => `<tr class="${fut ? "fut" : ""}"><td>${q.k}</td><td>${fmtD(q.datum)}</td><td class="n">${eur(q.obrok + q.stroski, 2)}</td><td class="n">${eur(q.obresti, 2)}</td><td class="n">${eur(q.glavnica + q.izredno, 2)}</td><td class="n">${eur(q.stanje)}</td></tr>`;
+  return `<div class="dash">
+  <div class="kpis">${kpi("main", "bank", `Odplačano ${r.m} od ${r.nDej} obrokov`, eur(r.dolg), `še dolguješ · ${esc(o.ime || "kredit")} ${num(o.om, 2)} %`)}
+  ${kpi("", "cash", "Plačano doslej", eur(r.placano), `obresti ${eur(r.obresti)} · glavnica ${eur(r.glavnica)}`)}
+  ${kpi("", "key", "Naslednji obrok", nx ? eur(nx.obrok + nx.stroski) : "–", nx ? fmtD(nx.datum) : "kredit je odplačan")}
+  ${kpi("", "sum", "Konec odplačevanja", fmtM(r.konec), r.mesecevManj > 0 ? `${trajanje(r.mesecevManj)} prej zaradi izrednih` : `${let_(Math.round(o.doba))} od prvega obroka`)}</div>
+  <div class="card"><div class="ct">Napredek</div>
+  <div class="gl" style="margin:0 0 4px"><span>Obroki</span><b>${r.m} / ${r.nDej} · ${num(pct, 1)} %</b></div><div class="gauge"><i class="ok" style="width:${pct}%"></i></div>
+  <div class="gl" style="margin:10px 0 4px"><span>Odplačana glavnica</span><b>${eur(r.glavnica)} od ${eur(o.znesek)} · ${num(pctG, 1)} %</b></div><div class="gauge"><i style="width:${pctG}%;background:var(--acc)"></i></div>
+${r.placano > 0 ? `  <div class="stack" style="margin-top:12px"><i style="width:${r.placano ? (r.glavnica / r.placano) * 100 : 0}%;background:var(--acc)"></i><i style="width:${r.placano ? (r.obresti / r.placano) * 100 : 0}%;background:var(--c-int)"></i><i style="width:${r.placano ? (r.stroski / r.placano) * 100 : 0}%;background:var(--c-fee)"></i></div>
+  <div class="leg"><span><em style="background:var(--acc)"></em>glavnica ${eur(r.glavnica)}</span><span><em style="background:var(--c-int)"></em>obresti ${eur(r.obresti)}</span><span><em style="background:var(--c-fee)"></em>vodenje in paket ${eur(r.stroski)}</span></div>` : ""}</div>
+  <div class="card"><div class="ct">Dolg iz meseca v mesec · polna črta = že plačano, črtkano = načrt</div>${lineChart(r)}
+  <div class="li"><span>Obresti do konca (po načrtu)</span><b>${eur(r.obrestiSe)}</b></div>
+  ${r.izredno > 0 || (o.izredna || []).length ? `<div class="li"><span>Izredna odplačila prihranijo obresti</span><b style="color:var(--ok)">${eur(r.prihranekIzredna)} · ${trajanje(r.mesecevManj)} prej</b></div>` : ""}</div>
+  <div class="card"><div class="ct">Fiksna ali spremenljiva obrestna mera?</div>
+  ${v ? `<div class="vs"><div class="vsb fx"><span>Fiksna</span><b>${num(+o.om, 2)} %</b><small>obrok ${eur(r.pay)}</small></div><div class="vsb vr"><span>Spremenljiva zdaj</span><b>${num(v.meraZdaj, 2)} %</b><small>obrok ${eur(v.obrokZdaj)} · EURIBOR ${num(v.euriborZdaj, 3)} % + ${num(+o.pribitek || 0, 2)} %</small></div></div>
+  ${r.m ? `<p class="cv ${v.razlika >= 0 ? "ok" : "no"}">${v.razlika >= 0 ? `✔ Fiksna se je doslej splačala: ${eur(v.razlika)} manj plačanega` : `✖ S spremenljivo bi doslej plačal ${eur(-v.razlika)} manj`}</p>` : (() => { const dd = v.obrokZdaj - r.pay; return Math.abs(dd) < 0.5 ? `<p class="cv">Trenutno sta obroka enaka.</p>` : `<p class="cv ${dd > 0 ? "ok" : "no"}">${dd > 0 ? `✔ Fiksna je zdaj ugodnejša: ${eur(dd)} na mesec manj` : `✖ Spremenljiva bi bila zdaj ${eur(-dd)} na mesec cenejša`}</p>`; })()}
+  ${rateChart(o, +o.om) || `<p class="muted" style="margin-top:6px">Graf se pokaže, ko vpišeš EURIBOR za vsaj dva meseca (levo, razdelek 3).</p>`}
+  ${r.m ? `<div class="li"><span>Obresti doslej: fiksna / spremenljiva</span><b>${eur(r.obresti)} / ${eur(v.obresti)}</b></div>` : ""}` : `<p class="muted">Vpiši pribitek in vsaj en mesec EURIBOR (levo, razdelek 3).</p>`}</div>
+  <div class="card"><div class="ct">Dnevnik obrokov</div><div class="scroll"><table class="dtab log"><thead><tr><th>#</th><th>Datum</th><th class="n">Plačilo</th><th class="n">Obresti</th><th class="n">Glavnica</th><th class="n">Dolg po plačilu</th></tr></thead><tbody>
+  ${last.map((q) => lr(q, false)).join("")}${next.map((q) => lr(q, true)).join("")}</tbody></table></div>
+  <p class="muted" style="margin-top:6px">Zadnjih ${last.length} plačanih in naslednji ${next.length} (sivo). Plačilo vključuje vodenje in paket.</p>
+  <details><summary>Celoten načrt odplačevanja (${r.nDej} obrokov)</summary><div class="scroll"><table class="dtab log"><thead><tr><th>#</th><th>Datum</th><th class="n">Plačilo</th><th class="n">Obresti</th><th class="n">Glavnica</th><th class="n">Dolg</th></tr></thead><tbody>${r.rows.map((q) => lr(q, q.k > r.m)).join("")}</tbody></table></div></details></div></div>`;
+} };
+/* ---------- kalkulator kredita: strnjen pogled A4 (nadzorna plosca) ---------- */
+const danes = () => { const d = new Date(); return d.getDate() + ". " + (d.getMonth() + 1) + ". " + d.getFullYear(); };
+const ICO = {
+  bank: '<path d="M3 10h18L12 4 3 10zm2 1v6m4-6v6m6-6v6m4-6v6M3 20h18"/>',
+  cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  key: '<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21m-3 0v3m-3-3v2"/>',
+  sum: '<path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/>',
+  pct: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  scale: '<path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 006 0L6 7zm12 0l-3 7a3 3 0 006 0l-3-7z"/>',
+};
+const ico = (k) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
+const kpi = (cls, ic, l, v, sub) => `<div class="kpi ${cls}"><div class="kh"><span class="ki">${ico(ic)}</span>${l}</div><b>${v}</b><small>${sub}</small></div>`;
+function donut(parts, total, label, o) {
+  o = o || {}; const track = o.track || "#eef0f6", ink = o.ink || "#141729", mute = o.mute || "#6b6f80", size = o.size || 112;
+  const R = 46, L = 2 * Math.PI * R; let off = 0;
+  const segs = parts.map((p) => { const len = total > 0 ? (p.v / total) * L : 0; const s = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${len} ${L - len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`; off += len; return s; }).join("");
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" style="flex:none"><circle cx="60" cy="60" r="${R}" fill="none" stroke="${track}" stroke-width="16"/>${segs}<text x="60" y="56" text-anchor="middle" font-size="9" fill="${mute}" font-family="Inter,sans-serif">${label}</text><text x="60" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}" font-family="Inter,sans-serif">${eur(total)}</text></svg>`;
+}
+R["kredit-a4"] = { form() {
+  const k = S.kredit;
+  const c = (path, unit, scale, ph) => inp(path, unit, scale, "", ph);
+  const lf = (label, path, unit, scale, ph) => `<div class="lf"><label for="i-${esc(path)}" title="${esc(label)}">${label}</label>${c(path, unit, scale, ph)}</div>`;
+  return `<div class="dpanel"><div class="dtitle">Podatki</div>
+  <div class="g g4">${lf("Cena stanovanja", "kredit.cena", "€")}${lf("Lastna sredstva", "kredit.polog", "%", 100)}${lf("Ocenjena vrednost", "kredit.ocena", "€", 1, "= cena")}${lf("Notar", "kredit.notar", "€")}</div>
+  <table class="dt fx"><colgroup><col style="width:22px"><col style="width:168px"><col span="6"></colgroup><thead><tr><th></th><th>Ponudba banke</th><th class="n">Obr. mera</th><th class="n">Doba</th><th class="n">Vodenje</th><th class="n">Paket</th><th class="n">Cenitev</th><th class="n">Odobritev</th></tr></thead><tbody>
+  ${k.ponudbe.map((p, i) => `<tr${k.izbrana === i ? ' class="on"' : ""}><td><button class="dot" data-izb="${i}" aria-label="Izberi ponudbo" aria-pressed="${k.izbrana === i}">${k.izbrana === i ? "●" : "○"}</button></td><td>${txt(`kredit.ponudbe.${i}.ime`)}</td><td>${c(`kredit.ponudbe.${i}.om`, "%")}</td><td>${c(`kredit.ponudbe.${i}.doba`, "let")}</td><td>${c(`kredit.ponudbe.${i}.vodenje`, "€")}</td><td>${c(`kredit.ponudbe.${i}.paket`, "€")}</td><td>${c(`kredit.ponudbe.${i}.cenitev`, "€")}</td><td>${c(`kredit.ponudbe.${i}.odobritev`, "€")}</td></tr>`).join("")}</tbody></table>
+  <div class="dsplit"><table class="dt fx"><colgroup><col style="width:30%"><col span="4"></colgroup><thead><tr><th>Plačnik</th><th class="n">Neto plača</th><th class="n">Malica</th><th class="n">Prevoz</th><th class="n">Regres/leto</th></tr></thead><tbody>
+  ${(k.placniki || []).map((x, i) => `<tr><td>${txt(`kredit.placniki.${i}.ime`)}</td><td>${c(`kredit.placniki.${i}.neto`, "€")}</td><td>${c(`kredit.placniki.${i}.malica`, "€")}</td><td>${c(`kredit.placniki.${i}.prevoz`, "€")}</td><td>${c(`kredit.placniki.${i}.regres`, "€")}</td></tr>`).join("")}</tbody></table>
+  <div class="g g3">${lf("Otroci do 18", "kredit.otroci", "")}${lf("Brezposelni", "kredit.odrasli", "")}${lf("Drugi obroki", "kredit.obstojeci", "€")}</div></div>
+  <div class="g g6">${k.stroski.map((s, i) => `<div class="lf"><label for="i-kredit.stroski.${i}.znesek" title="${esc(s.ime || "Strošek")}">${esc(s.ime || "Strošek")}</label>${c(`kredit.stroski.${i}.znesek`, "€")}</div>`).join("")}</div></div>`;
+}, result() {
+  const r = C.kredit(S.kredit), k = S.kredit;
+  if (!r.sel) return `<p>Izberi ponudbo z obrestno mero in dobo (5–35 let).</p>`;
+  const s = r.sel, ok = r.offers.filter((o) => o.mes != null);
+  const minM = Math.min(...ok.map((o) => o.mes)), maxM = Math.max(...ok.map((o) => o.mes)), minV = Math.min(...ok.map((o) => o.vrnes));
+  const kpi = (cls, ic, l, v, sub) => `<div class="kpi ${cls}"><div class="kh"><span class="ki">${ico(ic)}</span>${l}</div><b>${v}</b><small>${sub}</small></div>`;
+  const sk = s.stroski, cap = r.maxBreme, use = r.breme, pct = cap > 0 ? Math.min(100, (use / cap) * 100) : 100;
+  const inc = r.prihodek, bud = inc > 0 ? [["Banka", r.mes, "#2f3ae0"], ["Ostali stroški", r.ostali, "#f59f00"], ["Ostane", Math.max(0, r.ostane), "#12a150"]] : [];
+  const g = r.mreza, cells = g.obroki.slice(1, 4).flat().filter((x) => x != null), lo = Math.min(...cells), hi = Math.max(...cells);
+  const heat = (v) => { const t = hi > lo ? (v - lo) / (hi - lo) : 0; return `hsl(${Math.round(140 - 140 * t)} 70% ${Math.round(93 - 8 * t)}%)`; };
+  return `<div class="kpis">
+  ${kpi("main", "bank", "Mesečno banki", eur(r.mes), `obrok ${eur(r.obrok)} + vodenje ${eur(s.vodenje, 2)} + paket ${eur(s.paket, 2)}`)}
+  ${kpi("", "cash", "Gotovina ob nakupu", eur(r.gotovina), `polog ${eur(r.polog)} + cenitev in odobritev ${eur(s.enkratno)} + notar ${eur(+k.notar || 0)}`)}
+  ${kpi("", "key", "Kredit", eur(r.loan), `${num(r.loan / (+k.ocena || k.cena) * 100, 0)} % ocenjene vrednosti`)}
+  ${kpi("", "sum", "Skupaj banki", eur(r.vrnes), `v ${s.doba} letih`)}</div>
+  <div class="dgrid">
+  <div class="card"><div class="ct">Kreditna sposobnost</div>${inc > 0 ? `<div class="gauge"><i class="${r.sposoben ? "ok" : "no"}" style="width:${pct}%"></i></div>
+    <div class="gl"><span>Obrok ${eur(use)}</span><span>največ ${eur(cap)}</span></div>
+    <p class="cv ${r.sposoben ? "ok" : "no"}">${r.sposoben ? "✔ V okviru kreditne sposobnosti" : "✖ Presega kreditno sposobnost"}</p>
+    <div class="gl"><span>Največji kredit pri tej ponudbi</span><b>${eur(Math.floor(r.maxKredit / 100) * 100)}</b></div>${!r.ltvOk ? `<p class="cv no">Kredit presega 80 % ocenjene vrednosti.</p>` : ""}${!r.pologOk ? `<p class="cv no">Lastnih sredstev mora biti vsaj 20 %.</p>` : ""}` : `<p class="muted">Vpiši plače plačnikov.</p>`}
+    <div class="ct" style="margin-top:12px">Mesečni proračun · ${eur(inc)}</div>
+    <div class="stack">${bud.map(([l, v, col]) => `<i style="width:${(v / inc) * 100}%;background:${col}"></i>`).join("")}</div>
+    <div class="leg">${bud.map(([l, v, col]) => `<span><em style="background:${col}"></em>${l} ${eur(v)}</span>`).join("")}</div></div>
+  <div class="card"><div class="ct">Kam gre denar v ${s.doba} letih</div><div class="dn">${donut([{ v: r.loan, c: "#2f3ae0" }, { v: r.obresti, c: "#e8590c" }, { v: sk, c: "#f59f00" }], r.vrnes, "skupaj banki")}
+    <div class="leg col"><span><em style="background:#2f3ae0"></em>Kredit<b>${eur(r.loan)}</b></span><span><em style="background:#e8590c"></em>Obresti<b>${eur(r.obresti)}</b></span><span><em style="background:#f59f00"></em>Stroški banke<b>${eur(sk)}</b></span></div></div></div></div>
+  <div class="card"><div class="ct">Primerjava ponudb · mesečno banki</div>
+  ${r.offers.map((o, i) => o.mes == null ? "" : `<div class="ob${k.izbrana === i ? " on" : ""}"><span class="on1">${esc(o.ime)}<small>${num(o.om, 2)} % · ${o.doba} let</small></span><span class="obar"><i style="width:${(o.mes / maxM) * 100}%"></i></span><b class="${Math.abs(o.mes - minM) < 0.5 ? "best" : ""}">${eur(o.mes)}</b><span class="tot${Math.abs(o.vrnes - minV) < 0.5 ? " best" : ""}">skupaj ${eur(o.vrnes)}</span></div>`).join("")}</div>
+  <div class="card"><div class="ct">Obrok glede na obrestno mero in dobo · kredit ${eur(r.loan)}</div>
+  <table class="heat"><thead><tr><th></th>${g.dobe.map((d) => d == null ? "" : `<th>${d} let</th>`).join("")}</tr></thead><tbody>${g.mere.map((m, i) => i < 1 || i > 3 || m == null ? "" : `<tr><th>${m == null ? "–" : num(m * 100, 2) + " %"}</th>${g.obroki[i].map((o, j) => g.dobe[j] == null ? "" : `<td${o == null ? "" : ` style="background:${heat(o)}"`} class="${i === 2 && j === 2 ? "cur" : ""}">${eur(o)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="a4f">Stanovanjski HUB · ${danes()} · informativni izračun, velja ponudba banke. Največji obrok = manj od polovice prihodka in prihodka brez 845 € na plačnika ter zneskov za vzdrževane, minus drugi obroki.</div>`;
+} };
+let pdfLibs = null;
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+const datum = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const cleanName = (s) => String(s || "").replace(/[^\p{L}\p{N} ()–-]/gu, "").replace(/\s+/g, " ").trim();
+/* povzetek vnosov za PDF: kratke tabele namesto obrazca */
+const kvs = (arr) => `<div class="kv">${arr.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>`;
+const tbl = (heads, rows) => `<table class="pt"><thead><tr>${heads.map((x, i) => `<th${i ? ' class="n"' : ""}>${x}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x, i) => `<td${i ? ' class="n"' : ""}>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const pc = (x, d = 2) => (x == null || x === "" ? "–" : num(+x, d) + " %");
+const PDFIN = {
+  odplacilo() { initOdplacilo(); const o = S.odplacilo; return kvs([["Kredit", esc(o.ime || "–")], ["Znesek", eur(+o.znesek || 0)], ["Obrestna mera (fiksna)", pc(o.om)], ["Doba", let_(+o.doba || 0)], ["Prvi obrok", fmtD(o.zacetek)], ["Vodenje in paket", eur(+o.stroski || 0, 2) + "/mes"], ["Spremenljiva za primerjavo", "EURIBOR + " + pc(o.pribitek)], ["Zadnji vpisani EURIBOR", (o.euribor || []).length ? `${pc(o.euribor[o.euribor.length - 1].v, 3)} (${fmtM(o.euribor[o.euribor.length - 1].mesec)})` : "–"], ["Danes", fmtD(danesYmd())]]) +
+    ((o.izredna || []).filter((e) => +e.znesek).length ? tbl(["Izredno odplačilo", "Znesek"], o.izredna.filter((e) => +e.znesek).map((e) => [fmtD(e.datum), eur(+e.znesek)])) : ""); },
+  kredit() { const k = S.kredit, r = C.kredit(k), z = (x) => +x || 0;
+    return `<div class="dpanel pdfin"><div class="dtitle">Podatki</div>` +
+    kvs([["Cena stanovanja", eur(k.cena)], ["Lastna sredstva", `${num(k.polog * 100, 0)} % · ${eur(r.polog)}`], ["Ocenjena vrednost", k.ocena ? eur(k.ocena) : "= cena"], ["Notar", eur(z(k.notar))]]) +
+    tbl(["Ponudba banke", "Obr. mera", "Doba", "Vodenje", "Paket", "Cenitev", "Odobritev"], k.ponudbe.map((p, i) => [`${k.izbrana === i ? "● " : ""}${esc(p.ime)}`, pc(p.om), p.doba ? p.doba + " let" : "–", eur(z(p.vodenje), 2), eur(z(p.paket), 2), eur(z(p.cenitev)), eur(z(p.odobritev))]).map((row, i) => k.izbrana === i ? row.map((c) => `<b class="selc">${c}</b>`) : row)) +
+    tbl(["Plačnik", "Neto plača", "Malica", "Prevoz", "Regres / leto", "Povprečje"], (k.placniki || []).map((x) => [esc(x.ime), eur(z(x.neto)), eur(z(x.malica)), eur(z(x.prevoz)), eur(z(x.regres)), `<b>${eur(z(x.neto) + z(x.malica) + z(x.prevoz) + z(x.regres) / 13)}</b>`])) +
+    kvs([["Otroci do 18 let", z(k.otroci)], ["Brezposelni odrasli", z(k.odrasli)], ["Drugi obroki", eur(z(k.obstojeci))]].concat(k.stroski.filter((s) => s.ime || s.znesek).map((s) => [esc(s.ime || "Strošek"), eur(z(s.znesek))]))) + `</div>`; },
+  ponudbe() { const P = S.ponudbe; return kvs([["Cena stanovanja", eur(P.cena)], ["Kredit", eur(P.kredit)], ["Notar", eur(P.notar)]]) +
+    tbl(["Ponudba", "Obr. mera", "Fiksno", "Doba", "EURIBOR + pribitek", "Odobritev + cenitev", "Vodenje + paketi", "Življenjsko"], P.ponudbe.map((o) => [esc(o.ime), pc(o.fiksna), (+o.fiksnoM || 0) / 12 + " let", (+o.dobaM || 0) + " mes.", +o.fiksnoM >= +o.dobaM ? "–" : `${pc(o.euribor, 3)} + ${pc(o.pribitek)}`, eur((+o.odobritev || 0) + (+o.cenitev || 0)), eur((+o.vodenje || 0) + (+o.paket || 0) * (+o.paketov || 0), 2) + "/mes", o.premija ? `${eur(+o.premija, 2)}/mes, ${(+o.premijaM || 0) / 12} let` : "–"])); },
+  produkti() { const p = S.produkti; return kvs([["Znesek kredita", eur(p.kredit)], ["Doba", let_(p.doba)], ["Obrestna mera brez produktov", pc(p.om)], ["Drugi obvezni stroški", eur(p.drugi, 2) + "/mes"], ["Enkratni stroški", eur(p.enkratni)], ["Izredno odplačilo", p.izredno ? eur(p.izredno) + "/leto" : "brez"]]) +
+    tbl(["Produkt", "Cena na mesec", "Znižanje obr. mere", "Že plačuješ drugje", "Vzamem"], p.produkti.filter((x) => x.ime || x.cena).map((x) => [esc(x.ime), eur(+x.cena || 0, 2), (x.znizanje == null ? "–" : num(+x.znizanje, 2) + " o.t."), x.ze ? eur(+x.ze, 2) : "–", x.vzamem === "da" ? "vedno" : x.vzamem === "ne" ? "nikoli" : "če se splača"])); },
+  prenova() { const p = S.prenova; return kvs([["Znesek prenove (= kredit)", eur(p.znesek)], ["Obrestna mera", pc(p.om)], ["Doba kredita", let_(p.doba)], ["Zavarovanje (enkratno)", eur(p.zavarovanje)], ["Drugi stroški kredita", eur(p.stroski, 2) + "/mes"], ["Na stran vsak mesec", eur(p.mesecno)], ["Donos S&P 500", pc(p.donos, 1) + " na leto"]]); },
+  stanovanji() { const st = S.stanovanji, g = st.skupno; return tbl(["Stanovanje", "Cena", "Velikost", "Davek", "Provizija", "Stroški/mes", "Prevoz/mes", "Do dela", "Vožnja/dan", "Prenova"], st.stanovanji.map((x) => [esc(x.ime), eur(x.cena), x.m2 ? num(+x.m2, 0) + " m²" : "–", pc(x.davek, 1), x.provizija ? pc(x.provizija, 1) + " + DDV" : "brez", eur(x.stroski), eur(x.prevoz), x.km ? num(+x.km, 1) + " km" : "–", x.voznja ? x.voznja + " min" : "–", eur(x.prenova)])) +
+    kvs([["Denar, ki ga imaš", eur(g.denar)], ["Banka posodi", pc(g.ltv, 0) + " cene"], ["Obrestna mera", pc(g.om)], ["Doba kredita", let_(g.doba)], ["DDV na provizijo", pc(g.ddv, 0)], ["Notar in ZK", pc(g.notar, 1) + " cene"], ["Stroški banke", eur(g.banka)], ["Dodatni kredit, če denar manjka", pc(g.dodatniOm, 1) + ", " + let_(+g.dodatniDoba || 7)], ["Ali privarčuješ", eur(+g.varcujem || 0) + "/mes"], ["Povračilo prevoza", eur(+g.povracilo || 0, 2) + " na km"]]); },
+};
+async function narediPdf(el, filename, btn) {
+  const msg = document.getElementById("pdfmsg"), set = (t) => { if (msg) msg.textContent = t; };
+  try {
+    btn.disabled = true; set("Pripravljam PDF …");
+    const dl = await window.claude?.use?.("downloads");
+    if (!dl) { set("Shranjevanje datotek tukaj ni na voljo. Odpri HUB v brskalniku na claude.ai."); return; }
+    pdfLibs = pdfLibs || Promise.all([loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"), loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]);
+    await pdfLibs;
+    // polja zamenjamo z navadnim besedilom, da so v PDF-ju poravnana
+    const swaps = [...el.querySelectorAll("input[type=text]")].map((f) => { const s = document.createElement("div");
+      s.className = "pv" + (f.classList.contains("name") ? " l" : "") + (f.value ? "" : " ph"); s.textContent = f.value || f.placeholder || "";
+      f.after(s); f.style.display = "none"; return [f, s]; });
+    // mesta, kjer sme biti prelom strani (konec kartice ali bloka)
+    const top = el.getBoundingClientRect().top, SC = 2;
+    const cuts = [...el.querySelectorAll(".pdfsec, .pdfsec > *, .dash > *, .dash .card, .ocards > *, .kpis")].map((x) => Math.round((x.getBoundingClientRect().bottom - top + 6) * SC)).sort((a, b) => a - b);
+    let canvas;
+    try { canvas = await window.html2canvas(el, { scale: SC, backgroundColor: "#ffffff" }); }
+    finally { swaps.forEach(([f, s]) => { s.remove(); f.style.display = ""; }); }
+    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    const W = canvas.width, pageH = Math.round(W * 297 / 210);
+    if (canvas.height <= pageH * 1.04) {
+      const h = canvas.height * 210 / W, fit = Math.min(1, 297 / h);
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", (210 - 210 * fit) / 2, 0, 210 * fit, h * fit);
+    } else {
+      let y = 0, first = true;
+      while (y < canvas.height - 4) {
+        let end = Math.min(canvas.height, y + pageH);
+        if (end < canvas.height) { const ok = cuts.filter((c) => c > y + pageH * 0.45 && c <= y + pageH); if (ok.length) end = ok[ok.length - 1]; }
+        const part = document.createElement("canvas"); part.width = W; part.height = end - y;
+        const cx = part.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, part.height); cx.drawImage(canvas, 0, -y);
+        if (!first) pdf.addPage();
+        pdf.addImage(part.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, (end - y) * 210 / W);
+        first = false; y = end;
+      }
+    }
+    await dl.save({ filename, data: pdf.output("blob") });
+    set("PDF je shranjen.");
+  } catch (e) {
+    set(e && e.code === "declined" ? "Shranjevanje preklicano." : e && e.code === "rate_limited" ? "Počakaj trenutek in poskusi znova." : "PDF ni uspel: " + (e && (e.message || e.code) || "neznana napaka"));
+  } finally { btn.disabled = false; }
+}
+const noIds = (s) => s.replace(/\sid="[^"]*"/g, "");
+function a4Html(withIds, forPdf) {
+  const f = forPdf ? PDFIN.kredit() : R["kredit-a4"].form(), r = R["kredit-a4"].result();
+  return `<div class="a4"${withIds ? ' id="a4"' : ""}><div class="a4top"><div><b>Kalkulator kredita</b><span>Stanovanjski kredit · pregled ponudbe</span></div><span class="dd">${danes()}</span></div>
+  <div${withIds ? ' id="form"' : ""}>${withIds ? f : noIds(f)}</div><div${withIds ? ' id="res"' : ""}>${r}</div></div>`;
+}
+// the printable A4 document of a tool (same for the PDF and the on-screen A4 view)
+function docHtml(id) {
+  const t = TOOLS.find((x) => x.id === id), r = R[id];
+  return `<div class="pdfdoc cmp"><div class="a4top"><div><b>${esc(t.ime)}</b><span>Stanovanjski HUB · ${esc(t.kaj)}</span></div><span class="dd">${danes()}</span></div>
+    <div class="pdfsec"><div class="pdft">Podatki</div>${PDFIN[id]()}</div><div class="pdfsec"><div class="pdft">Izračun</div>${noIds(r.result())}${r.after ? noIds(r.after()) : ""}</div>
+    <div class="pdff">Stanovanjski HUB · ${danes()} · informativni izračun, velja ponudba banke.</div></div>`;
+}
+// <details> open up as plain blocks on paper; the full 360-row plan is left out
+function flatDetails(root) {
+  root.querySelectorAll("details").forEach((dd) => { if (dd.querySelectorAll("tr").length > 40) { dd.remove(); return; } const div = document.createElement("div"); div.className = dd.className; const s = dd.querySelector("summary");
+    if (s) { const t = document.createElement("div"); t.className = "ct"; t.textContent = s.textContent; s.replaceWith(t); } div.innerHTML = dd.innerHTML; dd.replaceWith(div); });
+}
+// compact A4: result cards go into two balanced columns (real DOM columns, so the PDF snapshot matches the screen).
+// If the page has room, chart cards (lines, bars) get their own full-width rows instead (his wish); otherwise everything stays in two columns.
+function packDoc(doc) {
+  if (!doc) return;
+  const isCard = (c) => c.classList.contains("card") || c.classList.contains("sumcard");
+  const isChart = (c) => [...c.querySelectorAll("svg[viewBox]")].some((v) => v.getAttribute("viewBox") !== "0 0 24 24") || !!c.querySelector(".ob, .ob2, .pb, .stack");
+  const sets = [...doc.querySelectorAll(".dash")].map((d) => {
+    const kids = [...d.children].flatMap((c) => c.classList.contains("dgrid") ? [...c.children] : [c]);
+    const cards = kids.filter(isCard), first = kids.findIndex(isCard);
+    return { d, cards, top: kids.filter((c, i) => !isCard(c) && i < first), bottom: kids.filter((c, i) => !isCard(c) && i > first) };
+  }).filter((x) => x.cards.length >= 2);
+  const pack2 = (cards) => {
+    const box = document.createElement("div"); box.className = "dcols";
+    if (cards.length === 1) { box.className = "dwide"; box.append(cards[0]); return box; }
+    box.style.cssText = "display:grid;grid-template-columns:1fr 1fr;align-items:start"; box.append(...cards); return box;
+  };
+  const split2 = (box) => {
+    if (box.className !== "dcols") return;
+    const cards = [...box.children], hs = cards.map((c) => c.getBoundingClientRect().height);
+    let best = null; const a = new Array(cards.length).fill(0);
+    const go = (i) => { if (i === cards.length) { const t = [0, 0]; a.forEach((c, k) => (t[c] += hs[k] + 8)); if (!t[0] || !t[1]) return; const mx = Math.max(...t); if (!best || mx < best.mx - 0.5) best = { mx, a: [...a] }; return; } for (let c = 0; c < 2; c++) { a[i] = c; go(i + 1); } };
+    if (cards.length <= 12) go(0); else best = { a: cards.map((_, k) => (k < cards.length / 2 ? 0 : 1)) };
+    box.style.cssText = ""; box.replaceChildren();
+    [0, 1].forEach((c) => { const col = document.createElement("div"); col.className = "dcol"; col.append(...cards.filter((_, k) => best.a[k] === c)); box.append(col); });
+  };
+  const build = (wide) => sets.forEach(({ d, cards, top, bottom }) => {
+    const blocks = []; let grp = [];
+    cards.forEach((c) => { if (wide && isChart(c)) { if (grp.length) blocks.push(pack2(grp)); grp = []; blocks.push(pack2([c])); } else grp.push(c); });
+    if (grp.length) blocks.push(pack2(grp));
+    d.replaceChildren(...top, ...blocks, ...bottom);
+    blocks.forEach(split2);
+  });
+  build(true);
+  if (doc.getBoundingClientRect().height > 1100) build(false);
+}
+function docView(id) {
+  const t = TOOLS.find((x) => x.id === id);
+  app.innerHTML = `<a class="back" href="#${id}">← ${esc(t.ime)}</a><div class="top"><h1>${esc(t.ime)} · A4</h1><span class="save" id="save"></span></div>
+  <p class="lead">Strnjen pogled za tiskanje na A4. Številke spreminjaš na dashboardu; tukaj je vse pripravljeno za PDF ali tiskalnik. Rdeča črta kaže, kje se približno začne nova stran.</p>
+  <div class="pdfbar"><button class="primary" id="pdf">Shrani v PDF</button><span class="note" id="pdfmsg"></span></div>
+  <div class="scroll"><div class="a4sheet">${docHtml(id)}</div></div>`;
+  flatDetails(app); packDoc(app.querySelector(".pdfdoc"));
+}
+async function shraniPdf(btn) {
+  const s = C.kredit(S.kredit).sel;
+  const kreditName = `Kredit ${cleanName(s && s.ime)} ${datum()}.pdf`.replace(/\s+/g, " ");
+  const host = document.createElement("div"); host.className = "pdfhost";
+  if (cur === "kredit" || cur === "kredit-a4") host.innerHTML = a4Html(false, true);
+  else host.innerHTML = docHtml(cur);
+  flatDetails(host);
+  document.body.appendChild(host);
+  if (host.firstElementChild.classList.contains("cmp")) packDoc(host.firstElementChild);
+  try { await narediPdf(host.firstElementChild, cur === "kredit" || cur === "kredit-a4" ? kreditName : `${TOOLS.find((x) => x.id === cur).ime} ${datum()}.pdf`.replace(/[:]/g, " -").replace(/\s+/g, " "), btn); }
+  finally { host.remove(); }
+}
+function a4view() {
+  app.innerHTML = `<a class="back" href="#kredit">← Podroben kalkulator kredita</a><div class="top"><h1>Kalkulator kredita · A4</h1><span class="save" id="save"></span></div>
+  <p class="lead">Strnjen pogled: zgoraj vnos, spodaj izpis, vse na eni strani A4. Spremembe veljajo tudi v podrobnem kalkulatorju.</p>
+  <div class="pdfbar"><button class="primary" id="pdf">Shrani v PDF</button><span class="note" id="pdfmsg"></span></div>
+  <div class="scroll">${a4Html(true)}</div>`;
+}
+/* ---------- domov ---------- */
+function headline(id) {
+  try {
+    if (id === "kredit") { const r = C.kredit(S.kredit); return r.sel ? [eur(r.mes), r.sposoben === false ? "presega kreditno sposobnost" : "", null, null, [eur(r.gotovina), "gotovine ob nakupu"], r.sel.ime] : ["–", "izberi ponudbo"]; }
+    if (id === "ponudbe") { const r = C.ponudbe({ ...S.ponudbe, izredno: 0 }), P = r.veljavne; if (!P.length) return ["–", "vpiši ponudbe"]; const key = (x) => x.preplacilo; const b = P.reduce((a, c) => (key(c) < key(a) ? c : a)), w = P.reduce((a, c) => (key(c) > key(a) ? c : a)); const hl = P.length > 1 && key(w) - key(b) >= 1 ? [eur(key(w) - key(b)), "manj preplačaš kot pri najdražji (" + w.ime + ")"] : null; return [b.ime, hl ? "" : "najmanj preplačaš: " + eur(key(b)), null, null, hl]; }
+    if (id === "produkti") { const r = C.produkti(S.produkti), x = r.brez.mesecno - r.mesecno, ax = Math.abs(x), t = r.brez.skupaj - r.skupaj; return [ax < 0.005 ? "0 €" : eur(ax, ax < 100 ? 2 : 0), ax < 0.005 ? "izbrani produkti ne spremenijo mesečnega zneska" : "", null, null, Math.abs(t) >= 1 ? [eur(Math.abs(t)), `${t > 0 ? "manj" : "več"} v ${vLetih(+S.produkti.doba || 30)}`] : null, num(r.omKoncna, 2) + " %"]; }
+    if (id === "prenova") { const r = C.prenova(S.prenova); return !r.ok ? ["–", "vpiši mesečni znesek"] : [r.D > 0.5 ? "Kredit" : r.D < -0.5 ? "Brez kredita" : "Enako", "", null, null, [eur(Math.abs(r.D)), "več premoženja po 15 letih"]]; }
+    if (id === "odplacilo") { initOdplacilo(); const r = C.odplacilo(S.odplacilo, danesYmd()); return !r.ok ? ["–", "vpiši kredit in datum prvega obroka"] : [`${r.m} / ${r.nDej}`, "", (r.m / r.nDej) * 100, r, [eur(r.dolg), "še dolguješ"], "plačano " + eur(r.placano)]; }
+    if (id === "stanovanji") { const r = C.stanovanji(S.stanovanji), dt = r.B.skupaj - r.A.skupaj, d = r.B.mesecno - r.A.mesecno, c = Math.abs(dt) < 1 ? null : dt > 0 ? r.A : r.B; return [c ? c.ime : "Enako", "", null, null, c ? [eur(Math.abs(dt)), `ceneje v ${vLetih(+S.stanovanji.skupno.doba || 30)}`] : null]; }
+  } catch (e) { return ["–", ""]; }
+}
+function home() {
+  app.innerHTML = `<div class="top"><h1>Stanovanjski <span class="hub">HUB</span></h1><span class="save" id="save"></span></div>
+  <p class="lead">Vsi izračuni za nakup stanovanja na enem mestu. Izberi orodje, vpiši svoje številke; rezultat se izračuna sproti.</p>
+  <div class="tiles">${TOOLS.map((t) => { const [a, b, pr, od, hl, side] = headline(t.id); return `<a class="tile" href="#${t.id}" style="--tc:var(${t.c})"><span class="th"><span class="ti">${ico(t.ic)}</span><b>${esc(t.ime)}</b></span><small>${esc(t.kaj)}</small><span class="bigrow"><span class="big">${esc(a)}</span>${side ? `<span class="side">· ${esc(side)}</span>` : ""}</span>${hl ? `<span class="hl"><b>${esc(hl[0])}</b> ${esc(hl[1])}</span>` : ""}${pr != null ? `<span class="tbar"><i style="width:${pr}%"></i></span>` : ""}${b ? `<small>${esc(b)}</small>` : ""}<span class="go">Odpri →</span></a>`; }).join("")}</div>
+  <div class="foot note">${esc(META.opis || "")} Spremembe se shranijo samo zate. <button id="reset" style="margin-left:8px">Ponastavi vse na začetne</button></div>`;
+}
+function tool(id) {
+  if (id === "kredit-a4") return a4view();
+  const t = TOOLS.find((x) => x.id === id), r = R[id];
+  app.innerHTML = `<div class="thead"><a class="back" href="#domov">← Vsa orodja</a><div class="top"><h1>${esc(t.ime)}</h1><span class="save" id="save"></span></div><p class="lead">${esc(t.kaj)} Rumena polja so tvoja, decimalke z vejico ali piko.</p>
+  <div class="pdfbar"><button class="primary" id="pdf">Shrani v PDF</button><a class="back" href="#${id}-a4">Strnjen pogled A4 →</a><span class="note" id="pdfmsg"></span><button class="treset" data-reset="${id}">Ponastavi to orodje</button></div></div>
+  <div class="tool"><div class="panel" id="form"><div class="fcols">${r.form()}</div></div><div class="rcol"><div class="panel res" id="res" aria-live="polite">${r.result()}</div><div id="after">${r.after ? r.after() : ""}</div></div></div>`;
+  fitForm(); evenRes();
+}
+function refresh(id) {
+  const r = R[id], res = document.getElementById("res"), af = document.getElementById("after");
+  try { res.innerHTML = r.result(); if (af && r.after) af.innerHTML = r.after(); if (r.live) r.live(); } catch (e) { res.innerHTML = `<p class="say">Preveri vpisane številke.</p>`; }
+  evenRes();
+}
+const WIDE = "(min-width:1200px) and (min-height:560px)";
+// Wide screens: shrink the tool page slightly on smaller laptops, pick 1-3 input columns, and size both panels to end at the bottom of the window.
+function fitForm() {
+  const t = document.querySelector && document.querySelector(".tool");
+  if (!t || !window.matchMedia) return;
+  const wide = matchMedia(WIDE).matches;
+  app.style.zoom = wide ? Math.max(0.8, Math.min(1, innerWidth / 1900)).toFixed(3) : "";
+  if (!wide) return;
+  const f = t.querySelector("#form");
+  t.style.setProperty("--h", "1000px");
+  const r = f.getBoundingClientRect(), k = r.height / 1000;
+  t.style.setProperty("--h", Math.max(320, (innerHeight - 12 - r.top) / k) + "px");
+  const W = t.clientWidth;
+  for (let n = 1; n <= 3; n++) {
+    const w = n * 290 + 30 + (n - 1) * 22;
+    if (n > 1 && (w > W * 0.55 || (cur === "ponudbe" && n > 2))) break;
+    t.style.setProperty("--fw", w + "px"); t.style.setProperty("--fc", n);
+    keepHeads(f);
+    if (f.scrollHeight <= f.clientHeight + 2) break;
+  }
+  // short forms: the input side still gets at least ~45 % of the width (2 roomy columns), so results don't spread thin
+  const minW = Math.round(W * 0.45), cw = parseFloat(t.style.getPropertyValue("--fw")) || 0;
+  const narrow = cur === "odplacilo" || cur === "ponudbe"; // these two: inputs narrow, results get the room (his wish)
+  if (narrow && +t.style.getPropertyValue("--fc") === 1) t.style.setProperty("--fw", Math.round(cw * 1.38) + "px"); // ~15 % roomier single column (his wish)
+  if (cw < minW && !narrow) { // Odplačevanje: inputs stay one narrow column, results get the room (his wish)
+    const n2 = Math.max(+t.style.getPropertyValue("--fc") || 1, Math.min(3, Math.floor((minW + 22) / 422)));
+    t.style.setProperty("--fw", minW + "px"); t.style.setProperty("--fc", n2);
+    keepHeads(f);
+  }
+}
+// a section title must not stay alone at the bottom of a column: move it to the next column with its fields
+function keepHeads(f) {
+  const hs = [...f.querySelectorAll(".sh")];
+  hs.forEach((h) => (h.style.breakBefore = ""));
+  hs.forEach((h) => { const nx = h.nextElementSibling; if (nx && Math.abs(nx.getBoundingClientRect().left - h.getBoundingClientRect().left) > 20) h.style.breakBefore = "column"; });
+}
+// Wide screens: result cards go into equal columns (the split with the lowest tallest column, reading order kept);
+// cards stretch so all columns end on the same line as the input panel.
+function evenRes() {
+  const rc = document.querySelector && document.querySelector(".tool>.rcol"), d = rc && rc.querySelector("#res>.dash");
+  if (!d || !window.matchMedia || ![...d.children].some((c) => c.classList.contains("card") || c.classList.contains("dgrid"))) return;
+  if (!matchMedia(WIDE).matches) { if (d.classList.contains("jl")) refreshPlain(); return; }
+  const kids = [...d.children].flatMap((c) => c.classList.contains("dgrid") ? [...c.children] : [c]);
+  const isCard = (c) => c.classList.contains("card") || c.tagName === "DETAILS";
+  const top = kids.filter((c) => !isCard(c) && kids.indexOf(c) < kids.findIndex(isCard)), cards = kids.filter(isCard), bottom = kids.filter((c) => !isCard(c) && !top.includes(c));
+  const n = Math.max(1, Math.min(3, Math.floor((d.clientWidth + 12) / 372), cards.length));
+  const hs = cards.map((c) => c.getBoundingClientRect().height);
+  // try every way to give each card a column (order kept inside a column); keep the one with the lowest tallest column
+  let best = null;
+  const a = new Array(cards.length).fill(0);
+  const go = (i) => {
+    if (i === cards.length) { const t = new Array(n).fill(0); a.forEach((c, k) => (t[c] += hs[k] + 10)); if (t.some((x) => !x)) return; const mx = Math.max(...t); if (!best || mx < best.mx - 0.5) best = { mx, a: [...a] }; return; }
+    for (let c = 0; c < n; c++) { a[i] = c; go(i + 1); }
+  };
+  if (cards.length <= 9) go(0); else best = { a: cards.map((_, k) => Math.floor((k * n) / cards.length)) };
+  const cols = Array.from({ length: n }, (_, c) => cards.filter((_, k) => best.a[k] === c));
+  d.classList.add("jl"); d.style.setProperty("--dc", n);
+  const box = Object.assign(document.createElement("div"), { className: "dcols" });
+  d.replaceChildren(...top, box, ...bottom);
+  cols.forEach((cs) => { const col = document.createElement("div"); col.className = "dcol"; col.append(...cs); box.append(col); });
+  // stretch down to the bottom of the input panel only when little room is left; otherwise cards would be mostly empty
+  rc.classList.remove("fill");
+  const lastBottom = [...rc.children].reduce((m, c) => Math.max(m, c.getBoundingClientRect().bottom), 0), gap = rc.getBoundingClientRect().bottom - lastBottom;
+  if (gap < 170) rc.classList.add("fill");
+}
+function refreshPlain() { const r = R[cur], res = document.getElementById("res"); if (r && res) res.innerHTML = r.result(); }
+addEventListener("resize", () => { fitForm(); if (cur !== "domov") { refreshPlain(); evenRes(); } });
+let cur = "domov";
+function route() {
+  const h = (location.hash || "").slice(1);
+  const a4 = /^(\w+)-a4$/.exec(h), doc = a4 && a4[1] !== "kredit" && R[a4[1]] ? a4[1] : null;
+  cur = doc || (R[h] ? h : "domov");
+  if (app.style) app.style.zoom = "";
+  doc ? docView(doc) : cur === "domov" ? home() : tool(cur);
+  window.scrollTo(0, 0);
+}
+const BLANK = { "odplacilo.izredna": { datum: "", znesek: null }, "ponudbe.ponudbe": { ime: "", fiksna: null, fiksnoM: 120, dobaM: 360, euribor: 3, pribitek: null, odobritev: null, cenitev: null, vodenje: null, paket: null, paketov: 1, premija: null, premijaM: null, predcasno: null }, "kredit.ponudbe": { ime: "", om: null, doba: 30, vodenje: null, paket: null, cenitev: null, odobritev: 0 }, "kredit.placniki": { ime: "", neto: null, malica: null, prevoz: null, regres: null }, "kredit.stroski": { ime: "", znesek: null }, "produkti.produkti": { ime: "", cena: null, znizanje: null, ze: null, vzamem: "auto" } };
+app.addEventListener("input", (e) => {
+  const el = e.target, p = el.dataset.p;
+  if (!p) return;
+  if (el.dataset.t || el.dataset.dt) setP(p, el.value);
+  else if (el.dataset.b) setP(p, el.value === "1");
+  else { const x = parse(el.value); el.classList.toggle("err", Number.isNaN(x)); if (Number.isNaN(x)) return; setP(p, x == null ? null : x / (+el.dataset.s || 1)); }
+  refresh(cur); save();
+});
+app.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.dataset.izb != null) { S.kredit.izbrana = +el.dataset.izb; refresh(cur); save(); }
+  if (el.dataset.b) { setP(el.dataset.p, el.value === "1"); refresh(cur); save(); }
+});
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.chip) { S.produkti.produkti.push({ ime: b.dataset.chip, cena: null, znizanje: null, ze: null }); tool(cur); save(); return; }
+  if (b.dataset.set) { setP(b.dataset.set, b.dataset.v); tool(cur); save(); return; }
+  if (b.dataset.seg) { setP(b.dataset.seg, b.dataset.v === "1"); tool(cur); save(); return; }
+  if (b.dataset.prevzemiO) { const k = C.kredit(S.kredit), s = k.sel; if (s) Object.assign(S.odplacilo, { ime: s.ime, znesek: Math.round(k.loan), om: s.om, doba: s.doba, stroski: +(s.vodenje + s.paket).toFixed(2) }); tool(cur); save(); return; }
+  if (b.dataset.addEu) { const L = S.odplacilo.euribor || (S.odplacilo.euribor = []); const last = L.length ? L[L.length - 1] : null; let nm = danesYmd().slice(0, 7);
+    if (last && /^\d{4}-\d{2}$/.test(last.mesec)) { let [y, m] = last.mesec.split("-").map(Number); m++; if (m > 12) { m = 1; y++; } nm = `${y}-${String(m).padStart(2, "0")}`; }
+    L.push({ mesec: nm, v: last ? last.v : null }); tool(cur); save(); return; }
+  if (b.dataset.prevzemiS) { const s = C.kredit(S.kredit).sel; if (s) Object.assign(S.stanovanji.skupno, { om: s.om, doba: s.doba }); tool(cur); save(); return; }
+  if (b.dataset.prevzemiP) { const k = C.kredit(S.kredit); Object.assign(S.ponudbe, { cena: S.kredit.cena, kredit: Math.round(k.loan), notar: +S.kredit.notar || 0 }); tool(cur); save(); return; }
+  if (b.dataset.prevzemi) { const k = C.kredit(S.kredit), s = k.sel; if (s) Object.assign(S.produkti, { kredit: Math.round(k.loan), doba: s.doba, om: s.om, drugi: +(s.vodenje + s.paket).toFixed(2), enkratni: s.enkratno + (+S.kredit.notar || 0) }); tool(cur); save(); return; }
+  if (b.id === "pdf") { shraniPdf(b); return; }
+  if (b.dataset.izb != null) { S.kredit.izbrana = +b.dataset.izb; tool(cur); save(); return; }
+  if (b.dataset.add) { getP(b.dataset.add).push(clone(BLANK[b.dataset.add])); tool(cur); save(); }
+  if (b.dataset.del) { const ks = b.dataset.del.split("."), i = +ks.pop(), arr = getP(ks.join(".")); arr.splice(i, 1); if (ks[0] === "kredit" && ks[1] === "ponudbe" && S.kredit.izbrana >= arr.length) S.kredit.izbrana = 0; tool(cur); save(); }
+  if (b.dataset.reset) { S[b.dataset.reset] = clone(DEF[b.dataset.reset]); tool(cur); save(); }
+  if (b.id === "reset") { if (b.dataset.sure) { S = clone(DEF); home(); save(); } else { b.dataset.sure = "1"; b.textContent = "Res ponastavim vse? Klikni še enkrat"; } }
+});
+window.addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>
