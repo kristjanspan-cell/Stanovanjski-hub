@@ -58,6 +58,16 @@ a{color:var(--acc)}
 .lf select{width:100%;min-height:44px;font:600 16px Inter,system-ui,sans-serif;border:1.5px solid var(--inpl);background:var(--inp);color:var(--ink);border-radius:6px;padding:0 10px}
 .hint{font-size:13px;color:var(--mute);margin:10px 0 0}
 .offer{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.oseba .ct2{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.pvx{min-height:44px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;border:1.5px dashed var(--line);border-radius:6px;font:600 16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--soft);white-space:nowrap}
+.dash .os{padding:10px 0;border-top:1px solid var(--line)}
+.dash .os:first-of-type{border-top:0;padding-top:2px}
+.dash .osh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin-bottom:2px}
+.dash .osh b{font-size:16px}
+.dash .osh span{font-size:13px;color:var(--mute)}
+.dash .os-op{margin-top:6px}
+.pdfdoc .oc{display:none}
+@media(max-width:560px){.oseba{padding:10px}.oseba .cost{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 32px;gap:6px}.oseba input.dt{padding:8px 6px;font-size:15px}.oseba .x{width:32px}}
 .offer.on{border:2px solid var(--acc);padding:11px;background:var(--accs)}
 .oh{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .oh input.name{flex:1;font-weight:700;font-size:17px}
@@ -665,12 +675,49 @@ h1 .hub{color:var(--acc)}
 .pdfdoc.cmp .dash .dwide>.card{width:100%}
 .pdfdoc.cmp .dash .dwide svg[viewBox]{max-height:210px!important}
 .pdfdoc.cmp .pdff{font-size:9.5px;padding:6px 20px 0}
+
+/* prijava, vrstica z računom, skupni HUB */
+.acctbar{padding:10px max(4vw,16px) 0}
+.acctbar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 16px;font-size:13.5px;color:var(--mute)}
+.acctbar .who{font-weight:600;color:var(--ink)}
+.acctbar a{font-weight:600;text-decoration:none}
+.acctbar .obv{color:var(--ink);background:var(--accs);border-radius:99px;padding:3px 10px}
+button.link{min-height:32px;padding:0;border:0;background:none;color:var(--acc);font-weight:600;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.login{max-width:440px;margin:clamp(4px,3vh,40px) auto 0}
+.login .lead{margin-bottom:18px}
+.lbox{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;font-size:16px}
+.or{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mute);font-size:13px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+#lform label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+#lform label small{font-weight:400}
+#lform input{width:100%;font:500 16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#lform input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+#lform button[type=submit]{width:100%;margin-top:16px;min-height:48px}
+.login .msg,.share .msg{min-height:1.2em;margin:10px 0 0;font-size:14px;color:var(--bad)}
+.login .msg.ok{color:var(--ok)}
+.login .alt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin:6px 0 0}
+.guest{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px;font-size:14px;color:var(--mute)}
+.fine{font-size:12.5px;color:var(--mute);margin-top:14px}
+.invite{background:var(--accs);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.share{max-width:640px;margin-top:16px}
+.share h2{font:700 15px/1.3 Inter,system-ui,sans-serif;margin:18px 0 8px}
+.share h2:first-child{margin-top:0}
+.members{list-style:none;margin:0;padding:0}
+.members li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.members small{color:var(--mute);font-weight:600;font-size:12.5px;margin-left:8px}
+.inv{display:flex;gap:8px}
+.inv input[type=text]{flex:1;padding-right:10px;font-weight:500;font-size:14px;background:var(--soft);border-color:var(--line)}
 </style>
 </head>
 <body>
+<div class="acctbar" id="acctbar" hidden><div class="wrap" id="acct"></div></div>
 <div class="band"><div class="wrap" id="app"><h1>Stanovanjski HUB</h1><p class="lead">Nalagam izračune …</p></div></div>
-<script src="defaults.js?v=11"></script>
-<script src="calc.js?v=11"></script>
+<script src="defaults.js?v=12"></script>
+<script src="calc.js?v=12"></script>
+<script src="firebase-config.js?v=12"></script>
+<script src="cloud.js?v=12"></script>
 <script>
 {
 const C = window.Calc, DEF = window.HUB_DEFAULTS, app = document.getElementById("app");
@@ -712,6 +759,8 @@ function upgrade(saved) {
     const d = (DEF.stanovanji.stanovanji[i] || {}); if (!("km" in x)) x.km = d.km ?? null;
     if (!("m2" in x)) { x.m2 = d.m2 ?? null; x.voznja = d.voznja ?? null; x.ocene = clone(d.ocene || {}); x.manjkajociVKredit = false; } });
   if (out.stanovanji) { const sk = out.stanovanji.skupno, ds = DEF.stanovanji.skupno; ["dodatniOm", "dodatniDoba", "varcujem", "povracilo"].forEach((f) => { if (!(f in sk)) sk[f] = ds[f] ?? null; }); }
+  // odplacevanje: star zapis (en znesek in ena lista izrednih) postane en kreditojemalec, brez oseb iz zacetnih stevilk
+  if (out.odplacilo) { if (saved && saved.odplacilo && !Array.isArray(saved.odplacilo.osebe)) out.odplacilo.osebe = null; odplOsebe(out.odplacilo, (k.placniki || [])[0]?.ime); }
   return out;
 }
 try { const ls = JSON.parse(localStorage.getItem(KEY) || "null"); if (ls) S = upgrade(ls); } catch (e) {}
@@ -720,6 +769,7 @@ function setSave(t) { const e = saveEl(); if (e) e.textContent = t; }
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
+    if (user) { potisni(); return; } // prijavljen: v oblak (številke računa ne gredo v shrambo brskalnika)
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
     if (db && uid) {
       try { await db.collection("data/users/" + uid).doc("hub").set({ v: JSON.stringify(S), t: Date.now() }); setSave("Shranjeno v tvoj račun (vidiš samo ti)."); }
@@ -740,6 +790,275 @@ function save() {
     else setSave("Tvoje spremembe se shranijo v tvoj račun (vidiš jih samo ti).");
   } catch (e) { /* brez db: ostane brskalnik */ }
 })();
+/* ---------- prijava in skupni HUB (Firebase; brez nastavitev v firebase-config.js se ne uporablja) ---------- */
+const CFG = window.HUB_FIREBASE;
+let cloudOn = !!(window.HubCloud && HubCloud.nastavljeno(CFG)), cloud = null, user = null, authZnan = !cloudOn, cloudPadel = false;
+let gost = false, prof = null, cloudNapaka = "", vabiloCaka = null, vabiloMsg = "", obvestilo = "", loginMode = "prijava", loginMsg = "", loginOk = false, imeNovega = "";
+const sync = { sid: null, ready: false, shared: false, doc: null, base: {}, remote: {}, unsub: null, queued: null, busy: false, again: false };
+const GOST = "hub-gost", POV = "hub-povabilo";
+try { gost = localStorage.getItem(GOST) === "1"; } catch (e) {}
+const imeOd = (u) => (u && (u.ime || imeNovega || (u.email || "").split("@")[0])) || "";
+const clanov = (n) => (n === 1 ? "član" : n === 2 ? "člana" : n <= 4 ? "člani" : "članov");
+// povezava za povabilo: #pridruzi=<HUB>~<žeton>; zapomni si jo do prijave in počisti naslov
+function preberiPovabilo() {
+  const m = /^#pridruzi=([A-Za-z0-9]{10,40})~([a-z0-9]{16,64})$/.exec(location.hash || "");
+  if (!m) return false;
+  try { localStorage.setItem(POV, JSON.stringify({ sid: m[1], zet: m[2] })); } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.search);
+  return true;
+}
+const povabilo = () => { try { const p = JSON.parse(localStorage.getItem(POV) || "null"); return p && p.sid && p.zet ? p : null; } catch (e) { return null; } };
+const brezPovabila = () => { try { localStorage.removeItem(POV); } catch (e) {} };
+preberiPovabilo();
+
+// stanje <-> polja v oblaku: vsako orodje svoje polje (d.<orodje>), vsak kreditojemalec svoje (o.<id>),
+// zato se sočasni vpisi v različna orodja ali pri različnih kreditojemalcih ne prepišejo
+function poljaIz(st) {
+  const f = {};
+  for (const t of Object.keys(st)) {
+    if (t === "_meta" || st[t] == null) continue;
+    if (t === "odplacilo") { const { osebe, ...rest } = st.odplacilo, os = osebe || []; f["d.odplacilo"] = JSON.stringify({ ...rest, red: os.map((p) => p.id) }); os.forEach((p) => (f["o." + p.id] = JSON.stringify(p))); }
+    else f["d." + t] = JSON.stringify(st[t]);
+  }
+  return f;
+}
+function poljaDoc(doc) {
+  const f = {};
+  for (const [t, v] of Object.entries((doc && doc.d) || {})) if (typeof v === "string") f["d." + t] = v;
+  for (const [id, v] of Object.entries((doc && doc.o) || {})) if (typeof v === "string") f["o." + id] = v;
+  return f;
+}
+function stanjeIzPolj(f) {
+  const st = {}, os = {};
+  for (const [k, v] of Object.entries(f)) { try { if (k.startsWith("d.")) st[k.slice(2)] = JSON.parse(v); else if (k.startsWith("o.")) os[k.slice(2)] = { ...JSON.parse(v), id: k.slice(2) }; } catch (e) {} }
+  if (st.odplacilo) {
+    const red = Array.isArray(st.odplacilo.red) ? st.odplacilo.red : [], mesto = (id) => { const i = red.indexOf(id); return i < 0 ? 1e9 : i; };
+    st.odplacilo.osebe = Object.values(os).sort((a, b) => mesto(a.id) - mesto(b.id) || (a.id < b.id ? -1 : 1));
+    delete st.odplacilo.red;
+  }
+  return upgrade(st);
+}
+const ugnezdi = (f) => { const d = {}, o = {}; for (const [k, v] of Object.entries(f)) (k.startsWith("o.") ? o : d)[k.slice(2)] = v; return { d, o }; };
+function gostovoStanje() { try { const ls = JSON.parse(localStorage.getItem(KEY) || "null"); return ls ? upgrade(ls) : clone(DEF); } catch (e) { return clone(DEF); } }
+
+// sinhronizacija: remote = zadnje videno v oblaku, base = naše stanje ob zadnji uskladitvi (za zaznavo lastnih sprememb)
+function ustaviSpremljanje() {
+  if (sync.unsub) { try { sync.unsub(); } catch (e) {} }
+  Object.assign(sync, { sid: null, ready: false, shared: false, doc: null, base: {}, remote: {}, unsub: null, queued: null });
+}
+function odpriProstor(id) {
+  ustaviSpremljanje(); sync.sid = id; route();
+  sync.unsub = cloud.spremljaj(id, (doc) => { if (sync.sid === id) obPodatkih(doc); }, (e) => {
+    if (sync.sid !== id) return;
+    if (e && e.code === "permission-denied") { izgubljenProstor(""); return; }   // ni več član ali HUB-a ni
+    ustaviSpremljanje(); cloudNapaka = "Povezava z oblakom je prekinjena" + (e && e.code ? ` (${e.code})` : "") + "."; route();
+  });
+}
+function uredujem() { const a = document.activeElement; return !!(a && app.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
+function obPodatkih(doc) {
+  // obdelamo vsak posnetek, tudi med našim nepotrjenim zapisom: lahko vsebuje spremembo drugega člana
+  if (!doc) { izgubljenProstor(""); return; }
+  if (sync.ready && uredujem()) { sync.queued = doc; return; }   // med tipkanjem ne rišemo znova
+  uveljavi(doc);
+}
+function uveljavi(doc) {
+  sync.doc = doc; sync.queued = null; sync.shared = (doc.members || []).length > 1;
+  const remote = poljaDoc(doc);
+  if (!sync.ready) { S = stanjeIzPolj(remote); sync.remote = remote; sync.base = poljaIz(S); sync.ready = true; risiZnova(true); return; }
+  const local = poljaIz(S), merged = { ...local }, sprejeto = [];
+  for (const k of new Set([...Object.keys(remote), ...Object.keys(sync.remote)])) {
+    if (remote[k] === sync.remote[k]) continue;                  // v oblaku se ni spremenilo
+    if (remote[k] === undefined) delete sync.remote[k]; else sync.remote[k] = remote[k];
+    if (local[k] === sync.base[k]) { if (remote[k] === undefined) delete merged[k]; else merged[k] = remote[k]; sprejeto.push(k); }
+    // sicer smo isto polje medtem spremenili tudi tu: obdržimo svoje, zapiše se ob shranjevanju
+  }
+  if (sprejeto.length) {
+    S = stanjeIzPolj(merged);
+    const nb = poljaIz(S);
+    sprejeto.forEach((k) => { if (nb[k] === undefined) delete sync.base[k]; else sync.base[k] = nb[k]; });
+    risiZnova();
+  } else if (cur === "skupno") risiZnova(); else risiRacun();
+}
+app.addEventListener("focusout", () => setTimeout(() => { if (sync.queued && !uredujem()) uveljavi(sync.queued); }, 60));
+async function potisni() {
+  if (!sync.ready || !user || !cloud) return;
+  if (sync.busy) { sync.again = true; return; }
+  sync.busy = true;
+  const id = sync.sid;
+  try {
+    const now = poljaIz(S), upd = {}, del = [];
+    for (const [k, v] of Object.entries(now)) if (sync.base[k] !== v) upd[k] = v;
+    for (const k of Object.keys(sync.base)) if (!(k in now)) del.push(k);
+    if (Object.keys(upd).length || del.length) {
+      setSave("Shranjujem …");
+      await cloud.zapisi(id, user.uid, upd, del);
+      if (sync.sid === id) { for (const [k, v] of Object.entries(upd)) { sync.base[k] = v; sync.remote[k] = v; } del.forEach((k) => { delete sync.base[k]; delete sync.remote[k]; }); }
+    }
+    setSave(sync.shared ? "Shranjeno v skupni HUB." : "Shranjeno v tvoj račun.");
+  } catch (e) { setSave("Ni shranjeno v oblak" + (e && e.code ? ` (${e.code})` : "") + ". Poskusim znova ob naslednji spremembi."); }
+  finally { sync.busy = false; if (sync.again) { sync.again = false; potisni(); } }
+}
+function risiZnova(naVrh) { const y = window.scrollY; route(!naVrh); if (!naVrh) window.scrollTo(0, y); }
+async function izgubljenProstor(msg) {
+  const bil = sync.sid; ustaviSpremljanje();
+  if (user && prof && prof.own && bil !== prof.own) {
+    prof.space = prof.own; obvestilo = msg || "Nisi več v skupnem HUB-u. Odprt je tvoj HUB.";
+    try { await cloud.nastaviProfil(user.uid, prof); } catch (e) {}
+    odpriProstor(prof.own);
+  } else { cloudNapaka = msg || "Tvojega HUB-a ni bilo mogoče odpreti."; route(); }
+}
+async function obUporabniku(u) {
+  authZnan = true; cloudNapaka = "";
+  if (!u) {
+    const bil = !!user; user = null; prof = null; vabiloCaka = null; ustaviSpremljanje();
+    if (!bil && gost && !povabilo()) { risiRacun(); return; } // gost že dela v HUB-u: ne rišemo znova
+    S = gostovoStanje(); if (bil) { loginMode = "prijava"; loginMsg = ""; } route(); return;
+  }
+  user = u; gost = false; try { localStorage.removeItem(GOST); } catch (e) {}
+  route();
+  try {
+    prof = await cloud.profil(u.uid);
+    if (user !== u) return;
+    // prvi vpis: nov HUB s številkami iz tega brskalnika (ali z začetnimi)
+    if (!prof) { const id = await cloud.ustvari(u.uid, imeOd(u), ugnezdi(poljaIz(gostovoStanje()))); prof = { space: id, own: id }; }
+    if (user !== u) return;
+    const p = povabilo();
+    if (p && p.sid === prof.space) brezPovabila();
+    else if (p) { vabiloCaka = p; vabiloMsg = ""; route(); return; }
+    odpriProstor(prof.space);
+  } catch (e) { if (user === u) { cloudNapaka = "Povezava z oblakom ni uspela" + (e && e.code ? ` (${e.code})` : "") + "."; route(); } }
+}
+async function pridruziSe() {
+  const p = vabiloCaka; if (!p || !user) return;
+  vabiloMsg = "Pridružujem …"; route();
+  let ok = false;
+  try { await cloud.pridruzi(p.sid, user.uid, p.zet, imeOd(user)); ok = true; cloud.novoPovabilo(p.sid).catch(() => {}); } // povezava velja za eno pridružitev
+  catch (e) { try { ok = !!(await cloud.beri(p.sid)); } catch (e2) { ok = false; } } // morda že član (z druge naprave)
+  brezPovabila(); vabiloCaka = null; vabiloMsg = "";
+  if (!ok) { obvestilo = "Povabilo ni več veljavno. Prosi za novo povezavo."; odpriProstor(prof.space); return; }
+  prof.space = p.sid; obvestilo = "Zdaj si v skupnem HUB-u.";
+  try { await cloud.nastaviProfil(user.uid, prof); } catch (e) {}
+  odpriProstor(p.sid);
+}
+async function izstopi() {
+  try { await cloud.izstopi(sync.sid, user.uid); } catch (e) { vabiloMsg = "Izstop ni uspel" + (e && e.code ? ` (${e.code})` : "") + "."; route(true); return; }
+  prof.space = prof.own; obvestilo = "Zdaj si spet v svojem HUB-u.";
+  try { await cloud.nastaviProfil(user.uid, prof); } catch (e) {}
+  odpriProstor(prof.own);
+}
+function napakaPrijave(e) {
+  const c = (e && e.code) || "";
+  if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(c)) return "";
+  const t = { "auth/invalid-credential": "E-naslov ali geslo ni pravilno.", "auth/invalid-login-credentials": "E-naslov ali geslo ni pravilno.", "auth/wrong-password": "E-naslov ali geslo ni pravilno.", "auth/user-not-found": "E-naslov ali geslo ni pravilno.",
+    "auth/email-already-in-use": "Račun s tem e-naslovom že obstaja. Prijavi se ali zahtevaj novo geslo.", "auth/weak-password": "Geslo mora imeti vsaj 6 znakov.", "auth/invalid-email": "E-naslov ni veljaven.", "auth/missing-password": "Vpiši geslo.",
+    "auth/too-many-requests": "Preveč poskusov. Poskusi znova čez nekaj minut.", "auth/network-request-failed": "Ni povezave z internetom.",
+    "auth/popup-blocked": "Brskalnik je zaprl okno za prijavo. Dovoli pojavna okna za to stran in poskusi znova.",
+    "auth/unauthorized-domain": "Prijava s te domene še ni dovoljena. Skrbnik strani jo mora dodati v Firebase (Authorized domains).",
+    "auth/operation-not-allowed": "Ta način prijave v Firebase še ni vklopljen." }[c];
+  return t || "Prijava ni uspela" + (c ? ` (${c})` : "") + ".";
+}
+const GLOGO = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+function loginView() {
+  const m = loginMode, p = povabilo();
+  app.innerHTML = `<div class="login">
+  <h1>Stanovanjski <span class="hub">HUB</span></h1>
+  <p class="lead">Vsi izračuni za nakup stanovanja na enem mestu. Prijavi se, da se tvoje številke shranijo v tvoj račun in jih vidiš na vseh napravah.</p>
+  ${p ? `<p class="invite">To je povabilo v skupni HUB. Prijavi se ali ustvari račun, nato potrdi pridružitev.</p>` : ""}
+  <div class="lbox">
+    <button class="gbtn" data-login="google">${GLOGO}<span>Nadaljuj z Googlom</span></button>
+    <div class="or"><span>ali z e-pošto</span></div>
+    <form id="lform" novalidate>
+      ${m === "nov" ? `<label for="l-ime">Ime <small>(vidijo ga člani skupnega HUB-a)</small></label><input id="l-ime" name="ime" type="text" autocomplete="given-name" maxlength="40">` : ""}
+      <label for="l-email">E-pošta</label><input id="l-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+      ${m !== "geslo" ? `<label for="l-geslo">Geslo${m === "nov" ? " <small>(vsaj 6 znakov)</small>" : ""}</label><input id="l-geslo" name="geslo" type="password" autocomplete="${m === "nov" ? "new-password" : "current-password"}" minlength="6" required>` : ""}
+      <button class="primary" type="submit">${m === "nov" ? "Ustvari račun" : m === "geslo" ? "Pošlji povezavo za novo geslo" : "Prijava"}</button>
+      <p class="msg${loginOk ? " ok" : ""}" id="lmsg" role="status">${esc(loginMsg)}</p>
+      <p class="alt">${m === "prijava" ? `<button type="button" class="link" data-mode="nov">Nimaš računa? Ustvari ga</button><button type="button" class="link" data-mode="geslo">Pozabljeno geslo</button>` : `<button type="button" class="link" data-mode="prijava">Nazaj na prijavo</button>`}</p>
+    </form>
+  </div>
+  <div class="guest"><button data-login="gost">Brez prijave</button><span>Številke ostanejo samo v tem brskalniku.</span></div>
+  <p class="fine">Številke so shranjene v Googlovi storitvi Firebase. Vidijo jih člani tvojega HUB-a in skrbnik te strani.</p>
+  </div>`;
+}
+function nalagamView(t) {
+  app.innerHTML = `<div class="login"><h1>Stanovanjski <span class="hub">HUB</span></h1><p class="lead">${esc(cloudNapaka ? "Številk ni bilo mogoče naložiti." : t)}</p>
+  ${cloudNapaka ? `<p class="msg">${esc(cloudNapaka)}</p><div class="row"><button class="primary" data-poskusi="1">Poskusi znova</button>${user ? `<button data-odjava="1">Odjava</button>` : `<button data-login="gost">Brez prijave</button>`}</div>` : ""}</div>`;
+}
+function vabiloView() {
+  app.innerHTML = `<div class="login"><h1>Skupni <span class="hub">HUB</span></h1>
+  <p class="lead">To je povabilo v skupni Stanovanjski HUB. Ko se pridružiš, vsi člani vidijo in urejajo iste številke, vsak s svojim računom.</p>
+  <p class="note">Tvoje dosedanje številke ostanejo v tvojem HUB-u. Vanj se vrneš, če kdaj izstopiš iz skupnega.</p>
+  <div class="row"><button class="primary" data-pridruzi="1">Pridruži se</button><button data-pridruzi="0">Ne zdaj</button></div>
+  <p class="msg">${esc(vabiloMsg)}</p></div>`;
+}
+function skupnoView() {
+  const d = sync.doc || {}, mem = d.members || [], imena = d.names || {}, lastnik = d.owner === user.uid, n = mem.length;
+  const link = d.invite ? `${location.origin}${location.pathname}#pridruzi=${sync.sid}~${d.invite}` : "";
+  app.innerHTML = `<a class="back" href="#domov">← Vsa orodja</a><div class="top"><h1>${n > 1 ? "Skupni HUB" : "Povabi v skupni HUB"}</h1><span class="save" id="save"></span></div>
+  <p class="lead">${n > 1 ? "Vsi člani vidijo in urejajo iste številke, vsak s svojim računom. Spremembe se pokažejo sproti na vseh napravah." : "Povabi osebo, s katero deliš stanovanje ali kredit. Ko se pridruži s svojim računom, bosta oba videla in urejala iste številke, tudi odplačevanje kredita."}</p>
+  <div class="panel share">
+    <h2>${n} ${clanov(n)}</h2>
+    <ul class="members">${mem.map((m) => `<li><span>${esc(imena[m] || "Član")}${m === user.uid ? " (ti)" : ""}${m === d.owner ? `<small>lastnik</small>` : ""}</span>${lastnik && m !== user.uid ? `<button class="del" data-odstrani-clana="${esc(m)}">Odstrani</button>` : ""}</li>`).join("")}</ul>
+    <h2>Povezava za povabilo</h2>
+    <div class="inv"><input type="text" readonly value="${esc(link)}" id="invlink" aria-label="Povezava za povabilo"><button class="primary" data-kopiraj="1">Kopiraj</button></div>
+    <p class="hint">Povezava velja za eno pridružitev. Pošlji jo samo osebi, ki ji zaupaš: z njo dobi dostop do vseh številk v tem HUB-u. Za naslednjo osebo ustvari novo povezavo.</p>
+    <button data-novo-povabilo="1" style="margin-top:8px">Nova povezava</button>
+    ${!lastnik && n > 1 ? `<div class="blk"><button data-izstopi="1">Zapusti skupni HUB</button><p class="hint">Vrneš se v svoj HUB s prejšnjimi številkami.</p></div>` : ""}
+    <p class="msg">${esc(vabiloMsg)}</p>
+  </div>`;
+}
+function risiRacun() {
+  const bar = document.getElementById("acctbar"), el = document.getElementById("acct");
+  if (!bar || !el) return;
+  if (cloudPadel) { bar.hidden = false; el.innerHTML = `<span>Prijava trenutno ni na voljo. Številke se shranjujejo v tem brskalniku.</span>`; return; }
+  if (!cloudOn || !authZnan || (!user && !gost) || (user && !sync.ready)) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const obv = obvestilo ? `<span class="obv" role="status">${esc(obvestilo)}</span>` : "";
+  if (user) { const n = ((sync.doc && sync.doc.members) || []).length;
+    el.innerHTML = `${obv}<span class="who">${esc(imeOd(user))}</span><a href="#skupno">${n > 1 ? `Skupni HUB · ${n} ${clanov(n)}` : "Povabi v skupni HUB"}</a><button class="link" data-odjava="1">Odjava</button>`;
+  } else el.innerHTML = `${obv}<span>Brez prijave: številke so samo v tem brskalniku.</span><button class="link" data-prijava="1">Prijava</button>`;
+}
+// gumbi prijave in skupnega HUB-a (vrne true, če je bil klik obdelan)
+function racunKlik(b) {
+  const d = b.dataset;
+  if (d.login === "gost") { gost = true; try { localStorage.setItem(GOST, "1"); } catch (e) {} brezPovabila(); route(); return true; }
+  if (d.login === "google") { if (!cloud) return true; b.disabled = true; loginMsg = ""; loginOk = false;
+    cloud.google().catch((e) => { const t = napakaPrijave(e); const el = document.getElementById("lmsg"); loginMsg = t; if (el) { el.textContent = t; el.classList.remove("ok"); } }).finally(() => { b.disabled = false; }); return true; }
+  if (d.mode) { const em = (document.getElementById("l-email") || {}).value || ""; loginMode = d.mode; loginMsg = ""; loginOk = false; loginView(); const e2 = document.getElementById("l-email"); if (e2) { e2.value = em; e2.focus(); } return true; }
+  if (d.pridruzi === "1") { pridruziSe(); return true; }
+  if (d.pridruzi === "0") { brezPovabila(); vabiloCaka = null; vabiloMsg = ""; odpriProstor(prof.space); return true; }
+  if (d.poskusi) { cloudNapaka = ""; if (user) obUporabniku(user); else location.reload(); return true; }
+  if (d.odjava) { b.disabled = true; cloud && cloud.odjava().catch(() => { b.disabled = false; }); return true; }
+  if (d.kopiraj) { const inp = document.getElementById("invlink"); const done = () => { b.textContent = "Kopirano ✓"; setTimeout(() => (b.textContent = "Kopiraj"), 2000); };
+    if (navigator.clipboard && inp.value) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); });
+    else { inp.select(); try { document.execCommand("copy"); done(); } catch (e) {} } return true; }
+  if (d.novoPovabilo) { b.disabled = true; cloud.novoPovabilo(sync.sid).then(() => { vabiloMsg = "Nova povezava je pripravljena. Stara ne deluje več."; }, (e) => { vabiloMsg = "Nove povezave ni bilo mogoče ustvariti" + (e && e.code ? ` (${e.code})` : "") + "."; }).finally(() => risiZnova()); return true; }
+  if (d.izstopi) { if (!d.sure) { d.sure = "1"; b.textContent = "Res zapustim skupni HUB? Klikni še enkrat"; return true; } izstopi(); return true; }
+  if (d.odstraniClana) { if (!d.sure) { d.sure = "1"; b.textContent = "Res odstranim? Klikni še enkrat"; return true; }
+    b.disabled = true; cloud.odstraniClana(sync.sid, d.odstraniClana).catch((e) => { vabiloMsg = "Odstranitev ni uspela" + (e && e.code ? ` (${e.code})` : "") + "."; risiZnova(); }); return true; }
+  return false;
+}
+app.addEventListener("submit", async (e) => {
+  if (e.target.id !== "lform") return;
+  e.preventDefault();
+  const f = e.target, em = f.email.value.trim(), ge = f.geslo ? f.geslo.value : "", ime = f.ime ? f.ime.value.trim() : "";
+  const msg = (t, ok) => { loginMsg = t; loginOk = !!ok; const el = document.getElementById("lmsg"); if (el) { el.textContent = t; el.classList.toggle("ok", !!ok); } };
+  if (!cloud) return msg("Prijava še ni pripravljena. Poskusi čez trenutek.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return msg("Vpiši veljaven e-naslov.");
+  if (loginMode !== "geslo" && ge.length < 6) return msg("Geslo mora imeti vsaj 6 znakov.");
+  const btn = f.querySelector("button[type=submit]"); btn.disabled = true; msg("");
+  try {
+    if (loginMode === "geslo") { await cloud.geslo(em); msg("Če račun s tem e-naslovom obstaja, smo nanj poslali povezavo za novo geslo.", true); }
+    else if (loginMode === "nov") { imeNovega = ime; await cloud.nov(em, ge, ime); }
+    else await cloud.prijava(em, ge);
+  } catch (err) { msg(napakaPrijave(err)); }
+  finally { btn.disabled = false; }
+});
+document.getElementById("acct").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.odjava) { b.disabled = true; if (cloud) cloud.odjava().catch(() => { b.disabled = false; }); }
+  if (b.dataset.prijava) { gost = false; try { localStorage.removeItem(GOST); } catch (er) {} loginMode = "prijava"; loginMsg = ""; loginOk = false; route(); }
+});
 
 /* ---------- vnosna polja ---------- */
 // pot do vrednosti v S, npr. "kredit.ponudbe.2.om"
@@ -774,7 +1093,7 @@ const TOOLS = [
   { id: "produkti", c: "--t3", ic: "pct", ime: "Produkti banke", kaj: "Ali se zavarovanje ali paket splača zaradi nižje obrestne mere." },
   { id: "prenova", c: "--t4", ic: "trend", ime: "Prenova: kredit ali varčevanje", kaj: "Prenova takoj s kreditom ali najprej varčevanje, primerjava po 15 letih." },
   { id: "stanovanji", c: "--t5", ic: "home", ime: "Primerjava stanovanj", kaj: "Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita." },
-  { id: "odplacilo", c: "--t6", ic: "cash", ime: "Odplačevanje kredita", kaj: "Koliko je plačano, koliko še dolguješ in ali se je fiksna mera splačala." },
+  { id: "odplacilo", c: "--t6", ic: "cash", ime: "Odplačevanje kredita", kaj: "Koliko je plačano, koliko še dolguje vsak kreditojemalec in ali se je fiksna mera splačala." },
 ];
 const R = {};
 
@@ -1088,11 +1407,31 @@ R.stanovanji = { form() {
 const danesYmd = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const fmtD = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? `${+m[3]}. ${+m[2]}. ${m[1]}` : "–"; };
 const fmtM = (s) => { const m = /^(\d{4})-(\d{2})/.exec(s || ""); return m ? `${+m[2]}/${m[1]}` : "–"; };
-const ODPL0 = { ime: "", znesek: null, om: null, doba: 30, stroski: 0, zacetek: "2026-01-15", izredna: [], euribor: [{ mesec: "2026-11", v: 2.973 }], pribitek: 1.5 };
+const ODPL0 = { ime: "", om: null, doba: 30, stroski: 0, zacetek: "2026-01-15", euribor: [{ mesec: "2026-11", v: 2.973 }], pribitek: 1.5, osebe: [{ id: "o1", ime: "", znesek: null, izredna: [] }] };
+function novId() { return "o" + Math.random().toString(36).slice(2, 9); }
+// kreditojemalci: star zapis (znesek + izredna) -> ena oseba; vsaka oseba ima svoj id (shranjevanje po osebah)
+function odplOsebe(o, ime1) {
+  if (!o) return o;
+  if (!Array.isArray(o.osebe) || !o.osebe.length) o.osebe = [{ id: "o1", ime: ime1 || "", znesek: o.znesek ?? null, izredna: Array.isArray(o.izredna) ? o.izredna : [] }];
+  delete o.znesek; delete o.izredna;
+  const seen = new Set();
+  o.osebe.forEach((p) => { if (!p.id || seen.has(p.id) || !/^[A-Za-z0-9_-]{1,40}$/.test(p.id)) p.id = novId(); seen.add(p.id); if (!Array.isArray(p.izredna)) p.izredna = []; });
+  return o;
+}
+// skupni znesek razdeli med kreditojemalce: v dosedanjem razmerju, sicer na enake dele
+function razdeli(o, total) {
+  const ps = o.osebe, cur = ps.reduce((s, p) => s + (+p.znesek || 0), 0);
+  let rest = total;
+  ps.forEach((p, i) => { const x = i === ps.length - 1 ? rest : Math.round(cur > 0 ? (total * (+p.znesek || 0)) / cur : total / ps.length); p.znesek = x; rest -= x; });
+}
+const skupajOdpl = (o) => (o.osebe || []).reduce((s, p) => s + (+p.znesek || 0), 0);
+// "dolguješ / dolgujeta / dolgujete" glede na število kreditojemalcev
+const dolgujes = (n) => (n === 2 ? "dolgujeta" : n > 2 ? "dolgujete" : "dolguješ");
 function initOdplacilo() {
   if (!DEF.odplacilo) DEF.odplacilo = clone(ODPL0);
   const o = S.odplacilo || (S.odplacilo = clone(DEF.odplacilo));
-  if (o.znesek == null) { const k = C.kredit(S.kredit), s = k.sel; if (s) Object.assign(o, { ime: s.ime, znesek: Math.round(k.loan), om: s.om, doba: s.doba, stroski: +(s.vodenje + s.paket).toFixed(2) }); }
+  odplOsebe(o, ((S.kredit && S.kredit.placniki) || [])[0]?.ime);
+  if (o.osebe.every((p) => p.znesek == null)) { const k = C.kredit(S.kredit), s = k.sel; if (s) { Object.assign(o, { ime: s.ime, om: s.om, doba: s.doba, stroski: +(s.vodenje + s.paket).toFixed(2) }); razdeli(o, Math.round(k.loan)); } }
 }
 const datIn = (path, kind) => `<input type="${kind || "date"}" class="dt" id="i-${esc(path)}" data-p="${esc(path)}" data-dt="1" value="${esc(getP(path) || "")}">`;
 function lineChart(r) {
@@ -1138,50 +1477,76 @@ function rateChart(o, fix) {
 R.odplacilo = { form() {
   initOdplacilo();
   const o = S.odplacilo, lf = (label, path, unit, ph) => `<div class="lf"><label for="i-${esc(path)}" title="${esc(label)}">${label}</label>${inp(path, unit, 1, "", ph)}</div>`;
-  const k = C.kredit(S.kredit);
-  return `<section class="blk"><h3 class="sh"><span>1</span>Kredit<small>fiksna obrestna mera, kot je v pogodbi</small></h3>
+  const k = C.kredit(S.kredit), N = o.osebe.length, L = skupajOdpl(o);
+  const izr = (i) => (o.osebe[i].izredna || []).map((e, j) => { const pp = `odplacilo.osebe.${i}.izredna.${j}`; return `<div class="cost"><div class="lf"><label for="i-${pp}.datum">Datum</label>${datIn(`${pp}.datum`)}</div><div class="lf"><label for="i-${pp}.znesek">Znesek</label>${inp(`${pp}.znesek`, "€")}</div><button class="x" data-del="${pp}" aria-label="Odstrani izredno odplačilo">✕</button></div>`; }).join("");
+  return `<section class="blk"><h3 class="sh"><span>1</span>Kredit<small>en kredit pri banki · fiksna obrestna mera, kot je v pogodbi</small></h3>
   <div class="oh">${txt("odplacilo.ime")}</div>
-  <div class="g g3">${lf("Znesek kredita", "odplacilo.znesek", "€")}${lf("Obrestna mera", "odplacilo.om", "%")}${lf("Doba", "odplacilo.doba", "let")}</div>
-  <div class="g g3"><div class="lf"><label for="i-odplacilo.zacetek">Prvi obrok</label>${datIn("odplacilo.zacetek")}</div>${lf("Vodenje in paket", "odplacilo.stroski", "€/mes", "0")}</div>
+  <div class="g g3">${lf("Obrestna mera", "odplacilo.om", "%")}${lf("Doba", "odplacilo.doba", "let")}<div class="lf"><label for="i-odplacilo.zacetek">Prvi obrok</label>${datIn("odplacilo.zacetek")}</div></div>
+  <div class="g g2">${lf("Vodenje in paket", "odplacilo.stroski", "€/mes", "0")}<div class="lf"><label title="Vsota delov vseh kreditojemalcev">Znesek kredita</label><div class="pvx" id="odpl-skupaj" title="Vsota delov vseh kreditojemalcev">${eur(L)}</div></div></div>
   ${k.sel ? `<button data-prevzemi-o="1" style="margin-top:10px">Prevzemi iz kalkulatorja kredita: ${esc(k.sel.ime)}</button>` : ""}</section>
-  <section class="blk"><h3 class="sh"><span>2</span>Izredna odplačila<small>obrok ostane, kredit se prej odplača</small></h3>
-  ${(o.izredna || []).map((e, i) => `<div class="cost"><div class="lf"><label for="i-odplacilo.izredna.${i}.datum">Datum</label>${datIn(`odplacilo.izredna.${i}.datum`)}</div><div class="lf"><label for="i-odplacilo.izredna.${i}.znesek">Znesek</label>${inp(`odplacilo.izredna.${i}.znesek`, "€")}</div><button class="x" data-del="odplacilo.izredna.${i}" aria-label="Odstrani">✕</button></div>`).join("") || `<p class="hint" style="margin:0 0 8px">Še ni izrednih odplačil.</p>`}
-  <button data-add="odplacilo.izredna">+ izredno odplačilo</button></section>
+  <section class="blk"><h3 class="sh"><span>2</span>${N === 1 ? "Kreditojemalec" : "Kreditojemalci"}<small>vsak odplačuje svoj del kredita in vpisuje svoja izredna odplačila</small></h3>
+  ${o.osebe.map((p, i) => `<div class="offer oseba">
+    <div class="oh">${txt(`odplacilo.osebe.${i}.ime`)}${N > 1 ? `<button class="del" data-del-oseba="${i}">Odstrani</button>` : ""}</div>
+    <div class="g g2">${lf("Del kredita", `odplacilo.osebe.${i}.znesek`, "€")}<div class="lf"><label>Delež</label><div class="pvx" data-delez="${i}">${L > 0 ? num(((+p.znesek || 0) / L) * 100, 1) + " %" : "–"}</div></div></div>
+    <div class="ct2">Izredna odplačila</div>
+    ${izr(i) || `<p class="hint" style="margin:0 0 8px">Še ni izrednih odplačil.</p>`}
+    <button data-add="odplacilo.osebe.${i}.izredna">+ izredno odplačilo</button>
+  </div>`).join("")}
+  <button data-add-oseba="1">+ kreditojemalec</button>
+  <p class="hint">Obrok se deli po delih kredita. Izredno odplačilo zmanjša dolg tistega, ki ga plača: njegov obrok ostane enak, njegov del je zato prej odplačan, nato preostanek bančnega obroka plačajo ostali.</p></section>
   <section class="blk"><h3 class="sh"><span>3</span>Primerjava s spremenljivo mero<small>6-mesečni EURIBOR + pribitek, mera se spremeni vsakih 6 mesecev</small></h3>
   <div class="g g3 alignx">${lf("Pribitek spremenljive", "odplacilo.pribitek", "%")}</div>
   <div class="eulist">${(o.euribor || []).map((e, i) => `<div class="cost"><div class="lf"><label for="i-odplacilo.euribor.${i}.mesec">Mesec</label>${datIn(`odplacilo.euribor.${i}.mesec`, "month")}</div><div class="lf"><label for="i-odplacilo.euribor.${i}.v">6M EURIBOR</label>${inp(`odplacilo.euribor.${i}.v`, "%")}</div><button class="x" data-del="odplacilo.euribor.${i}" aria-label="Odstrani">✕</button></div>`).join("")}</div>
   <button data-add-eu="1">+ mesec</button>
   <p class="hint">Enkrat na mesec vpiši 6-mesečni EURIBOR (npr. euribor-rates.eu). Za mesece brez vpisa velja zadnja vpisana vrednost.</p></section>`;
+}, live() {
+  const o = S.odplacilo, L = skupajOdpl(o), el = document.getElementById("odpl-skupaj");
+  if (el) el.textContent = eur(L);
+  document.querySelectorAll("[data-delez]").forEach((d) => { const p = o.osebe[+d.dataset.delez]; d.textContent = p && L > 0 ? num(((+p.znesek || 0) / L) * 100, 1) + " %" : "–"; });
 }, result() {
   initOdplacilo();
-  const o = S.odplacilo, r = C.odplacilo(o, danesYmd());
-  if (!r.ok) return `<p class="say">Vpiši znesek kredita, obrestno mero, dobo in datum prvega obroka.</p>`;
-  const pct = (r.m / r.nDej) * 100, pctG = (r.glavnica / o.znesek) * 100;
-  const v = r.var, nx = r.naslednji;
+  const o = S.odplacilo, r = C.odplaciloOsebe(o, danesYmd());
+  if (!r.ok) return `<p class="say">Vpiši obrestno mero, dobo, datum prvega obroka in del kredita vsaj enega kreditojemalca.</p>`;
+  const N = r.osebe.length, ime = (p, i) => esc(p.ime || `Kreditojemalec ${i + 1}`);
+  const pct = (r.m / r.nDej) * 100, pctG = (r.glavnica / r.L) * 100;
+  const v = r.var, nx = r.naslednji, imaIzr = o.osebe.some((p) => (p.izredna || []).length);
   const last = r.rows.slice(Math.max(0, r.m - 6), r.m), next = r.rows.slice(r.m, r.m + 3);
-  const lr = (q, fut) => `<tr class="${fut ? "fut" : ""}"><td>${q.k}</td><td>${fmtD(q.datum)}</td><td class="n">${eur(q.obrok + q.stroski, 2)}</td><td class="n">${eur(q.obresti, 2)}</td><td class="n">${eur(q.glavnica + q.izredno, 2)}</td><td class="n">${eur(q.stanje)}</td></tr>`;
+  const thO = N > 1 ? r.osebe.map((p, i) => `<th class="n oc">${ime(p, i)}</th>`).join("") : "";
+  const lr = (q, fut) => `<tr class="${fut ? "fut" : ""}"><td>${q.k}</td><td>${fmtD(q.datum)}</td><td class="n">${eur(q.obrok + q.stroski, 2)}</td>${N > 1 ? r.osebe.map((p) => `<td class="n oc">${eur(p.rows[q.k - 1].obrok, 2)}</td>`).join("") : ""}<td class="n">${eur(q.obresti, 2)}</td><td class="n">${eur(q.glavnica + q.izredno, 2)}</td><td class="n">${eur(q.stanje)}</td></tr>`;
+  const osebe = N > 1 ? `<div class="card"><div class="ct">Kdo koliko · vsak odplačuje svoj del</div>
+  ${r.osebe.map((p, i) => { const pg = p.znesek > 0 ? Math.min(100, (p.glavnica / p.znesek) * 100) : 0, q = p.naslednji;
+    const opomba = p.celOd ? `Od ${fmtM(p.celOd.datum)} plačuje cel obrok ${eur(r.pay)}, ker ${N === 2 ? "je drugi del že odplačan" : "so drugi deli že odplačani"}.`
+      : p.visjiOd ? `Od ${fmtM(p.visjiOd.datum)} plačuje več kot svoj del, ker ${N === 2 ? "je drugi del že odplačan" : "je del drugega že odplačan"}.` : "";
+    return `<div class="os"><div class="osh"><b>${ime(p, i)}</b><span>${eur(p.znesek)} · ${num(p.delez * 100, 1)} %</span></div>
+    <div class="gl" style="margin:2px 0 4px"><span>Še dolguje</span><b>${eur(p.dolg)}</b></div><div class="gauge"><i style="width:${pg}%;background:var(--acc)"></i></div>
+    <div class="li"><span>Plačano doslej</span><b>${eur(p.placano)}${p.izredno > 0 ? ` · od tega izredno ${eur(p.izredno)}` : ""}</b></div>
+    <div class="li"><span>Naslednji obrok</span><b>${q ? `${eur(q.obrok)} · ${fmtD(q.datum)}` : "–"}</b></div>
+    <div class="li"><span>Del odplačan</span><b>${p.znesek > 0 ? fmtM(p.konec) : "–"}</b></div>
+    ${opomba ? `<p class="muted os-op">${opomba}</p>` : ""}</div>`; }).join("")}
+  <p class="muted" style="margin-top:6px">Zneski po osebah so brez vodenja in paketa (${eur(+o.stroski || 0, 2)} na mesec skupaj).</p></div>` : "";
   return `<div class="dash">
-  <div class="kpis">${kpi("main", "bank", `Odplačano ${r.m} od ${r.nDej} obrokov`, eur(r.dolg), `še dolguješ · ${esc(o.ime || "kredit")} ${num(o.om, 2)} %`)}
+  <div class="kpis">${kpi("main", "bank", `Odplačano ${r.m} od ${r.nDej} obrokov`, eur(r.dolg), `še ${dolgujes(N)} · ${esc(o.ime || "kredit")} ${num(o.om, 2)} %`)}
   ${kpi("", "cash", "Plačano doslej", eur(r.placano), `obresti ${eur(r.obresti)} · glavnica ${eur(r.glavnica)}`)}
   ${kpi("", "key", "Naslednji obrok", nx ? eur(nx.obrok + nx.stroski) : "–", nx ? fmtD(nx.datum) : "kredit je odplačan")}
   ${kpi("", "sum", "Konec odplačevanja", fmtM(r.konec), r.mesecevManj > 0 ? `${trajanje(r.mesecevManj)} prej zaradi izrednih` : `${let_(Math.round(o.doba))} od prvega obroka`)}</div>
+  ${osebe}
   <div class="card"><div class="ct">Napredek</div>
   <div class="gl" style="margin:0 0 4px"><span>Obroki</span><b>${r.m} / ${r.nDej} · ${num(pct, 1)} %</b></div><div class="gauge"><i class="ok" style="width:${pct}%"></i></div>
-  <div class="gl" style="margin:10px 0 4px"><span>Odplačana glavnica</span><b>${eur(r.glavnica)} od ${eur(o.znesek)} · ${num(pctG, 1)} %</b></div><div class="gauge"><i style="width:${pctG}%;background:var(--acc)"></i></div>
+  <div class="gl" style="margin:10px 0 4px"><span>Odplačana glavnica</span><b>${eur(r.glavnica)} od ${eur(r.L)} · ${num(pctG, 1)} %</b></div><div class="gauge"><i style="width:${pctG}%;background:var(--acc)"></i></div>
 ${r.placano > 0 ? `  <div class="stack" style="margin-top:12px"><i style="width:${r.placano ? (r.glavnica / r.placano) * 100 : 0}%;background:var(--acc)"></i><i style="width:${r.placano ? (r.obresti / r.placano) * 100 : 0}%;background:var(--c-int)"></i><i style="width:${r.placano ? (r.stroski / r.placano) * 100 : 0}%;background:var(--c-fee)"></i></div>
   <div class="leg"><span><em style="background:var(--acc)"></em>glavnica ${eur(r.glavnica)}</span><span><em style="background:var(--c-int)"></em>obresti ${eur(r.obresti)}</span><span><em style="background:var(--c-fee)"></em>vodenje in paket ${eur(r.stroski)}</span></div>` : ""}</div>
   <div class="card"><div class="ct">Dolg iz meseca v mesec · polna črta = že plačano, črtkano = načrt</div>${lineChart(r)}
   <div class="li"><span>Obresti do konca (po načrtu)</span><b>${eur(r.obrestiSe)}</b></div>
-  ${r.izredno > 0 || (o.izredna || []).length ? `<div class="li"><span>Izredna odplačila prihranijo obresti</span><b style="color:var(--ok)">${eur(r.prihranekIzredna)} · ${trajanje(r.mesecevManj)} prej</b></div>` : ""}</div>
+  ${r.izredno > 0 || imaIzr ? `<div class="li"><span>Izredna odplačila prihranijo obresti</span><b style="color:var(--ok)">${eur(r.prihranekIzredna)} · ${trajanje(r.mesecevManj)} prej</b></div>` : ""}</div>
   <div class="card"><div class="ct">Fiksna ali spremenljiva obrestna mera?</div>
   ${v ? `<div class="vs"><div class="vsb fx"><span>Fiksna</span><b>${num(+o.om, 2)} %</b><small>obrok ${eur(r.pay)}</small></div><div class="vsb vr"><span>Spremenljiva zdaj</span><b>${num(v.meraZdaj, 2)} %</b><small>obrok ${eur(v.obrokZdaj)} · EURIBOR ${num(v.euriborZdaj, 3)} % + ${num(+o.pribitek || 0, 2)} %</small></div></div>
-  ${r.m ? `<p class="cv ${v.razlika >= 0 ? "ok" : "no"}">${v.razlika >= 0 ? `✔ Fiksna se je doslej splačala: ${eur(v.razlika)} manj plačanega` : `✖ S spremenljivo bi doslej plačal ${eur(-v.razlika)} manj`}</p>` : (() => { const dd = v.obrokZdaj - r.pay; return Math.abs(dd) < 0.5 ? `<p class="cv">Trenutno sta obroka enaka.</p>` : `<p class="cv ${dd > 0 ? "ok" : "no"}">${dd > 0 ? `✔ Fiksna je zdaj ugodnejša: ${eur(dd)} na mesec manj` : `✖ Spremenljiva bi bila zdaj ${eur(-dd)} na mesec cenejša`}</p>`; })()}
+  ${r.m ? `<p class="cv ${v.razlika >= 0 ? "ok" : "no"}">${v.razlika >= 0 ? `✔ Fiksna se je doslej splačala: ${eur(v.razlika)} manj plačanega` : `✖ S spremenljivo bi bilo doslej plačanega ${eur(-v.razlika)} manj`}</p>` : (() => { const dd = v.obrokZdaj - r.pay; return Math.abs(dd) < 0.5 ? `<p class="cv">Trenutno sta obroka enaka.</p>` : `<p class="cv ${dd > 0 ? "ok" : "no"}">${dd > 0 ? `✔ Fiksna je zdaj ugodnejša: ${eur(dd)} na mesec manj` : `✖ Spremenljiva bi bila zdaj ${eur(-dd)} na mesec cenejša`}</p>`; })()}
   ${rateChart(o, +o.om) || `<p class="muted" style="margin-top:6px">Graf se pokaže, ko vpišeš EURIBOR za vsaj dva meseca (levo, razdelek 3).</p>`}
   ${r.m ? `<div class="li"><span>Obresti doslej: fiksna / spremenljiva</span><b>${eur(r.obresti)} / ${eur(v.obresti)}</b></div>` : ""}` : `<p class="muted">Vpiši pribitek in vsaj en mesec EURIBOR (levo, razdelek 3).</p>`}</div>
-  <div class="card"><div class="ct">Dnevnik obrokov</div><div class="scroll"><table class="dtab log"><thead><tr><th>#</th><th>Datum</th><th class="n">Plačilo</th><th class="n">Obresti</th><th class="n">Glavnica</th><th class="n">Dolg po plačilu</th></tr></thead><tbody>
+  <div class="card"><div class="ct">Dnevnik obrokov</div><div class="scroll"><table class="dtab log"><thead><tr><th>#</th><th>Datum</th><th class="n">Plačilo</th>${thO}<th class="n">Obresti</th><th class="n">Glavnica</th><th class="n">Dolg po plačilu</th></tr></thead><tbody>
   ${last.map((q) => lr(q, false)).join("")}${next.map((q) => lr(q, true)).join("")}</tbody></table></div>
-  <p class="muted" style="margin-top:6px">Zadnjih ${last.length} plačanih in naslednji ${next.length} (sivo). Plačilo vključuje vodenje in paket.</p>
-  <details><summary>Celoten načrt odplačevanja (${r.nDej} obrokov)</summary><div class="scroll"><table class="dtab log"><thead><tr><th>#</th><th>Datum</th><th class="n">Plačilo</th><th class="n">Obresti</th><th class="n">Glavnica</th><th class="n">Dolg</th></tr></thead><tbody>${r.rows.map((q) => lr(q, q.k > r.m)).join("")}</tbody></table></div></details></div></div>`;
+  <p class="muted" style="margin-top:6px">Zadnjih ${last.length} plačanih in naslednji ${next.length} (sivo). Plačilo vključuje vodenje in paket${N > 1 ? `<span class="oc">, ${N === 2 ? "stolpca z imeni sta" : "stolpci z imeni so"} brez njiju</span>` : ""}.</p>
+  <details><summary>Celoten načrt odplačevanja (${r.nDej} obrokov)</summary><div class="scroll"><table class="dtab log"><thead><tr><th>#</th><th>Datum</th><th class="n">Plačilo</th>${thO}<th class="n">Obresti</th><th class="n">Glavnica</th><th class="n">Dolg</th></tr></thead><tbody>${r.rows.map((q) => lr(q, q.k > r.m)).join("")}</tbody></table></div></details></div></div>`;
 } };
 /* ---------- kalkulator kredita: strnjen pogled A4 (nadzorna plosca) ---------- */
 const danes = () => { const d = new Date(); return d.getDate() + ". " + (d.getMonth() + 1) + ". " + d.getFullYear(); };
@@ -1255,8 +1620,10 @@ const kvs = (arr) => `<div class="kv">${arr.map(([l, v]) => `<div><span>${l}</sp
 const tbl = (heads, rows) => `<table class="pt"><thead><tr>${heads.map((x, i) => `<th${i ? ' class="n"' : ""}>${x}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x, i) => `<td${i ? ' class="n"' : ""}>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const pc = (x, d = 2) => (x == null || x === "" ? "–" : num(+x, d) + " %");
 const PDFIN = {
-  odplacilo() { initOdplacilo(); const o = S.odplacilo; return kvs([["Kredit", esc(o.ime || "–")], ["Znesek", eur(+o.znesek || 0)], ["Obrestna mera (fiksna)", pc(o.om)], ["Doba", let_(+o.doba || 0)], ["Prvi obrok", fmtD(o.zacetek)], ["Vodenje in paket", eur(+o.stroski || 0, 2) + "/mes"], ["Spremenljiva za primerjavo", "EURIBOR + " + pc(o.pribitek)], ["Zadnji vpisani EURIBOR", (o.euribor || []).length ? `${pc(o.euribor[o.euribor.length - 1].v, 3)} (${fmtM(o.euribor[o.euribor.length - 1].mesec)})` : "–"], ["Danes", fmtD(danesYmd())]]) +
-    ((o.izredna || []).filter((e) => +e.znesek).length ? tbl(["Izredno odplačilo", "Znesek"], o.izredna.filter((e) => +e.znesek).map((e) => [fmtD(e.datum), eur(+e.znesek)])) : ""); },
+  odplacilo() { initOdplacilo(); const o = S.odplacilo, L = skupajOdpl(o), nm = (p, i) => esc(p.ime || `Kreditojemalec ${i + 1}`);
+    const izr = [].concat(...o.osebe.map((p, i) => (p.izredna || []).filter((e) => +e.znesek).map((e) => ({ d: e.datum || "", kdo: nm(p, i), z: +e.znesek })))).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+    return kvs([["Kredit", esc(o.ime || "–")], ["Znesek (vsota delov)", eur(L)], ...o.osebe.map((p, i) => [nm(p, i), `${eur(+p.znesek || 0)} · ${L > 0 ? num(((+p.znesek || 0) / L) * 100, 1) : "0"} %`]), ["Obrestna mera (fiksna)", pc(o.om)], ["Doba", let_(+o.doba || 0)], ["Prvi obrok", fmtD(o.zacetek)], ["Vodenje in paket", eur(+o.stroski || 0, 2) + "/mes"], ["Spremenljiva za primerjavo", "EURIBOR + " + pc(o.pribitek)], ["Zadnji vpisani EURIBOR", (o.euribor || []).length ? `${pc(o.euribor[o.euribor.length - 1].v, 3)} (${fmtM(o.euribor[o.euribor.length - 1].mesec)})` : "–"], ["Danes", fmtD(danesYmd())]]) +
+    (izr.length ? tbl(["Izredno odplačilo", "Kdo", "Znesek"], izr.map((e) => [fmtD(e.d), e.kdo, eur(e.z)])) : ""); },
   kredit() { const k = S.kredit, r = C.kredit(k), z = (x) => +x || 0;
     return `<div class="dpanel pdfin"><div class="dtitle">Podatki</div>` +
     kvs([["Cena stanovanja", eur(k.cena)], ["Lastna sredstva", `${num(k.polog * 100, 0)} % · ${eur(r.polog)}`], ["Ocenjena vrednost", k.ocena ? eur(k.ocena) : "= cena"], ["Notar", eur(z(k.notar))]]) +
@@ -1398,7 +1765,7 @@ function headline(id) {
     if (id === "ponudbe") { const r = C.ponudbe({ ...S.ponudbe, izredno: 0 }), P = r.veljavne; if (!P.length) return ["–", "vpiši ponudbe"]; const key = (x) => x.preplacilo; const b = P.reduce((a, c) => (key(c) < key(a) ? c : a)), w = P.reduce((a, c) => (key(c) > key(a) ? c : a)); const hl = P.length > 1 && key(w) - key(b) >= 1 ? [eur(key(w) - key(b)), "manj preplačaš kot pri najdražji (" + w.ime + ")"] : null; return [b.ime, hl ? "" : "najmanj preplačaš: " + eur(key(b)), null, null, hl]; }
     if (id === "produkti") { const r = C.produkti(S.produkti), x = r.brez.mesecno - r.mesecno, ax = Math.abs(x), t = r.brez.skupaj - r.skupaj; return [ax < 0.005 ? "0 €" : eur(ax, ax < 100 ? 2 : 0), ax < 0.005 ? "izbrani produkti ne spremenijo mesečnega zneska" : "", null, null, Math.abs(t) >= 1 ? [eur(Math.abs(t)), `${t > 0 ? "manj" : "več"} v ${vLetih(+S.produkti.doba || 30)}`] : null, num(r.omKoncna, 2) + " %"]; }
     if (id === "prenova") { const r = C.prenova(S.prenova); return !r.ok ? ["–", "vpiši mesečni znesek"] : [r.D > 0.5 ? "Kredit" : r.D < -0.5 ? "Brez kredita" : "Enako", "", null, null, [eur(Math.abs(r.D)), "več premoženja po 15 letih"]]; }
-    if (id === "odplacilo") { initOdplacilo(); const r = C.odplacilo(S.odplacilo, danesYmd()); return !r.ok ? ["–", "vpiši kredit in datum prvega obroka"] : [`${r.m} / ${r.nDej}`, "", (r.m / r.nDej) * 100, r, [eur(r.dolg), "še dolguješ"], "plačano " + eur(r.placano)]; }
+    if (id === "odplacilo") { initOdplacilo(); const r = C.odplaciloOsebe(S.odplacilo, danesYmd()); return !r.ok ? ["–", "vpiši kredit in datum prvega obroka"] : [`${r.m} / ${r.nDej}`, "", (r.m / r.nDej) * 100, r, [eur(r.dolg), "še " + dolgujes(r.osebe.length)], "plačano " + eur(r.placano)]; }
     if (id === "stanovanji") { const r = C.stanovanji(S.stanovanji), dt = r.B.skupaj - r.A.skupaj, d = r.B.mesecno - r.A.mesecno, c = Math.abs(dt) < 1 ? null : dt > 0 ? r.A : r.B; return [c ? c.ime : "Enako", "", null, null, c ? [eur(Math.abs(dt)), `ceneje v ${vLetih(+S.stanovanji.skupno.doba || 30)}`] : null]; }
   } catch (e) { return ["–", ""]; }
 }
@@ -1406,7 +1773,7 @@ function home() {
   app.innerHTML = `<div class="top"><h1>Stanovanjski <span class="hub">HUB</span></h1><span class="save" id="save"></span></div>
   <p class="lead">Vsi izračuni za nakup stanovanja na enem mestu. Izberi orodje, vpiši svoje številke; rezultat se izračuna sproti.</p>
   <div class="tiles">${TOOLS.map((t) => { const [a, b, pr, od, hl, side] = headline(t.id); return `<a class="tile" href="#${t.id}" style="--tc:var(${t.c})"><span class="th"><span class="ti">${ico(t.ic)}</span><b>${esc(t.ime)}</b></span><small>${esc(t.kaj)}</small><span class="bigrow"><span class="big">${esc(a)}</span>${side ? `<span class="side">· ${esc(side)}</span>` : ""}</span>${hl ? `<span class="hl"><b>${esc(hl[0])}</b> ${esc(hl[1])}</span>` : ""}${pr != null ? `<span class="tbar"><i style="width:${pr}%"></i></span>` : ""}${b ? `<small>${esc(b)}</small>` : ""}<span class="go">Odpri →</span></a>`; }).join("")}</div>
-  <div class="foot note">${esc(META.opis || "")} Spremembe se shranijo samo zate. <button id="reset" style="margin-left:8px">Ponastavi vse na začetne</button></div>`;
+  <div class="foot note">${esc(META.opis || "")} ${user ? (sync.shared ? "Spremembe takoj vidijo vsi člani skupnega HUB-a." : "Spremembe se shranijo v tvoj račun.") : db && uid ? "Spremembe se shranijo samo zate." : "Spremembe se shranijo samo v tem brskalniku."} <button id="reset" style="margin-left:8px">Ponastavi vse na začetne</button></div>`;
 }
 function tool(id) {
   if (id === "kredit-a4") return a4view();
@@ -1489,15 +1856,25 @@ function evenRes() {
 function refreshPlain() { const r = R[cur], res = document.getElementById("res"); if (r && res) res.innerHTML = r.result(); }
 addEventListener("resize", () => { fitForm(); if (cur !== "domov") { refreshPlain(); evenRes(); } });
 let cur = "domov";
-function route() {
+function route(ostani) {
+  if (preberiPovabilo() && user && prof) { const p = povabilo(); if (p && p.sid !== prof.space) { vabiloCaka = p; vabiloMsg = ""; } else brezPovabila(); }
+  risiRacun();
+  if (app.style) app.style.zoom = "";
+  if (cloudOn) {
+    if (!authZnan && (!gost || povabilo())) { cur = "nalagam"; nalagamView("Nalagam …"); return; }
+    if (!user && (!gost || povabilo())) { cur = "login"; loginView(); return; }
+    if (user && vabiloCaka) { cur = "vabilo"; vabiloView(); return; }
+    if (user && !sync.ready) { cur = "nalagam"; nalagamView("Nalagam tvoje številke …"); return; }
+  }
   const h = (location.hash || "").slice(1);
+  if (h === "skupno" && user) { cur = "skupno"; skupnoView(); if (!ostani) window.scrollTo(0, 0); return; }
   const a4 = /^(\w+)-a4$/.exec(h), doc = a4 && a4[1] !== "kredit" && R[a4[1]] ? a4[1] : null;
   cur = doc || (R[h] ? h : "domov");
   if (app.style) app.style.zoom = "";
   doc ? docView(doc) : cur === "domov" ? home() : tool(cur);
-  window.scrollTo(0, 0);
+  if (!ostani) window.scrollTo(0, 0);
 }
-const BLANK = { "odplacilo.izredna": { datum: "", znesek: null }, "ponudbe.ponudbe": { ime: "", fiksna: null, fiksnoM: 120, dobaM: 360, euribor: 3, pribitek: null, odobritev: null, cenitev: null, vodenje: null, paket: null, paketov: 1, premija: null, premijaM: null, predcasno: null }, "kredit.ponudbe": { ime: "", om: null, doba: 30, vodenje: null, paket: null, cenitev: null, odobritev: 0 }, "kredit.placniki": { ime: "", neto: null, malica: null, prevoz: null, regres: null }, "kredit.stroski": { ime: "", znesek: null }, "produkti.produkti": { ime: "", cena: null, znizanje: null, ze: null, vzamem: "auto" } };
+const BLANK = { "odplacilo.izredna": { datum: "", znesek: null }, "odplacilo.osebe.#.izredna": { datum: "", znesek: null }, "ponudbe.ponudbe": { ime: "", fiksna: null, fiksnoM: 120, dobaM: 360, euribor: 3, pribitek: null, odobritev: null, cenitev: null, vodenje: null, paket: null, paketov: 1, premija: null, premijaM: null, predcasno: null }, "kredit.ponudbe": { ime: "", om: null, doba: 30, vodenje: null, paket: null, cenitev: null, odobritev: 0 }, "kredit.placniki": { ime: "", neto: null, malica: null, prevoz: null, regres: null }, "kredit.stroski": { ime: "", znesek: null }, "produkti.produkti": { ime: "", cena: null, znizanje: null, ze: null, vzamem: "auto" } };
 app.addEventListener("input", (e) => {
   const el = e.target, p = el.dataset.p;
   if (!p) return;
@@ -1514,10 +1891,20 @@ app.addEventListener("change", (e) => {
 app.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (racunKlik(b)) return;
   if (b.dataset.chip) { S.produkti.produkti.push({ ime: b.dataset.chip, cena: null, znizanje: null, ze: null }); tool(cur); save(); return; }
   if (b.dataset.set) { setP(b.dataset.set, b.dataset.v); tool(cur); save(); return; }
   if (b.dataset.seg) { setP(b.dataset.seg, b.dataset.v === "1"); tool(cur); save(); return; }
-  if (b.dataset.prevzemiO) { const k = C.kredit(S.kredit), s = k.sel; if (s) Object.assign(S.odplacilo, { ime: s.ime, znesek: Math.round(k.loan), om: s.om, doba: s.doba, stroski: +(s.vodenje + s.paket).toFixed(2) }); tool(cur); save(); return; }
+  if (b.dataset.prevzemiO) { const k = C.kredit(S.kredit), s = k.sel; if (s) { initOdplacilo(); Object.assign(S.odplacilo, { ime: s.ime, om: s.om, doba: s.doba, stroski: +(s.vodenje + s.paket).toFixed(2) }); razdeli(S.odplacilo, Math.round(k.loan)); } tool(cur); save(); return; }
+  if (b.dataset.addOseba) { initOdplacilo(); const o = S.odplacilo, i = o.osebe.length, pl = ((S.kredit && S.kredit.placniki) || [])[i], total = skupajOdpl(o);
+    o.osebe.push({ id: novId(), ime: (pl && pl.ime) || `Kreditojemalec ${i + 1}`, znesek: null, izredna: [] });
+    if (total > 0) { o.osebe.forEach((p) => (p.znesek = null)); razdeli(o, total); } // nov kreditojemalec: kredit se razdeli na enake dele
+    tool(cur); save(); return; }
+  if (b.dataset.delOseba != null) { const o = S.odplacilo, i = +b.dataset.delOseba, p = o.osebe[i];
+    if (!p || o.osebe.length < 2) return;
+    if (((p.izredna || []).length || +p.znesek) && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Res odstranim? Klikni še enkrat"; return; }
+    const total = skupajOdpl(o); o.osebe.splice(i, 1); if (total > 0) razdeli(o, total); // znesek kredita ostane enak
+    tool(cur); save(); return; }
   if (b.dataset.addEu) { const L = S.odplacilo.euribor || (S.odplacilo.euribor = []); const last = L.length ? L[L.length - 1] : null; let nm = danesYmd().slice(0, 7);
     if (last && /^\d{4}-\d{2}$/.test(last.mesec)) { let [y, m] = last.mesec.split("-").map(Number); m++; if (m > 12) { m = 1; y++; } nm = `${y}-${String(m).padStart(2, "0")}`; }
     L.push({ mesec: nm, v: last ? last.v : null }); tool(cur); save(); return; }
@@ -1526,12 +1913,16 @@ app.addEventListener("click", (e) => {
   if (b.dataset.prevzemi) { const k = C.kredit(S.kredit), s = k.sel; if (s) Object.assign(S.produkti, { kredit: Math.round(k.loan), doba: s.doba, om: s.om, drugi: +(s.vodenje + s.paket).toFixed(2), enkratni: s.enkratno + (+S.kredit.notar || 0) }); tool(cur); save(); return; }
   if (b.id === "pdf") { shraniPdf(b); return; }
   if (b.dataset.izb != null) { S.kredit.izbrana = +b.dataset.izb; tool(cur); save(); return; }
-  if (b.dataset.add) { getP(b.dataset.add).push(clone(BLANK[b.dataset.add])); tool(cur); save(); }
+  if (b.dataset.add) { const bl = BLANK[b.dataset.add] || BLANK[b.dataset.add.replace(/\.\d+\./g, ".#.")]; if (bl) { getP(b.dataset.add).push(clone(bl)); tool(cur); save(); } }
   if (b.dataset.del) { const ks = b.dataset.del.split("."), i = +ks.pop(), arr = getP(ks.join(".")); arr.splice(i, 1); if (ks[0] === "kredit" && ks[1] === "ponudbe" && S.kredit.izbrana >= arr.length) S.kredit.izbrana = 0; tool(cur); save(); }
   if (b.dataset.reset) { S[b.dataset.reset] = clone(DEF[b.dataset.reset]); tool(cur); save(); }
-  if (b.id === "reset") { if (b.dataset.sure) { S = clone(DEF); home(); save(); } else { b.dataset.sure = "1"; b.textContent = "Res ponastavim vse? Klikni še enkrat"; } }
+  if (b.id === "reset") { if (b.dataset.sure) { S = clone(DEF); home(); save(); } else { b.dataset.sure = "1"; b.textContent = sync.shared ? "Res ponastavim vse, tudi za ostale člane? Klikni še enkrat" : "Res ponastavim vse? Klikni še enkrat"; } }
 });
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => { obvestilo = ""; route(); });
+if (cloudOn) {
+  HubCloud.zacni(CFG).then((c) => { cloud = c; c.obUporabniku(obUporabniku); }).catch(() => { if (authZnan) return; cloudOn = false; cloudPadel = true; authZnan = true; route(); });
+  setTimeout(() => { if (!authZnan) { cloudNapaka = "Storitev za prijavo se ne odziva. Preveri povezavo z internetom."; route(); } }, 12000);
+}
 route();
 }
 </script>

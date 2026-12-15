@@ -1,0 +1,63 @@
+rules_version = '2';
+// Stanovanjski HUB: pravila za Cloud Firestore (prilepi jih v Firebase: Firestore Database > Rules > Publish).
+// - users/{uid}: vsak bere in piše samo svoj profil.
+// - spaces/{id}: HUB berejo in urejajo samo člani. Pridružiš se lahko samo z veljavnim žetonom iz povezave
+//   za povabilo in dodaš lahko samo sebe. Lastnik lahko odstrani druge, ostali lahko izstopijo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function sizesOk() {
+      let x = request.resource.data;
+      return x.get('d', {}).size() <= 16 && x.get('o', {}).size() <= 12 && x.get('names', {}).size() <= 8;
+    }
+    function inviteOk() { return request.resource.data.invite is string && request.resource.data.invite.size() >= 16; }
+
+    match /users/{userId} {
+      allow get: if signedIn() && me() == userId;
+      allow create, update: if signedIn() && me() == userId
+        && request.resource.data.keys().hasOnly(['space', 'own', 't'])
+        && request.resource.data.space is string && request.resource.data.own is string;
+      allow delete: if signedIn() && me() == userId;
+    }
+
+    match /spaces/{spaceId} {
+      allow get: if signedIn() && me() in resource.data.members;
+      allow list, delete: if false;
+
+      allow create: if signedIn()
+        && request.resource.data.owner == me()
+        && request.resource.data.members == [me()]
+        && request.resource.data.keys().hasOnly(['owner', 'members', 'names', 'invite', 'd', 'o', 't', 'by'])
+        && inviteOk() && sizesOk();
+
+      allow update: if signedIn() && sizesOk() && (
+        // 1) člani urejajo številke; lastnik in seznam članov ostaneta enaka
+        (me() in resource.data.members
+          && request.resource.data.owner == resource.data.owner
+          && request.resource.data.members == resource.data.members
+          && request.resource.data.keys().hasOnly(['owner', 'members', 'names', 'invite', 'join', 'd', 'o', 't', 'by'])
+          && (!('invite' in changed()) || inviteOk()))
+        // 2) lastnik odstrani druge člane (sebe ne) in hkrati zamenja žeton povabila
+        || (me() == resource.data.owner
+          && changed().hasOnly(['members', 'names', 'invite'])
+          && (!('invite' in changed()) || inviteOk())
+          && me() in request.resource.data.members
+          && resource.data.members.hasAll(request.resource.data.members))
+        // 3) član, ki ni lastnik, izstopi
+        || (me() in resource.data.members && me() != resource.data.owner
+          && changed().hasOnly(['members', 'names'])
+          && request.resource.data.members == resource.data.members.removeAll([me()]))
+        // 4) pridružitev s povabilom: doda samo sebe, z žetonom, ki je trenutno v HUB-u
+        || (!(me() in resource.data.members)
+          && resource.data.members.size() < 6
+          && resource.data.invite is string && resource.data.invite.size() >= 16
+          && request.resource.data.join.uid == me()
+          && request.resource.data.join.token == resource.data.invite
+          && request.resource.data.members == resource.data.members.concat([me()])
+          && changed().hasOnly(['members', 'names', 'join']))
+      );
+    }
+  }
+}

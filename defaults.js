@@ -23,7 +23,8 @@
       produkti: [{ ime: "Življenjsko zavarovanje", cena: 15, znizanje: 0.2 }, { ime: "Premoženjsko zavarovanje", cena: 20, znizanje: 0.2 },
         { ime: "Paket računa", cena: 12, znizanje: 0.1 }] },
     prenova: { znesek: 20000, om: 4, doba: 10, mesecno: 400, donos: 7, zavarovanje: 0, stroski: 0 },
-    odplacilo: { ime: "Banka A", znesek: 200000, om: 3.5, doba: 30, stroski: 7, zacetek: "2026-01-15", izredna: [], euribor: [{ mesec: "2026-11", v: 2.973 }], pribitek: 1.5 },
+    odplacilo: { ime: "Banka A", om: 3.5, doba: 30, stroski: 7, zacetek: "2026-01-15", euribor: [{ mesec: "2026-11", v: 2.973 }], pribitek: 1.5,
+      osebe: [{ id: "o1", ime: "Plačnik 1", znesek: 100000, izredna: [] }, { id: "o2", ime: "Plačnik 2", znesek: 100000, izredna: [] }] },
     stanovanji: { skupno: { denar: 60000, doba: 30, om: 3.5, ltv: 80, agencija: 2, ddv: 22, notar: 0.5, banka: 500, dodatniOm: 7, dodatniDoba: 7, varcujem: 1000, povracilo: 12 },
       stanovanji: [
         { ime: "Stanovanje A", cena: 260000, provizija: 2, davek: 2, stroski: 250, prevoz: 40, prenova: 5000, manjkajociVKredit: false, m2: 58, km: 5, voznja: 20, ocene: { lokacija: 8, mir: 4, svetloba: 6, okolica: 7, razporeditev: 6 } },

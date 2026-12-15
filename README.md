@@ -1,6 +1,6 @@
 # Stanovanjski HUB
 
-Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v celoti v brskalniku: brez namestitve in brez strežnika.
+Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v brskalniku: brez namestitve in brez strežnika. Prijava in skupni HUB sta neobvezna (Firebase).
 
 ## Orodja
 
@@ -11,31 +11,68 @@ Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v celoti v brskaln
 | **Produkti banke** | Ali se zavarovanje ali paket splača zaradi nižje obrestne mere. |
 | **Prenova: kredit ali varčevanje** | Prenova takoj s kreditom ali najprej varčevanje, primerjava po 15 letih. |
 | **Primerjava stanovanj** | Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita. |
-| **Odplačevanje kredita** | Koliko je plačano, koliko še dolguješ in ali se je fiksna mera splačala. |
+| **Odplačevanje kredita** | En kredit, več kreditojemalcev: vsak odplačuje svoj del in vpisuje svoja izredna odplačila. Koliko je plačano, koliko še dolguje vsak in ali se je fiksna mera splačala. |
+
+### Kako se deli kredit pri odplačevanju
+
+- Vsak kreditojemalec vpiše svoj del kredita (ni nujno pol-pol). Obrok se deli po delih.
+- Izredno odplačilo zmanjša dolg tistega, ki ga plača. Njegov obrok ostane enak, zato je njegov del prej odplačan. Nato preostanek bančnega obroka plačajo ostali.
+- Skupni izračun in graf sta enaka, kot če bi banka računala en kredit z vsemi izrednimi odplačili: obrok ostane, doba se skrajša.
+- Vodenje in paket sta prikazana samo v skupnem znesku.
 
 ## Zagon
 
 **Na svojem računalniku:** vse datoteke naj bodo v isti mapi. Odpri `index.html` v brskalniku.
 
-**Na spletu z GitHub Pages:**
+**Na spletu:** GitHub Pages ali Vercel, kot statična stran brez gradnje. Za GitHub Pages: **Settings → Pages**, vir **Deploy from a branch**, veja `main`, mapa `/ (root)`, **Save**.
 
-1. V repozitoriju odpri **Settings → Pages**.
-2. Pod **Build and deployment** izberi **Deploy from a branch**, vejo `main` in mapo `/ (root)`, nato klikni **Save**.
-3. Čez minuto ali dve je HUB dostopen na `https://<uporabniško-ime>.github.io/<ime-repozitorija>/`.
+## Prijava in skupni HUB (neobvezno)
+
+Dokler je `firebase-config.js` prazen, HUB dela samo v brskalniku, brez prijave. Ko ga nastaviš, dobi:
+
+- prijavo z Googlom ali z e-pošto in geslom,
+- shranjevanje v oblak, zato so iste številke na vseh napravah,
+- skupni HUB: člana povabiš s povezavo, vsak se prijavi s svojim računom in oba urejata iste številke,
+- gumb **Brez prijave** za tiste, ki računa nočejo (številke ostanejo v brskalniku).
+
+### Nastavitev Firebase (enkrat, približno 15 minut, brezplačni paket Spark)
+
+1. Na [console.firebase.google.com](https://console.firebase.google.com) ustvari projekt. Izberi nevtralno ime (npr. `stanovanjski-hub`), ker je ime vidno v nastavitvah strani. Google Analytics ni potreben.
+2. V projektu dodaj spletno aplikacijo (ikona `</>`). Iz prikazanega `firebaseConfig` prepiši `apiKey`, `authDomain`, `projectId` in `appId` v `firebase-config.js`.
+3. **Authentication → Sign-in method**: vklopi **Google** in **Email/Password**.
+4. **Authentication → Settings → Authorized domains**: dodaj domeno strani, npr. `tvoj-projekt.vercel.app` (in `uporabnik.github.io`, če uporabljaš GitHub Pages).
+5. **Databases & Storage → Firestore → Create database**. To je Cloud Firestore. **Realtime Database** je druga baza, ki je HUB ne uporablja. Če vpraša za izdajo, izberi **Standard edition**. Polja **Database ID** ne spreminjaj: HUB uporablja privzeto bazo `(default)`. Izberi lokacijo v EU (npr. `europe-west3`, Frankfurt), ker je kasneje ni mogoče spremeniti, in **Production mode**.
+6. **Firestore → Rules**: izbriši besedilo v urejevalniku pravil, prilepi celotno vsebino datoteke `firestore.rules` (odpri jo v urejevalniku besedila in kopiraj) in klikni **Publish**. Pravila se prilepijo kot besedilo, datoteke se ne nalaga.
+7. Naloži spremenjeni `firebase-config.js` na GitHub. Če je Vercel povezan z GitHubom, stran posodobi sam.
+
+Vrednosti v `firebase-config.js` niso skrivnost: vsak brskalnik jih mora prebrati, da se lahko prijavi. Podatke varujejo pravila v `firestore.rules` in seznam dovoljenih domen.
+
+### Skupni HUB
+
+1. Prijavi se in klikni **Povabi v skupni HUB** (zgoraj desno).
+2. Kopiraj povezavo in jo pošlji osebi, s katero deliš kredit. Povezava velja za eno pridružitev; za naslednjo osebo ustvari novo.
+3. Oseba odpre povezavo, se prijavi s svojim računom in klikne **Pridruži se**.
+
+Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako orodje in vsak kreditojemalec se shranjujeta posebej, zato se vpisi dveh ljudi ob istem času ne prepišejo. Če dva hkrati spremenita isto polje, obvelja zadnja sprememba.
 
 ## Številke in zasebnost
 
-- Začetne številke v `defaults.js` so izmišljeni okrogli primeri. V HUB-u jih zamenjaj s svojimi.
-- Kar vpišeš, se shrani samo v tvojem brskalniku (`localStorage`). Na strežnik se nič ne pošilja, zato tvojih številk drugi obiskovalci ne vidijo.
-- Pisave se naložijo z Google Fonts.
+- Začetne številke v `defaults.js` so izmišljeni primeri. V HUB-u jih zamenjaj s svojimi.
+- **Brez prijave** se številke shranijo samo v tvojem brskalniku (`localStorage`).
+- **S prijavo** so številke shranjene v Googlovi storitvi Firebase (Cloud Firestore). Dostop imajo člani tvojega HUB-a in lastnik Firebase projekta (skrbnik strani), ki v Firebase vidi tudi e-naslove uporabnikov.
+- Pisave se naložijo z Google Fonts. Knjižnice Firebase se naložijo z `gstatic.com`, samo ko je prijava nastavljena.
 
 ## Datoteke
 
 | Datoteka | Vsebina |
 |---|---|
-| `index.html` | Vmesnik: vsa orodja, grafi in obrazci |
+| `index.html` | Vmesnik: orodja, grafi, prijava in skupni HUB |
 | `calc.js` | Izračuni: čiste funkcije brez DOM-a, formule prenesene iz Excel zvezkov |
 | `defaults.js` | Začetne številke (primeri) |
+| `firebase-config.js` | Nastavitve Firebase (prazno = brez prijave) |
+| `cloud.js` | Prijava in shranjevanje v Firebase |
+| `firestore.rules` | Varnostna pravila za Cloud Firestore |
+| `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
 
 ## Omejitve
 

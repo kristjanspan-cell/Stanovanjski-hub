@@ -359,7 +359,71 @@
     return res;
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, zapadlost };
+  /* ---------------- 6b. Odplacevanje kredita: vec kreditojemalcev, vsak svoj del ---------------- */
+  // Banka vidi en kredit: skupni izracun je natanko odplacilo() na vsoti delov z vsemi izrednimi odplacili skupaj.
+  // Delitev med kreditojemalce: vsak placuje obrok svojega dela (anuiteta njegovega zneska). Ko je del enega odplacan,
+  // preostanek bancnega obroka placajo ostali (v razmerju svojih obrokov). Izredno odplacilo zmanjsa dolg tistega,
+  // ki ga placa; kar preseze njegov dolg, zmanjsa dolg ostalih. Vodenje in paket sta samo v skupnem znesku.
+  // Za vsako vrstico velja: vsota po osebah = skupna vrstica (obrok, obresti, glavnica, izredno, stanje).
+  function odplaciloOsebe(v, danes) {
+    const z = (x) => +x || 0;
+    const list = Array.isArray(v.osebe) && v.osebe.length ? v.osebe : [{ id: "o1", ime: "", znesek: v.znesek, izredna: v.izredna }];
+    const os = list.map((o, i) => ({ id: o.id || "o" + (i + 1), ime: o.ime || "", L: Math.max(0, z(o.znesek)),
+      izredna: (o.izredna || []).filter((e) => z(e.znesek) > 0 && ymd(e.datum)) }));
+    const L = os.reduce((s, o) => s + o.L, 0);
+    const all = [].concat(...os.map((o) => o.izredna.map((e) => ({ datum: e.datum, znesek: z(e.znesek) }))));
+    const res = odplacilo({ ...v, znesek: L, izredna: all }, danes);
+    res.L = L;
+    if (!res.ok) { res.osebe = []; return res; }
+    const n = res.n, r = z(v.om) / 1200, N = os.length;
+    const part = os.map((o) => pmt(r, n, o.L));
+    const kOf = (d) => { let k = 1; while (k < n && zapadlost(v.zacetek, k + 1) <= d) k++; return k; };
+    const ex = os.map((o) => { const m = {}; o.izredna.forEach((e) => { const k = kOf(e.datum); m[k] = (m[k] || 0) + z(e.znesek); }); return m; });
+    const bal = os.map((o) => o.L), rows = os.map(() => []);
+    for (const row of res.rows) {
+      const k = row.k, int = bal.map((b) => b * r);
+      const pay = bal.map((b, i) => Math.min(part[i], b + int[i]));
+      // del nekoga je odplacan: preostanek bancnega obroka placajo ostali
+      let left = row.obrok - pay.reduce((s, x) => s + x, 0);
+      for (let g = 0; g < N && left > 1e-9; g++) {
+        const cap = bal.map((b, i) => Math.max(0, b + int[i] - pay[i])), w = cap.map((c, i) => (c > 1e-9 ? part[i] || 1 : 0)), ws = w.reduce((s, x) => s + x, 0);
+        if (!ws) break;
+        let used = 0;
+        cap.forEach((c, i) => { if (w[i]) { const d = Math.min(c, (left * w[i]) / ws); pay[i] += d; used += d; } });
+        left -= used;
+      }
+      const princ = pay.map((p, i) => p - int[i]);
+      princ.forEach((p, i) => (bal[i] -= p));
+      // izredna: najprej svoj dolg, presezek zmanjsa dolg ostalih (v razmerju njihovega dolga)
+      const paid = os.map((o, i) => ex[i][k] || 0), own = paid.map((p, i) => Math.min(p, Math.max(0, bal[i])));
+      own.forEach((x, i) => (bal[i] -= x));
+      const applied = own.slice(), recv = os.map(() => 0), surplus = paid.reduce((s, p, i) => s + p - own[i], 0);
+      if (surplus > 1e-9) {
+        const tot = bal.reduce((s, b) => s + Math.max(0, b), 0), use = Math.min(surplus, tot);
+        if (tot > 0) bal.forEach((b, i) => { const d = (use * Math.max(0, b)) / tot; recv[i] = d; bal[i] = b - d; });
+        paid.forEach((p, i) => { const s = p - own[i]; if (s > 0) applied[i] += (use * s) / surplus; });
+      }
+      bal.forEach((b, i) => { if (Math.abs(b) < 1e-7) bal[i] = 0; });
+      os.forEach((o, i) => rows[i].push({ k, datum: row.datum, obrok: pay[i], obresti: int[i], glavnica: princ[i], izredno: applied[i],
+        odplacano: princ[i] + own[i] + recv[i], stanje: Math.max(0, bal[i]) }));
+    }
+    const m = res.m, sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+    res.osebe = os.map((o, i) => {
+      const R = rows[i], done = R.slice(0, m), endIdx = R.findIndex((x) => x.stanje <= 0.005), vis = R.findIndex((x) => x.obrok > part[i] + 0.005);
+      const cel = part[i] < res.pay - 0.005 ? R.findIndex((x) => x.obrok >= res.pay - 0.005) : -1;
+      // obresti brez izrednih odplacil (vsak svoj del do konca dobe)
+      let b0 = o.L, int0 = 0; for (let k = 1; k <= n && b0 > 0.005; k++) { const i0 = b0 * r; int0 += i0; b0 -= part[i] - i0; }
+      return { id: o.id, ime: o.ime, znesek: o.L, delez: L ? o.L / L : 0, obrokDel: part[i], rows: R,
+        placano: sum(done, (x) => x.obrok + x.izredno), obresti: sum(done, (x) => x.obresti), izredno: sum(done, (x) => x.izredno),
+        glavnica: sum(done, (x) => x.odplacano), dolg: m ? R[m - 1].stanje : o.L,
+        naslednji: R[m] && R[m].obrok > 0.005 ? R[m] : null,
+        konec: endIdx >= 0 ? R[endIdx].datum : (R.length ? R[R.length - 1].datum : null), konecK: endIdx >= 0 ? endIdx + 1 : R.length,
+        visjiOd: vis >= 0 ? R[vis] : null, celOd: cel >= 0 ? R[cel] : null, obrestiSkupaj: sum(R, (x) => x.obresti), obrestiBrezIzrednih: int0 };
+    });
+    return res;
+  }
+
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);
