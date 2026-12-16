@@ -314,27 +314,51 @@
     const last = new Date(y, mo + 1, 0).getDate();
     return `${y}-${String(mo + 1).padStart(2, "0")}-${String(Math.min(d[2], last)).padStart(2, "0")}`;
   }
+  // izredna odplacila kot dogodki: k = stevilo obrokov, ki so zapadli do datuma placila (0 = placano pred prvim obrokom).
+  // Razvrscena po datumu, ob enakem datumu po vrstnem redu v seznamu.
+  function izrDogodki(list, zacetek, n) {
+    const z = (x) => +x || 0, kOf = (d) => { let k = 0; while (k < n && zapadlost(zacetek, k + 1) <= d) k++; return k; };
+    return (list || []).map((e, j) => ({ e, j })).filter(({ e }) => z(e.znesek) > 0 && ymd(e.datum))
+      .map(({ e, j }) => ({ datum: e.datum, znesek: z(e.znesek), k: kOf(e.datum), os: e.os == null ? null : e.os, j }))
+      .sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.j - b.j));
+  }
   function odplacilo(v, danes) {
     const z = (x) => +x || 0, L = z(v.znesek), n = Math.round(z(v.doba) * 12), r = z(v.om) / 1200, fee = z(v.stroski);
     if (!(L > 0 && n > 0 && ymd(v.zacetek))) return { ok: false };
     const pay = pmt(r, n, L);
-    // izredna odplacila: pristejemo jih obroku, ki je zadnji zapadel do datuma (obrok ostane, doba se skrajsa)
-    const extra = {};
-    (v.izredna || []).forEach((e) => { if (!(z(e.znesek) > 0) || !ymd(e.datum)) return; let k = 1; while (k < n && zapadlost(v.zacetek, k + 1) <= e.datum) k++; extra[k] = (extra[k] || 0) + z(e.znesek); });
-    const rows = []; let bal = L;
+    // Izredno odplacilo zmanjsa dolg takoj po obroku, ki je zadnji zapadel do njegovega datuma (obrok ostane, doba se skrajsa).
+    // Placilo pred prvim obrokom zmanjsa dolg ze pred prvim obrokom. "Doslej" velja po datumu placila, ne po datumu obroka.
+    const ev = izrDogodki(v.izredna, v.zacetek, n), izr = [], rows = [];
+    let bal = L, konec = null;
+    const uporabi = (k) => {
+      let s = 0;
+      for (const e of ev) if (e.k === k) {
+        const x = Math.min(e.znesek, Math.max(0, bal)); bal -= x; s += x;
+        izr.push({ k, datum: e.datum, znesek: x, vpisano: e.znesek, stanje: Math.max(0, bal) });
+        if (bal <= 0.005 && !konec) konec = e.datum;
+      }
+      return s;
+    };
+    uporabi(0);
     for (let k = 1; k <= n && bal > 0.005; k++) {
-      const i = bal * r, p = Math.min(pay, bal + i), pr = p - i, ex = Math.min(extra[k] || 0, bal - pr);
-      bal = bal - pr - ex;
+      const i = bal * r, p = Math.min(pay, bal + i), pr = p - i;
+      bal -= pr;
+      if (bal <= 0.005 && !konec) konec = zapadlost(v.zacetek, k);
+      const ex = uporabi(k);
       rows.push({ k, datum: zapadlost(v.zacetek, k), obrok: p, obresti: i, glavnica: pr, izredno: ex, stroski: fee, stanje: Math.max(0, bal) });
     }
-    // brez izrednih (za primerjavo)
-    let b0 = L, int0 = 0; for (let k = 1; k <= n; k++) { const i = b0 * r; int0 += i; b0 -= pay - i; }
+    // izredna po koncu kredita: niso upostevana (znesek 0)
+    for (const e of ev) if (e.k > rows.length) izr.push({ k: e.k, datum: e.datum, znesek: 0, vpisano: e.znesek, stanje: 0 });
+    // brez izrednih (za primerjavo): dolg po vsakem obroku
+    const brez = [L]; let b0 = L, int0 = 0;
+    for (let k = 1; k <= n; k++) { const i = b0 * r; int0 += i; b0 -= pay - i; brez.push(Math.max(0, b0)); }
     const done = rows.filter((x) => x.datum <= danes), m = done.length, sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
-    const res = { ok: true, n, pay, rows, m, nDej: rows.length,
-      placano: sum(done, (x) => x.obrok + x.izredno + x.stroski), obresti: sum(done, (x) => x.obresti), glavnica: sum(done, (x) => x.glavnica + x.izredno),
-      stroski: sum(done, (x) => x.stroski), izredno: sum(done, (x) => x.izredno), dolg: m ? done[m - 1].stanje : L,
-      naslednji: rows[m] || null, konec: rows.length ? rows[rows.length - 1].datum : null,
-      obrestiSkupaj: sum(rows, (x) => x.obresti), obrestiBrezIzrednih: int0 };
+    const izrDone = izr.filter((e) => e.datum <= danes), glavnicaRedna = sum(done, (x) => x.glavnica), izredno = sum(izrDone, (e) => e.znesek);
+    const res = { ok: true, n, pay, rows, m, nDej: rows.length, izr, brez,
+      placano: sum(done, (x) => x.obrok + x.stroski) + izredno, obresti: sum(done, (x) => x.obresti), glavnica: glavnicaRedna + izredno, glavnicaRedna,
+      stroski: sum(done, (x) => x.stroski), izredno, dolg: Math.max(0, L - glavnicaRedna - izredno),
+      naslednji: rows[m] || null, konec: konec || (rows.length ? rows[rows.length - 1].datum : null), konecBrez: zapadlost(v.zacetek, n),
+      obrestiSkupaj: sum(rows, (x) => x.obresti), obrestiBrezIzrednih: int0, izrSkupaj: sum(izr, (e) => e.znesek) };
     res.obrestiSe = res.obrestiSkupaj - res.obresti;
     res.prihranekIzredna = int0 - res.obrestiSkupaj;
     res.mesecevManj = n - rows.length;
@@ -371,15 +395,31 @@
     const os = list.map((o, i) => ({ id: o.id || "o" + (i + 1), ime: o.ime || "", L: Math.max(0, z(o.znesek)),
       izredna: (o.izredna || []).filter((e) => z(e.znesek) > 0 && ymd(e.datum)) }));
     const L = os.reduce((s, o) => s + o.L, 0);
-    const all = [].concat(...os.map((o) => o.izredna.map((e) => ({ datum: e.datum, znesek: z(e.znesek) }))));
+    // vsa izredna skupaj, z oznako osebe; vrstni red (datum, oseba, vpis) je enak v obeh izracunih
+    const all = [].concat(...os.map((o, i) => o.izredna.map((e) => ({ datum: e.datum, znesek: z(e.znesek), os: i }))))
+      .map((e, j) => ({ e, j })).sort((a, b) => (a.e.datum < b.e.datum ? -1 : a.e.datum > b.e.datum ? 1 : a.e.os - b.e.os || a.j - b.j)).map((x) => x.e);
     const res = odplacilo({ ...v, znesek: L, izredna: all }, danes);
     res.L = L;
     if (!res.ok) { res.osebe = []; return res; }
     const n = res.n, r = z(v.om) / 1200, N = os.length;
     const part = os.map((o) => pmt(r, n, o.L));
-    const kOf = (d) => { let k = 1; while (k < n && zapadlost(v.zacetek, k + 1) <= d) k++; return k; };
-    const ex = os.map((o) => { const m = {}; o.izredna.forEach((e) => { const k = kOf(e.datum); m[k] = (m[k] || 0) + z(e.znesek); }); return m; });
-    const bal = os.map((o) => o.L), rows = os.map(() => []);
+    const ev = izrDogodki(all, v.zacetek, n), dog = [];
+    const bal = os.map((o) => o.L), rows = os.map(() => []), konec = os.map(() => null);
+    const zmanjsaj = (i, x, d) => { bal[i] -= x; if (Math.abs(bal[i]) < 1e-7) bal[i] = 0; if (bal[i] <= 0.005 && !konec[i] && os[i].L > 0) konec[i] = d; };
+    // izredna: najprej svoj dolg, presezek zmanjsa dolg ostalih (v razmerju njihovega dolga)
+    const izvedi = (k) => {
+      for (const e of ev) if (e.k === k) {
+        const i = e.os, red = os.map(() => 0), own = Math.min(e.znesek, Math.max(0, bal[i]));
+        red[i] = own; zmanjsaj(i, own, e.datum);
+        const surplus = e.znesek - own; let use = 0;
+        if (surplus > 1e-9) {
+          const tot = bal.reduce((s, b) => s + Math.max(0, b), 0); use = Math.min(surplus, tot);
+          if (tot > 0) bal.forEach((b, g) => { const d = (use * Math.max(0, b)) / tot; if (d) { red[g] += d; zmanjsaj(g, d, e.datum); } });
+        }
+        dog.push({ k, datum: e.datum, os: i, znesek: own + use, vpisano: e.znesek, red });
+      }
+    };
+    izvedi(0);
     for (const row of res.rows) {
       const k = row.k, int = bal.map((b) => b * r);
       const pay = bal.map((b, i) => Math.min(part[i], b + int[i]));
@@ -393,31 +433,27 @@
         left -= used;
       }
       const princ = pay.map((p, i) => p - int[i]);
-      princ.forEach((p, i) => (bal[i] -= p));
-      // izredna: najprej svoj dolg, presezek zmanjsa dolg ostalih (v razmerju njihovega dolga)
-      const paid = os.map((o, i) => ex[i][k] || 0), own = paid.map((p, i) => Math.min(p, Math.max(0, bal[i])));
-      own.forEach((x, i) => (bal[i] -= x));
-      const applied = own.slice(), recv = os.map(() => 0), surplus = paid.reduce((s, p, i) => s + p - own[i], 0);
-      if (surplus > 1e-9) {
-        const tot = bal.reduce((s, b) => s + Math.max(0, b), 0), use = Math.min(surplus, tot);
-        if (tot > 0) bal.forEach((b, i) => { const d = (use * Math.max(0, b)) / tot; recv[i] = d; bal[i] = b - d; });
-        paid.forEach((p, i) => { const s = p - own[i]; if (s > 0) applied[i] += (use * s) / surplus; });
-      }
-      bal.forEach((b, i) => { if (Math.abs(b) < 1e-7) bal[i] = 0; });
-      os.forEach((o, i) => rows[i].push({ k, datum: row.datum, obrok: pay[i], obresti: int[i], glavnica: princ[i], izredno: applied[i],
-        odplacano: princ[i] + own[i] + recv[i], stanje: Math.max(0, bal[i]) }));
+      princ.forEach((p, i) => zmanjsaj(i, p, row.datum));
+      const od = dog.length; izvedi(k); const vrsta = dog.slice(od);
+      os.forEach((o, i) => rows[i].push({ k, datum: row.datum, obrok: pay[i], obresti: int[i], glavnica: princ[i],
+        izredno: vrsta.reduce((s, e) => s + (e.os === i ? e.znesek : 0), 0), odplacano: princ[i] + vrsta.reduce((s, e) => s + e.red[i], 0), stanje: Math.max(0, bal[i]) }));
     }
-    const m = res.m, sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+    for (const e of ev) if (e.k > res.rows.length) dog.push({ k: e.k, datum: e.datum, os: e.os, znesek: 0, vpisano: e.znesek, red: os.map(() => 0) });
+    // skupni seznam izrednih dobi oznako osebe (isti vrstni red kot v odplacilo)
+    res.izr.forEach((e, j) => { if (dog[j]) e.os = dog[j].os; });
+    const m = res.m, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), dogDone = dog.filter((e) => e.datum <= danes);
     res.osebe = os.map((o, i) => {
       const R = rows[i], done = R.slice(0, m), endIdx = R.findIndex((x) => x.stanje <= 0.005), vis = R.findIndex((x) => x.obrok > part[i] + 0.005);
       const cel = part[i] < res.pay - 0.005 ? R.findIndex((x) => x.obrok >= res.pay - 0.005) : -1;
+      const glavnicaRedna = sum(done, (x) => x.glavnica), zIzrednimi = sum(dogDone, (e) => e.red[i]), izredno = sum(dogDone, (e) => (e.os === i ? e.znesek : 0));
       // obresti brez izrednih odplacil (vsak svoj del do konca dobe)
       let b0 = o.L, int0 = 0; for (let k = 1; k <= n && b0 > 0.005; k++) { const i0 = b0 * r; int0 += i0; b0 -= part[i] - i0; }
       return { id: o.id, ime: o.ime, znesek: o.L, delez: L ? o.L / L : 0, obrokDel: part[i], rows: R,
-        placano: sum(done, (x) => x.obrok + x.izredno), obresti: sum(done, (x) => x.obresti), izredno: sum(done, (x) => x.izredno),
-        glavnica: sum(done, (x) => x.odplacano), dolg: m ? R[m - 1].stanje : o.L,
+        placano: sum(done, (x) => x.obrok) + izredno, obresti: sum(done, (x) => x.obresti), izredno,
+        glavnica: glavnicaRedna + zIzrednimi, glavnicaRedna, dolg: Math.max(0, o.L - glavnicaRedna - zIzrednimi),
+        izr: dog.filter((e) => e.os === i).map((e) => ({ k: e.k, datum: e.datum, znesek: e.znesek, vpisano: e.vpisano })),
         naslednji: R[m] && R[m].obrok > 0.005 ? R[m] : null,
-        konec: endIdx >= 0 ? R[endIdx].datum : (R.length ? R[R.length - 1].datum : null), konecK: endIdx >= 0 ? endIdx + 1 : R.length,
+        konec: konec[i] || (endIdx >= 0 ? R[endIdx].datum : (R.length ? R[R.length - 1].datum : null)), konecK: endIdx >= 0 ? endIdx + 1 : R.length,
         visjiOd: vis >= 0 ? R[vis] : null, celOd: cel >= 0 ? R[cel] : null, obrestiSkupaj: sum(R, (x) => x.obresti), obrestiBrezIzrednih: int0 };
     });
     return res;

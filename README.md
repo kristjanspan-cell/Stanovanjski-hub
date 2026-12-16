@@ -11,12 +11,14 @@ Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v brskalniku: brez
 | **Produkti banke** | Ali se zavarovanje ali paket splača zaradi nižje obrestne mere. |
 | **Prenova: kredit ali varčevanje** | Prenova takoj s kreditom ali najprej varčevanje, primerjava po 15 letih. |
 | **Primerjava stanovanj** | Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita. |
-| **Odplačevanje kredita** | En kredit, več kreditojemalcev: vsak odplačuje svoj del in vpisuje svoja izredna odplačila. Koliko je plačano, koliko še dolguje vsak in ali se je fiksna mera splačala. |
+| **Odplačevanje kredita** | En kredit, več kreditojemalcev: vsak odplačuje svoj del in vpisuje svoja izredna odplačila. Koliko še dolguje vsak, kolikšen del stanovanja je plačan, kaj prinesejo izredna odplačila in ali se je fiksna mera splačala. |
 
 ### Kako se deli kredit pri odplačevanju
 
 - Vsak kreditojemalec vpiše svoj del kredita (ni nujno pol-pol). Obrok se deli po delih.
 - Izredno odplačilo zmanjša dolg tistega, ki ga plača. Njegov obrok ostane enak, zato je njegov del prej odplačan. Nato preostanek bančnega obroka plačajo ostali.
+- Izredno odplačilo velja od dneva plačila. Plačilo pred prvim obrokom zmanjša dolg že pred prvim obrokom; plačilo z datumom v prihodnosti je v načrtu in se še ne šteje med plačano.
+- Delež plačanega stanovanja: lastna sredstva ob nakupu (kupnina − kredit) + odplačana glavnica + izredna odplačila, deljeno s kupnino.
 - Skupni izračun in graf sta enaka, kot če bi banka računala en kredit z vsemi izrednimi odplačili: obrok ostane, doba se skrajša.
 - Vodenje in paket sta prikazana samo v skupnem znesku.
 

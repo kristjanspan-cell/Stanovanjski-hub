@@ -84,6 +84,50 @@ eq("presezek: dolg A je 0", sp.osebe[0].dolg, 0);
 eq("presezek: A je placal celih 50.000 izredno", sp.osebe[0].izredno, 50000);
 vsote("presezek", sp);
 
+// 9) izredno pred prvim obrokom: dolg se zmanjsa ze na dan placila, prvi obrok ima manj obresti
+const pre = { ...base, zacetek: "2026-01-15", osebe: [{ id: "a", znesek: 100000, izredna: [{ datum: "2025-12-10", znesek: 10000 }] }, { id: "b", znesek: 100000 }] };
+const p1 = C.odplaciloOsebe(pre, "2025-12-20");
+eq("pred 1. obrokom: 0 placanih obrokov", p1.m, 0, 0);
+eq("pred 1. obrokom: skupni dolg = 190.000", p1.dolg, 190000);
+eq("pred 1. obrokom: dolg A = 90.000", p1.osebe[0].dolg, 90000);
+eq("pred 1. obrokom: dolg B = 100.000", p1.osebe[1].dolg, 100000);
+eq("pred 1. obrokom: A placal izredno", p1.osebe[0].izredno, 10000);
+eq("pred 1. obrokom: placano skupaj = izredno", p1.placano, 10000);
+eq("pred 1. obrokom: obresti 1. obroka od 190.000", p1.rows[0].obresti, 190000 * 0.035 / 12);
+eq("pred 1. obrokom: izredno je v seznamu z osebo A", p1.izr.length === 1 && p1.izr[0].k === 0 && p1.izr[0].os === 0 ? 1 : 0, 1, 0);
+vsote("pred 1. obrokom", p1);
+const p0 = C.odplaciloOsebe(pre, "2025-12-01");
+eq("pred datumom placila: dolg se se ne zmanjsa", p0.dolg, 200000);
+eq("pred datumom placila: A se ni placal izrednega", p0.osebe[0].izredno, 0);
+const p2 = C.odplaciloOsebe(pre, "2026-02-20");
+eq("po 2 obrokih: dolg = stanje po 2. obroku", p2.dolg, p2.rows[1].stanje);
+vsote("po 2 obrokih", p2);
+
+// 10) izredno kasneje v istem mesecu: steje sele od datuma placila, ne od datuma obroka
+const mid = { ...base, znesek: 200000, izredna: [{ datum: "2030-03-25", znesek: 5000 }] };
+const brezIzr = C.odplacilo({ ...base, znesek: 200000 }, "2030-03-20");
+const m1 = C.odplacilo(mid, "2030-03-20"), m2 = C.odplacilo(mid, "2030-03-25");
+eq("izredno 25. 3., danes 20. 3.: dolg kot brez izrednega", m1.dolg, brezIzr.dolg);
+eq("izredno 25. 3., danes 20. 3.: se ni placano", m1.izredno, 0);
+eq("izredno 25. 3., danes 25. 3.: dolg manjsi za 5.000", m2.dolg, brezIzr.dolg - 5000);
+eq("izredno 25. 3.: obroki doslej enaki", m2.m, brezIzr.m, 0);
+
+// 11) izredno poplaca ves dolg: konec = datum izrednega, kasnejse izredno ni upostevano
+const pay = C.odplaciloOsebe({ ...base, osebe: [{ id: "a", znesek: 50000, izredna: [{ datum: "2027-03-20", znesek: 80000 }, { datum: "2029-01-01", znesek: 1000 }] }] }, DAN);
+eq("poplacilo z izrednim: dolg 0", pay.dolg, 0);
+eq("poplacilo z izrednim: konec = datum placila", pay.konec, "2027-03-20");
+eq("poplacilo z izrednim: konec osebe = datum placila", pay.osebe[0].konec, "2027-03-20");
+eq("poplacilo z izrednim: upostevan samo preostanek dolga", pay.izr[0].znesek < 50000 && pay.izr[0].vpisano === 80000 ? 1 : 0, 1, 0);
+eq("kasnejse izredno: 0 upostevano", pay.izr[1].znesek, 0);
+eq("kasnejse izredno: ostane v seznamu", pay.izr.length, 2, 0);
+vsote("poplacilo z izrednim", pay);
+
+// 12) brez izrednih: dolg po vsakem obroku do konca dobe
+const bz = C.odplacilo({ ...base, znesek: 200000, izredna: exB }, DAN);
+eq("brez izrednih: 361 tock (zacetek + 360 obrokov)", bz.brez.length, 361, 0);
+eq("brez izrednih: na koncu 0", bz.brez[360], 0, 1e-6);
+eq("brez izrednih: konec po 30 letih", bz.konecBrez, "2055-12-15");
+
 // 8) prazni ali manjkajoci podatki
 eq("brez zneska: ok = false", C.odplaciloOsebe({ ...base, osebe: [{ id: "a", znesek: null }] }, DAN).ok, false);
 eq("brez datuma: ok = false", C.odplaciloOsebe({ ...base, zacetek: "", osebe: [{ id: "a", znesek: 1000 }] }, DAN).ok, false);
