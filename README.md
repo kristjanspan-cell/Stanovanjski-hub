@@ -78,5 +78,5 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 
 ## Omejitve
 
-- Gumb **Shrani v PDF** deluje samo, ko je HUB odprt kot artefakt na claude.ai. Drugje namesto datoteke pokaže obvestilo.
+- Gumb **Shrani v PDF** pripravi PDF v brskalniku in ga shrani med prenose. Potrebuje internetno povezavo, ker ob prvem kliku naloži knjižnici html2canvas in jsPDF (cdnjs.cloudflare.com).
 - Izračuni so informativni. Dejanske pogoje kredita vedno preveri pri banki.
