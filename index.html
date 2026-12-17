@@ -1178,7 +1178,7 @@ html[data-skin=mz] .note{color:var(--mz-t2)}
 .mzs .leg em.sw-no{background:#8f98a8!important;opacity:.6!important}
 
 /* domača stran */
-.mz-home{grid-auto-rows:1fr}
+.mz-home{align-items:stretch}
 .mz-tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
 .mz-tile:hover,.mz-tile:focus-visible{border-color:rgba(255,107,44,.5);transform:translateY(-2px)}
 .mz-tile .mz-ch{margin-bottom:2px}
@@ -1225,6 +1225,92 @@ html[data-skin=mz] .invite{background:rgba(255,107,44,.1);border:1px solid rgba(
 .mz-share .hint{color:var(--mz-t3)}
 .mz-share .blk{border-color:var(--line)}
 
+/* stranski meni v skupinah in kartica računa, domača stran z vodilno kartico */
+.mz-nl{display:block;padding:14px 12px 5px;font:600 11.5px/1 Outfit,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mz-t3)}
+.mz-acct{padding:12px;border:1px solid var(--mz-bd);border-radius:16px;background:rgba(255,255,255,.03)}
+.mz-sec{grid-column:1/-1;margin:12px 2px 0;font:600 12px/1 Outfit,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mz-t3)}
+.mz-tile .pr-svg{max-height:150px;margin-top:8px}
+.mz-tile.w2 .mz-tk{max-width:60ch}
+
+/* mesečni proračun: meseci kot listi v tabeli, povzetek, stroški obeh oseb, grafi, tabela kategorij */
+.pr-mes{gap:2px}
+.pr-mes .mz-pill{flex-direction:column;gap:1px;min-height:46px;padding:4px 13px;line-height:1.1}
+.pr-mes .mz-pill small{min-height:12px;font:500 11px/1.1 Outfit,system-ui,sans-serif;color:var(--mz-t3)}
+.pr-mes .mz-pill.on small{color:#5b5048}
+.pr-mes .mz-pill.zdaj:not(.on){box-shadow:inset 0 -2px 0 var(--acc)}
+.pr-mes .pr-y{flex-direction:row;min-height:36px;padding:0 11px;align-self:center;font-size:17px}
+.pr-leto{align-self:center;padding:0 2px;font:600 15px Outfit,system-ui,sans-serif;color:var(--ink)}
+.pr-o0{order:0}.pr-o1{order:1}.pr-o3{order:2}.pr-o2{order:3}.pr-o4{order:4}.pr-o5{order:5} /* povzetek, grafi, stroški, tabela, nastavitve */
+.pr-hitro{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-4px 0 0}
+.pr-hitro>span{font-size:14px;color:var(--mz-t2);margin-right:2px}
+.pr-hitro .mz-pill{margin:0}
+.pr-hitro .mz-pill i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.pr-pb{display:grid;gap:9px;margin-top:14px}
+.pr-pb>div{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.pr-pb>div>span:first-child{display:flex;align-items:center;gap:7px;color:var(--mz-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-pb>div>span:first-child i,.pr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.pr-pb .b{display:block;height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.pr-pb .b i{display:block;height:100%;border-radius:99px}
+.pr-pb b{font-weight:600;font-variant-numeric:tabular-nums}
+.pr-osebe{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;align-items:start}
+.pr-os{container-type:inline-size}
+.pr-os .mz-ch .ic{color:var(--pc);border-color:color-mix(in srgb,var(--pc) 45%,transparent);background:color-mix(in srgb,var(--pc) 14%,transparent)}
+.pr-th,.pr-v{display:grid;grid-template-columns:128px 96px minmax(0,1fr) 120px 32px;gap:7px;align-items:center}
+.pr-v input[type=text],.pr-v input.dt,.pr-v select{height:40px;font-size:14px}
+.pr-v input.dt{padding:0 6px}
+.pr-v .u input[type=text]{padding-right:28px}
+.pr-v .u span{right:10px}
+.pr-v .x{width:32px;height:32px}
+.pr-th{padding:0 0 6px;font:500 12.5px Outfit,system-ui,sans-serif;color:var(--mz-t3)}
+.pr-th span:nth-child(2){text-align:right;padding-right:14px}
+.pr-v{padding:6px 0;border-top:1px solid var(--line)}
+.mzs select{text-align:left;padding:0 10px;cursor:pointer}
+.mzs select option{background:#1a1817;color:var(--ink)}
+.pr-akc{display:flex;flex-wrap:wrap;gap:10px}
+.pr-akc .mz-pill{margin-top:12px}
+@container (max-width:470px){
+  .pr-th{display:none}
+  .pr-v{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"d z x" "o k k";padding:10px 0}
+  .pr-v>:nth-child(1){grid-area:d}.pr-v>:nth-child(2){grid-area:z}.pr-v>:nth-child(3){grid-area:o}.pr-v>:nth-child(4){grid-area:k}.pr-v>:nth-child(5){grid-area:x}
+}
+.pr-uvoz{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.pr-uvoz summary{min-height:38px;font:500 14px Outfit,system-ui,sans-serif}
+.pr-uvoz textarea{display:block;width:100%;min-height:96px;margin:8px 0 2px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.045);color:var(--ink);font:400 13.5px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
+.pr-uvoz textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,107,44,.22)}
+.pr-msg{color:var(--ink)}
+.pr-kb{display:grid;gap:10px}
+.pr-kb>div{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.pr-kb .n{color:var(--mz-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-kb .b{display:flex;gap:2px;height:10px}
+.pr-kb .b i{display:block;height:100%;min-width:3px;border-radius:3px}
+.pr-kb b{font-weight:600;font-variant-numeric:tabular-nums}
+.pr-svg{display:block;max-height:280px;overflow:visible}
+.pr-col{cursor:pointer}
+.pr-col:not(.on) rect:not(.pr-hit){opacity:.5}
+.pr-col:hover rect:not(.pr-hit){opacity:1}
+.pr-svg.mini .pr-col{cursor:inherit}
+.pr-xl{fill:var(--mute);font-size:11px}
+.pr-col.on .pr-xl{fill:var(--ink);font-weight:700}
+.mzs .leg em.pr-ob{background:repeating-linear-gradient(45deg,#5d6573 0 3px,#8f98a8 3px 6px)!important}
+.mzs .leg em.pr-avg{background:none!important;width:16px;height:0;border-radius:0;border-top:1.5px dashed var(--ink);vertical-align:middle;opacity:.6}
+.pr-t td:first-child{white-space:normal}
+.pr-t tr.tot td{font-weight:700;background:rgba(255,107,44,.07)}
+.pr-t th .pr-dot{margin-right:6px;vertical-align:middle}
+.pr-nast>summary{display:block;min-height:0;list-style:none;cursor:pointer}
+.pr-nast>summary::-webkit-details-marker{display:none}
+.pr-nast>summary .mz-ch{margin:0}
+.pr-nast>summary .mz-ch h3::after{content:" · pokaži";color:var(--mz-t3);font-size:14px;font-weight:400}
+.pr-nast[open]>summary .mz-ch{margin-bottom:12px}
+.pr-nast[open]>summary .mz-ch h3::after{content:" · skrij"}
+.pr-ng{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px 32px}
+.pr-h{margin:4px 0 6px;font:600 14.5px Outfit,system-ui,sans-serif;color:var(--ink)}
+.pr-k{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.mzs .seg{display:flex;gap:3px;min-height:0;padding:3px;border-radius:999px;border:1px solid var(--mz-bd);background:rgba(255,255,255,.035);overflow:visible}
+.mzs .seg button{flex:1;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--mz-t2);font:500 13.5px Outfit,system-ui,sans-serif}
+.mzs .seg button.on{background:#f6f1ec;color:#15110e}
+@media(max-width:900px){.mz-nl{display:none}.mz-acct{padding:10px 12px}}
+@media(max-width:560px){.pr-mes .mz-pill{padding:4px 11px}.pr-pb>div,.pr-kb>div{grid-template-columns:minmax(0,6em) minmax(0,1fr) auto}}
+
 /* telefon in ozki zasloni */
 @media(max-width:900px){
   .mz-shell{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -1257,10 +1343,10 @@ html[data-skin=mz] .invite{background:rgba(255,107,44,.1);border:1px solid rgba(
 <body>
 <div class="acctbar" id="acctbar" hidden><div class="wrap" id="acct"></div></div>
 <div class="band"><div class="wrap" id="app"><h1>Stanovanjski HUB</h1><p class="lead">Nalagam izračune …</p></div></div>
-<script src="defaults.js?v=13"></script>
-<script src="calc.js?v=13"></script>
-<script src="firebase-config.js?v=13"></script>
-<script src="cloud.js?v=13"></script>
+<script src="defaults.js?v=14"></script>
+<script src="calc.js?v=14"></script>
+<script src="firebase-config.js?v=14"></script>
+<script src="cloud.js?v=14"></script>
 <script>
 {
 const C = window.Calc, DEF = window.HUB_DEFAULTS, app = document.getElementById("app");
@@ -1361,6 +1447,7 @@ function poljaIz(st) {
   for (const t of Object.keys(st)) {
     if (t === "_meta" || st[t] == null) continue;
     if (t === "odplacilo") { const { osebe, ...rest } = st.odplacilo, os = osebe || []; f["d.odplacilo"] = JSON.stringify({ ...rest, red: os.map((p) => p.id) }); os.forEach((p) => (f["o." + p.id] = JSON.stringify(p))); }
+    else if (t === "proracun") { const { osebe, ...rest } = st.proracun, os = osebe || []; f["d.proracun"] = JSON.stringify({ ...rest, red: os.map((p) => ({ id: p.id, ime: p.ime || "" })) }); os.forEach((p) => (f["d.pr_" + p.id] = JSON.stringify(p.vnosi || []))); } // partnerja si ne prepisujeta stroškov
     else f["d." + t] = JSON.stringify(st[t]);
   }
   return f;
@@ -1372,8 +1459,15 @@ function poljaDoc(doc) {
   return f;
 }
 function stanjeIzPolj(f) {
-  const st = {}, os = {};
-  for (const [k, v] of Object.entries(f)) { try { if (k.startsWith("d.")) st[k.slice(2)] = JSON.parse(v); else if (k.startsWith("o.")) os[k.slice(2)] = { ...JSON.parse(v), id: k.slice(2) }; } catch (e) {} }
+  const st = {}, os = {}, prV = {};
+  for (const [k, v] of Object.entries(f)) { try { if (k.startsWith("d.pr_")) prV[k.slice(5)] = JSON.parse(v); else if (k.startsWith("d.")) st[k.slice(2)] = JSON.parse(v); else if (k.startsWith("o.")) os[k.slice(2)] = { ...JSON.parse(v), id: k.slice(2) }; } catch (e) {} }
+  // proračun: osebe po vrstnem redu iz d.proracun, stroški iz d.pr_<id>; stroški osebe brez zapisa v d.proracun se ne izgubijo
+  if (st.proracun || Object.keys(prV).length) {
+    const pr = st.proracun && typeof st.proracun === "object" ? st.proracun : {}, red = Array.isArray(pr.red) && pr.red.length ? pr.red : [{ id: "p1", ime: "" }, { id: "p2", ime: "" }];
+    const ids = red.map((p) => p.id).concat(Object.keys(prV).filter((id) => !red.some((p) => p.id === id)));
+    pr.osebe = ids.map((id) => ({ id, ime: (red.find((p) => p.id === id) || {}).ime || "", vnosi: Array.isArray(prV[id]) ? prV[id] : [] }));
+    delete pr.red; st.proracun = pr;
+  }
   if (st.odplacilo) {
     const red = Array.isArray(st.odplacilo.red) ? st.odplacilo.red : [], mesto = (id) => { const i = red.indexOf(id); return i < 0 ? 1e9 : i; };
     st.odplacilo.osebe = Object.values(os).sort((a, b) => mesto(a.id) - mesto(b.id) || (a.id < b.id ? -1 : 1));
@@ -1407,22 +1501,36 @@ function obPodatkih(doc) {
 function uveljavi(doc) {
   sync.doc = doc; sync.queued = null; sync.shared = (doc.members || []).length > 1;
   const remote = poljaDoc(doc);
-  if (!sync.ready) { S = stanjeIzPolj(remote); initOdplacilo(); sync.remote = remote; sync.base = poljaIz(S); sync.ready = true; risiZnova(true); return; }
-  const local = poljaIz(S), merged = { ...local }, sprejeto = [];
+  if (!sync.ready) { S = stanjeIzPolj(remote); initOdplacilo(); initProracun(); sync.remote = remote; sync.base = poljaIz(S); sync.ready = true; risiZnova(true); return; }
+  const local = poljaIz(S), merged = { ...local }, sprejeto = [], zdr = [];
   for (const k of new Set([...Object.keys(remote), ...Object.keys(sync.remote)])) {
     if (remote[k] === sync.remote[k]) continue;                  // v oblaku se ni spremenilo
     if (remote[k] === undefined) delete sync.remote[k]; else sync.remote[k] = remote[k];
     if (local[k] === sync.base[k]) { if (remote[k] === undefined) delete merged[k]; else merged[k] = remote[k]; sprejeto.push(k); }
+    else if (k.startsWith("d.pr_") && remote[k] !== undefined && local[k] !== undefined) { merged[k] = prZdruzi(sync.base[k], local[k], remote[k]); zdr.push(k); } // isti seznam z dveh naprav
     // sicer smo isto polje medtem spremenili tudi tu: obdržimo svoje, zapiše se ob shranjevanju
   }
-  if (sprejeto.length) {
-    S = stanjeIzPolj(merged); initOdplacilo();
+  if (sprejeto.length || zdr.length) {
+    S = stanjeIzPolj(merged); initOdplacilo(); initProracun();
     const nb = poljaIz(S);
     sprejeto.forEach((k) => { if (nb[k] === undefined) delete sync.base[k]; else sync.base[k] = nb[k]; });
+    zdr.forEach((k) => (sync.base[k] = remote[k])); // združeni seznam se zapiše kot sprememba
     risiZnova();
-  } else if (cur === "skupno") risiZnova(); else risiRacun();
+    if (zdr.some((k) => nb[k] !== remote[k])) save();
+  } else if (cur === "skupno" || sync.prDodano) risiZnova(); else risiRacun();
+  sync.prDodano = false; // vrstice, dodane med tipkanjem, se zdaj pokažejo
 }
 app.addEventListener("focusout", () => setTimeout(() => { if (sync.queued && !uredujem()) uveljavi(sync.queued); }, 60));
+// stroški iste osebe z dveh naprav: tri-smerno združevanje po id (osnova, lokalno, oblak), da se vrstica z druge naprave ne izgubi
+function prZdruzi(bJ, lJ, rJ) {
+  const P = (j) => { try { const a = JSON.parse(j || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const B = new Map(P(bJ).map((x) => [x.id, JSON.stringify(x)])), L = P(lJ), R = P(rJ), Rm = new Map(R.map((x) => [x.id, x])), Lm = new Map(L.map((x) => [x.id, x])), out = [];
+  L.forEach((x) => { const r = Rm.get(x.id), b = B.get(x.id), sx = JSON.stringify(x);
+    if (r) out.push(b !== undefined && sx === b ? r : x); // pri obeh: lokalna sprememba ostane, sicer velja oblak
+    else if (b === undefined || sx !== b) out.push(x); }); // nova ali lokalno spremenjena ostane; v oblaku izbrisana in tu nespremenjena odpade
+  R.forEach((r) => { if (!Lm.has(r.id) && !B.has(r.id)) out.push(r); }); // nova z druge naprave; tu izbrisana ostane izbrisana
+  return JSON.stringify(out);
+}
 async function potisni() {
   if (!sync.ready || !user || !cloud) return;
   if (sync.busy) { sync.again = true; return; }
@@ -1430,6 +1538,14 @@ async function potisni() {
   const id = sync.sid;
   try {
     const now = poljaIz(S), upd = {}, del = [];
+    // med tipkanjem čaka posnetek iz oblaka: vrstice iste osebe z druge naprave dodamo, preden zapišemo svoj seznam
+    if (sync.queued) { const q = poljaDoc(sync.queued);
+      for (const k of Object.keys(now)) if (k.startsWith("d.pr_") && q[k] !== undefined && q[k] !== sync.base[k] && now[k] !== sync.base[k]) {
+        const o = (S.proracun.osebe || []).find((p) => "d.pr_" + p.id === k); if (!o) continue;
+        const lid = new Set(o.vnosi.map((x) => x.id)), bid = new Set((JSON.parse(sync.base[k] || "[]") || []).map((x) => x.id));
+        JSON.parse(q[k]).forEach((r) => { if (!lid.has(r.id) && !bid.has(r.id)) { o.vnosi.push(r); sync.prDodano = true; } }); // samo dodajanje: indeksi polj med tipkanjem ostanejo
+        now[k] = JSON.stringify(o.vnosi); sync.base[k] = q[k]; sync.remote[k] = q[k];
+      } }
     for (const [k, v] of Object.entries(now)) if (sync.base[k] !== v) upd[k] = v;
     for (const k of Object.keys(sync.base)) if (!(k in now)) del.push(k);
     if (Object.keys(upd).length || del.length) {
@@ -1639,7 +1755,8 @@ const TOOLS = [
   { id: "produkti", c: "--t3", ic: "pct", ime: "Produkti banke", kaj: "Ali se zavarovanje ali paket splača zaradi nižje obrestne mere." },
   { id: "prenova", c: "--t4", ic: "trend", ime: "Prenova: kredit ali varčevanje", kaj: "Prenova takoj s kreditom ali najprej varčevanje, primerjava po 15 letih." },
   { id: "stanovanji", c: "--t5", ic: "home", ime: "Primerjava stanovanj", kaj: "Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita." },
-  { id: "odplacilo", c: "--t6", ic: "cash", ime: "Odplačevanje kredita", kaj: "Koliko še dolguje vsak kreditojemalec, kolikšen del stanovanja je plačan in kaj prinesejo izredna odplačila." },
+  { id: "odplacilo", skupina: "mesec", c: "--t6", ic: "cash", ime: "Odplačevanje kredita", kaj: "Koliko še dolguje vsak kreditojemalec, kolikšen del stanovanja je plačan in kaj prinesejo izredna odplačila." },
+  { id: "proracun", skupina: "mesec", c: "--t6", ic: "wallet", ime: "Mesečni proračun", kaj: "Stroški gospodinjstva po mesecih in kategorijah, kdo komu nakaže razliko in poraba skupaj z obrokom kredita." },
 ];
 const R = {};
 
@@ -2047,7 +2164,7 @@ const MZT = { odplacilo: [["pregled", "Pregled"], ["nacrt", "Načrt odplačevanj
   kredit: [["pregled", "Pregled"], ["vnos", "Vnos podatkov"], ["postopek", "Postopek in dokumenti"]] };
 const mzZavihki = (id) => MZT[id] || [["pregled", "Pregled"], ["vnos", "Vnos podatkov"]];
 const mzTabOf = (id) => (mzZavihki(id).some(([k]) => k === mzTabs[id]) ? mzTabs[id] : "pregled");
-const MZ_IME = { kredit: "Kalkulator kredita", ponudbe: "Ponudbe bank", produkti: "Produkti banke", prenova: "Prenova", stanovanji: "Primerjava stanovanj", odplacilo: "Odplačevanje" };
+const MZ_IME = { kredit: "Kalkulator kredita", ponudbe: "Ponudbe bank", produkti: "Produkti banke", prenova: "Prenova", stanovanji: "Primerjava stanovanj", odplacilo: "Odplačevanje", proracun: "Mesečni proračun" };
 const mzNum = (x) => (x == null || !isFinite(x) ? "–" : nf(0).format(Math.round(x)));
 const mzBig = (x, unit) => `<div class="mz-big"><b class="fig">${mzNum(x)}</b><span>${unit || "€"}</span></div>`;
 const mzRow = (l, v, sub) => `<div class="r"><span>${l}</span><b>${v}${sub ? `<small>${sub}</small>` : ""}</b></div>`;
@@ -2193,9 +2310,11 @@ function mzEuribor(o) {
   <p class="mz-note">Enkrat na mesec vpiši 6-mesečni EURIBOR (npr. euribor-rates.eu). Za mesece brez vpisa velja zadnja vpisana vrednost.</p></section>`;
 }
 function mzMeni() {
-  const akt = String(cur).replace(/-a4$/, ""), items = [{ id: "domov", ic: "grid" }].concat(TOOLS.map((t) => ({ id: t.id, ic: t.ic })));
+  const akt = String(cur).replace(/-a4$/, "");
+  const link = (x) => `<a href="#${x.id}"${x.id === akt ? ' class="on" aria-current="page"' : ""}><span class="ic">${ico(x.ic)}</span><span>${x.id === "domov" ? "Domov" : esc(MZ_IME[x.id] || x.id)}</span></a>`;
+  const skup = [["", [{ id: "domov", ic: "grid" }]], ["Vsak mesec", TOOLS.filter((t) => t.skupina === "mesec")], ["Izračuni", TOOLS.filter((t) => t.skupina !== "mesec")]];
   return `<aside class="mz-side"><a class="mz-logo" href="#domov"><span class="mz-mark">${ico("home")}</span><span><b>Stanovanjski</b><small>HUB</small></span></a>
-  <nav class="mz-nav" aria-label="Orodja">${items.map((x) => `<a href="#${x.id}"${x.id === akt ? ' class="on" aria-current="page"' : ""}><span class="ic">${ico(x.ic)}</span><span>${x.id === "domov" ? "Domov" : esc(MZ_IME[x.id] || x.id)}</span></a>`).join("")}</nav>
+  <nav class="mz-nav" aria-label="Orodja">${skup.map(([n, xs]) => (n ? `<span class="mz-nl">${n}</span>` : "") + xs.map(link).join("")).join("")}</nav>
   <div class="mz-acct" id="mz-acct">${racunVsebina()}</div></aside>`;
 }
 // ogrodje vsake strani: stranski meni, glava z gumbi, zavihki in vsebina (vnosna polja nikoli v #res)
@@ -2211,9 +2330,10 @@ const mzKick = (id) => { if (id === "odplacilo") { const o = S.odplacilo; return
 function mzTool(id) {
   const t = TOOLS.find((x) => x.id === id), tab = mzTabOf(id);
   if (id === "odplacilo") initOdplacilo();
+  if (id === "proracun") initProracun();
   mzShell({ kick: `<span id="mz-kick">${esc(mzKick(id))}</span>`, naslov: esc(t.ime),
     akcije: `<button class="mz-pill" id="pdf">${ico("doc")} Shrani v PDF</button><a class="mz-pill" href="#${id}-a4">Pogled A4</a><span class="note" id="pdfmsg"></span>`,
-    tabs: `<nav class="mz-tabs" aria-label="Pogledi orodja">${mzZavihki(id).map(([k, n]) => `<button class="mz-pill${tab === k ? " on" : ""}" data-mztab="${k}" aria-pressed="${tab === k}">${n}</button>`).join("")}</nav>`,
+    tabs: id === "proracun" ? prMeseci() : `<nav class="mz-tabs" aria-label="Pogledi orodja">${mzZavihki(id).map(([k, n]) => `<button class="mz-pill${tab === k ? " on" : ""}" data-mztab="${k}" aria-pressed="${tab === k}">${n}</button>`).join("")}</nav>`,
     vsebina: R[id].page ? R[id].page() : mzStran(id) });
   mzRes(); mzForm(true);
 }
@@ -2389,6 +2509,7 @@ Object.assign(ICO, {
   plus: '<path d="M12 5v14M5 12h14"/>',
   doc: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 13h6M9.5 16.5h6"/>',
   arr: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  wallet: '<path d="M17.5 7.5V5.8A1.8 1.8 0 0015.7 4H6a2.5 2.5 0 00-2.5 2.5"/><rect x="3.5" y="6.5" width="17" height="13" rx="2.5"/><path d="M20.5 11h-4a2 2 0 000 4h4"/>',
 });
 const ico = (k) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 const kpi = (cls, ic, l, v, sub) => `<div class="kpi ${cls}"><div class="kh"><span class="ki">${ico(ic)}</span>${l}</div><b>${v}</b><small>${sub}</small></div>`;
@@ -2450,6 +2571,8 @@ const kvs = (arr) => `<div class="kv">${arr.map(([l, v]) => `<div><span>${l}</sp
 const tbl = (heads, rows) => `<table class="pt"><thead><tr>${heads.map((x, i) => `<th${i ? ' class="n"' : ""}>${x}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x, i) => `<td${i ? ' class="n"' : ""}>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const pc = (x, d = 2) => (x == null || x === "" ? "–" : num(+x, d) + " %");
 const PDFIN = {
+  proracun() { initProracun(); const pr = S.proracun, d = pr.delez === null || pr.delez === "" || !isFinite(+pr.delez) ? 50 : +pr.delez;
+    return kvs([["Mesec", mesIme(prMesec)], ...pr.osebe.map((o, i) => [`Oseba ${i + 1}`, esc(prIme(i))]), ...(pr.osebe.length === 2 ? [["Delitev skupnih stroškov", `${num(d, 0)} : ${num(100 - d, 0)}`]] : []), ["Obrok kredita", pr.kredit ? "prištet iz Odplačevanja" : "ni prištet"]]); },
   odplacilo() { initOdplacilo(); const o = S.odplacilo, L = skupajOdpl(o), nm = (p, i) => esc(p.ime || `Kreditojemalec ${i + 1}`);
     const izr = [].concat(...o.osebe.map((p, i) => (p.izredna || []).filter((e) => +e.znesek).map((e) => ({ d: e.datum || "", kdo: nm(p, i), z: +e.znesek })))).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
     return kvs([["Kredit", esc(o.ime || "–")], ["Znesek (vsota delov)", eur(L)], ["Kupnina stanovanja", +o.kupnina ? eur(+o.kupnina) : "–"], ["Lastna sredstva", lastnaOdpl(o) == null ? "–" : eur(lastnaOdpl(o))], ...o.osebe.map((p, i) => [nm(p, i), `${eur(+p.znesek || 0)} · ${L > 0 ? num(((+p.znesek || 0) / L) * 100, 1) : "0"} %`]), ["Obrestna mera (fiksna)", pc(o.om)], ["Doba", let_(+o.doba || 0)], ["Prvi obrok", fmtD(o.zacetek)], ["Vodenje in paket", eur(+o.stroski || 0, 2) + "/mes"], ["Spremenljiva za primerjavo", "EURIBOR + " + pc(o.pribitek)], ["Zadnji vpisani EURIBOR", (o.euribor || []).length ? `${pc(o.euribor[o.euribor.length - 1].v, 3)} (${fmtM(o.euribor[o.euribor.length - 1].mesec)})` : "–"], ["Danes", fmtD(danesYmd())]]) +
@@ -2522,7 +2645,7 @@ function docHtml(id) {
   vTisku = true; let res; try { res = noIds(r.result()); } finally { vTisku = false; }
   return `<div class="pdfdoc cmp"><div class="a4top"><div><b>${esc(t.ime)}</b><span>Stanovanjski HUB · ${esc(t.kaj)}</span></div><span class="dd">${danes()}</span></div>
     <div class="pdfsec"><div class="pdft">Podatki</div>${PDFIN[id]()}</div><div class="pdfsec"><div class="pdft">Izračun</div>${res}${r.after ? noIds(r.after()) : ""}</div>
-    <div class="pdff">Stanovanjski HUB · ${danes()} · informativni izračun, velja ponudba banke.</div></div>`;
+    <div class="pdff">Stanovanjski HUB · ${danes()} · ${id === "proracun" ? "pregled stroškov gospodinjstva" : "informativni izračun, velja ponudba banke"}.</div></div>`;
 }
 // <details> open up as plain blocks on paper; the full 360-row plan is left out
 function flatDetails(root) {
@@ -2589,6 +2712,181 @@ function a4view() {
     akcije: `<button class="mz-pill prim" id="pdf">${ico("doc")} Shrani v PDF</button><span class="note" id="pdfmsg"></span>`,
     vsebina: `<p class="mz-lead">Strnjen pogled: zgoraj vnos, spodaj izpis, vse na eni strani A4. Spremembe veljajo tudi v kalkulatorju.</p><div class="scroll mz-a4">${a4Html(true)}</div>` });
 }
+/* ---------- mesečni proračun: po vzoru tabele za mesečni proračun (vsak mesec svoj list, vsak svoj stolpec stroškov), povzetek in grafi na isti strani ---------- */
+let prMesec = danesYmd().slice(0, 7); // izbrani mesec velja samo v tem zavihku brskalnika (ne v S, ki se sinhronizira)
+let prUvozMsg = null, prNastOdprto = false;
+const MESECI = ["januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december"];
+const MESECI_K = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
+const MESECI_M = ["januarju", "februarju", "marcu", "aprilu", "maju", "juniju", "juliju", "avgustu", "septembru", "oktobru", "novembru", "decembru"];
+const mesIme = (m) => `${MESECI[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
+const PR_KAT = [["trg", "Trgovina"], ["dat", "Dates"], ["tra", "Travel"], ["gas", "Gas"], ["ren", "Rent"], ["bil", "Bills"], ["dru", "Drugo"]];
+const PR_BARVE = ["#6f93d8", "#f46524", "#ffb07a", "#b9c3d3"]; // kot v tabeli: sivkasto modra in oranžna (preverjeno na temni podlagi)
+const prBarva = (i) => PR_BARVE[i % PR_BARVE.length];
+const stroskov = (n) => { const r = n % 100; return `${n} ${r === 1 ? "strošek" : r === 2 ? "stroška" : r === 3 || r === 4 ? "stroški" : "stroškov"}`; };
+const vrstic = (n) => { const r = n % 100; return r === 1 ? `Dodana je ${n} vrstica` : r === 2 ? `Dodani sta ${n} vrstici` : r === 3 || r === 4 ? `Dodane so ${n} vrstice` : `Dodanih je ${n} vrstic`; };
+// ogrodje s stalnimi id-ji: v skupnem HUB-u ga oba brskalnika naredita enako, zato se ob prvi uskladitvi nič ne prepiše
+function initProracun() {
+  const p = S.proracun && typeof S.proracun === "object" ? S.proracun : (S.proracun = {});
+  if (!Array.isArray(p.kategorije)) p.kategorije = PR_KAT.map(([id, ime]) => ({ id, ime }));
+  if (!Array.isArray(p.osebe) || !p.osebe.length) p.osebe = [{ id: "p1", ime: "", vnosi: [] }, { id: "p2", ime: "", vnosi: [] }];
+  p.osebe.forEach((o, i) => { if (!o.id) o.id = "p" + (i + 1); if (typeof o.ime !== "string") o.ime = ""; if (!Array.isArray(o.vnosi)) o.vnosi = []; });
+  p.kategorije.forEach((k) => { if (!k.id) k.id = "k" + novId().slice(1); if (typeof k.ime !== "string") k.ime = ""; });
+  if (!("delez" in p)) p.delez = 50;
+  if (!("kredit" in p)) p.kredit = true;
+  return p;
+}
+// ime osebe: vpisano, sicer iz Odplačevanja ali plačnikov kalkulatorja
+const prIme = (i) => { const o = ((S.proracun && S.proracun.osebe) || [])[i] || {}, od = ((S.odplacilo && S.odplacilo.osebe) || [])[i], pl = ((S.kredit && S.kredit.placniki) || [])[i];
+  return String(o.ime || (od && od.ime) || (pl && pl.ime) || "").trim() || `Oseba ${i + 1}`; };
+const prKatIme = (id) => { const k = S.proracun.kategorije.find((x) => x.id === id); return k ? k.ime || "Brez imena" : "Brez kategorije"; };
+// obrok kredita po mesecih iz Odplačevanja (z vodenjem in paketom), po osebah brez stroškov banke
+function prObroki() {
+  const out = { m: {}, po: {}, ok: false };
+  if (!S.proracun.kredit) return out;
+  try {
+    initOdplacilo();
+    const r = C.odplaciloOsebe(S.odplacilo, danesYmd());
+    if (!r.ok) return out;
+    out.ok = true;
+    r.rows.forEach((q, j) => { const m = String(q.datum || "").slice(0, 7); if (!m) return; out.m[m] = (out.m[m] || 0) + q.obrok + q.stroski; out.po[m] = r.osebe.map((o) => ((o.rows[j] || {}).obrok || 0)); });
+  } catch (e) {}
+  return out;
+}
+// zavihki: meseci izbranega leta (kot listi v tabeli), pod imenom vsota meseca
+function prMeseci() {
+  const pr = S.proracun, y = +prMesec.slice(0, 4), zdaj = danesYmd().slice(0, 7);
+  const vsota = (m) => pr.osebe.reduce((s, o) => s + o.vnosi.reduce((a, v) => a + (v.m === m && isFinite(+v.z) && v.z !== null && v.z !== "" ? +v.z : 0), 0), 0);
+  return `<nav class="mz-tabs pr-mes" aria-label="Meseci"><button class="mz-pill pr-y" data-pry="-1" aria-label="Prejšnje leto">‹</button><span class="pr-leto">${y}</span><button class="mz-pill pr-y" data-pry="1" aria-label="Naslednje leto">›</button>
+  ${MESECI_K.map((k, i) => { const m = `${y}-${String(i + 1).padStart(2, "0")}`, s = vsota(m); return `<button class="mz-pill${m === prMesec ? " on" : ""}${m === zdaj ? " zdaj" : ""}" data-prm="${m}" aria-pressed="${m === prMesec}" aria-label="${mesIme(m)}">${k}<small data-prmt="${m}">${s ? mzNum(s) + " €" : ""}</small></button>`; }).join("")}</nav>`;
+}
+// povzetek meseca (v #res): porabljeno, kdo komu nakaže, skupaj z obrokom kredita
+function prKartice(r, ob) {
+  const pr = S.proracun, N = pr.osebe.length, m = prMesec, mi = +m.slice(5, 7) - 1, pmi = +r.prejsnji.mesec.slice(5, 7) - 1, n = r.osebe.reduce((s, o) => s + o.stevilo, 0);
+  const mx = Math.max(1, ...r.osebe.map((o) => o.skupaj));
+  const spr = r.sprememba === null ? "" : mzChip(`${r.sprememba >= 0 ? "+" : "−"}${num(Math.abs(r.sprememba) * 100, 0)} % proti ${MESECI_M[pmi]}`, "trend");
+  const porab = `<section class="mz-card hot pr-o1">${mzHead("wallet", `Porabljeno · ${mesIme(m)}`)}
+    <div class="mz-chips">${spr}${mzChip(stroskov(n))}</div>
+    ${mzBig(r.skupaj)}<div class="mz-sub">${r.prejsnji.skupaj ? `${MESECI[pmi]}: ${eur(r.prejsnji.skupaj)}` : `${MESECI[pmi]}: brez vpisanih stroškov`}</div>
+    <div class="pr-pb">${r.osebe.map((o, i) => `<div><span><i style="background:${prBarva(i)}"></i>${esc(prIme(i))}</span><span class="b"><i style="width:${(Math.max(0, o.skupaj) / mx) * 100}%;background:${prBarva(i)}"></i></span><b>${eur(o.skupaj)}</b></div>`).join("")}</div></section>`;
+  let porav;
+  if (N === 2) {
+    const s = r.osebe[0].saldo, a = Math.abs(s), kdo = s > 0 ? 0 : 1, d = pr.delez === null || pr.delez === "" || !isFinite(+pr.delez) ? 50 : Math.min(100, Math.max(0, +pr.delez));
+    porav = `<section class="mz-card pr-o1">${mzHead("scale", "Kdo komu nakaže")}
+      <div class="mz-chips">${mzChip(`delitev ${num(d, 0)} : ${num(100 - d, 0)}`)}</div>
+      <div class="mz-big"><b class="fig">${a < 0.005 ? "0" : num(a, 2)}</b><span>€</span></div><div class="mz-sub">${a < 0.5 ? "✔︎ Poravnano: vsak je plačal svoj del." : `<b>${esc(prIme(kdo))}</b> nakaže, <b>${esc(prIme(1 - kdo))}</b> prejme`}</div>
+      <div class="mz-rows">${r.osebe.map((o, i) => mzRow(esc(prIme(i)), eur(o.skupaj, 2), `delež ${eur(o.del, 2)}`)).join("")}</div></section>`;
+  } else porav = `<section class="mz-card pr-o1">${mzHead("scale", N > 2 ? "Kdo komu nakaže" : "Poravnava")}
+      ${N > 2 ? `<div class="mz-rows">${r.osebe.map((o, i) => mzRow(esc(prIme(i)), Math.abs(o.saldo) < 0.5 ? "poravnano" : `${o.saldo > 0 ? "nakaže" : "prejme"} ${eur(Math.abs(o.saldo), 2)}`, `plačano ${eur(o.skupaj, 2)} · delež ${eur(o.del, 2)}`)).join("")}</div>` : `<p class="mz-sub">Z eno osebo ni poravnave. Drugo osebo dodaš spodaj pri kategorijah in osebah.</p>`}</section>`;
+  const po = ob.po[m] || [];
+  const kred = r.obrok > 0 ? `<section class="mz-card pr-o1">${mzHead("bank", "S kreditom")}
+      ${mzBig(r.zObrokom)}<div class="mz-sub">stroški in obrok kredita v ${MESECI_M[mi]}</div>
+      <div class="mz-rows">${mzRow("Stroški gospodinjstva", eur(r.skupaj))}${mzRow("Obrok kredita", eur(r.obrok, 2), "iz Odplačevanja kredita")}${po.length === N && N > 1 ? r.osebe.map((o, i) => mzRow(`${esc(prIme(i))}: plačano in del obroka`, eur(o.skupaj + po[i]))).join("") : ""}</div></section>`
+    : `<section class="mz-card pr-o1">${mzHead("bank", "S kreditom")}<p class="mz-sub">${!pr.kredit ? "Obrok kredita se ne prišteva (vklopiš ga spodaj pri kategorijah in osebah)." : ob.ok ? `V ${MESECI_M[mi]} ni obroka kredita.` : "Ko v Odplačevanju kredita vpišeš kredit, se tukaj prišteje mesečni obrok."}</p>${pr.kredit && !ob.ok ? `<a class="mz-pill sm" href="#odplacilo">Odpri Odplačevanje kredita</a>` : ""}</section>`;
+  return porab + porav + kred;
+}
+// stolpci zadnjih 12 mesecev: vsaka oseba svoja barva, obrok kredita črtkano sivo na vrhu; mini = brez osi (domača stran)
+function prTrend(r, mini) {
+  const pr = S.proracun, W = 660, H = mini ? 150 : 230, L = mini ? 6 : 46, Rp = 6, T = mini ? 6 : 14, B = mini ? 22 : 30, M = r.meseci, f1 = (v) => v.toFixed(1);
+  const top = Math.max(1, ...M.map((x) => x.po.reduce((s, v) => s + Math.max(0, v), 0) + x.obrok));
+  const st = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000].find((s) => top / s <= 4) || 50000, ymax = Math.ceil(top / st) * st;
+  const bw = (W - L - Rp) / 12, y = (v) => T + (1 - v / ymax) * (H - T - B);
+  let os = "";
+  if (!mini) for (let v = 0; v <= ymax + 1e-9; v += st) os += `<line x1="${L}" x2="${W - Rp}" y1="${f1(y(v))}" y2="${f1(y(v))}" stroke="var(--line)"/><text x="${L - 6}" y="${f1(y(v) + 4)}" text-anchor="end" fill="var(--mute)">${v >= 1000 ? num(v / 1000, v % 1000 ? 1 : 0) + "k" : v}</text>`;
+  const cols = M.map((x, i) => {
+    const x0 = L + i * bw + bw * 0.16, w = bw * 0.68, on = x.m === r.mesec;
+    let acc = 0, seg = "";
+    x.po.map((v, j) => [Math.max(0, v), prBarva(j)]).concat(x.obrok ? [[x.obrok, "url(#pr-ob)"]] : []).forEach(([v, c]) => {
+      if (v <= 0) return; const y1 = y(acc + v), y0 = y(acc) - (acc ? 2 : 0); // 2 px reže med deli stolpca
+      seg += `<rect x="${f1(x0)}" y="${f1(y1)}" width="${f1(w)}" height="${f1(Math.max(1, y0 - y1))}" rx="3" fill="${c}"/>`; acc += v; });
+    const tip = `${mesIme(x.m)}: ${pr.osebe.map((o, j) => `${prIme(j)} ${eur(x.po[j] || 0)}`).join(", ")}${x.obrok ? `, obrok kredita ${eur(x.obrok)}` : ""}`;
+    return `<g${mini ? "" : ` data-prm="${x.m}"`} class="pr-col${on ? " on" : ""}"><title>${esc(tip)}</title><rect x="${f1(L + i * bw)}" y="${T}" width="${f1(bw)}" height="${H - T - B}" fill="transparent" class="pr-hit"/>${seg}<text x="${f1(x0 + w / 2)}" y="${H - (mini ? 6 : 10)}" text-anchor="middle" class="pr-xl">${MESECI_K[+x.m.slice(5, 7) - 1]}</text></g>`;
+  }).join("");
+  const avg = r.povprecje > 0 ? `<line x1="${L}" x2="${W - Rp}" y1="${f1(y(r.povprecje))}" y2="${f1(y(r.povprecje))}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 4" opacity=".55"/>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="pr-svg${mini ? " mini" : ""}" role="img" aria-label="Stroški zadnjih 12 mesecev, povprečje ${eur(r.povprecje)}" font-size="11"><defs><pattern id="pr-ob" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#5d6573"/><line x1="1.5" y1="0" x2="1.5" y2="6" stroke="#8f98a8" stroke-width="3"/></pattern></defs>${os}${cols}${avg}</svg>`;
+}
+// grafi (v #res): zadnjih 12 mesecev in kategorije izbranega meseca
+function prGrafi(r) {
+  const pr = S.proracun, imaOb = r.meseci.some((x) => x.obrok > 0);
+  const leg = `<div class="leg">${pr.osebe.map((o, i) => `<span><em style="background:${prBarva(i)}"></em>${esc(prIme(i))}</span>`).join("")}${imaOb ? `<span><em class="pr-ob"></em>obrok kredita</span>` : ""}${r.povprecje > 0 ? `<span><em class="pr-avg"></em>povprečje stroškov</span>` : ""}</div>`;
+  const trend = `<section class="mz-card w2 pr-o3">${mzHead("trend", "Zadnjih 12 mesecev", r.povprecje > 0 ? `<span class="mz-chip sm">povprečje ${eur(r.povprecje)}</span>` : "")}${leg}${prTrend(r)}<p class="mz-note">Klikni stolpec, da odpreš tisti mesec.</p></section>`;
+  const vr = r.kategorije.concat(r.brez.skupaj ? [r.brez] : []).filter((k) => k.skupaj > 0).sort((a, b) => b.skupaj - a.skupaj), mx = Math.max(1, ...vr.map((k) => k.skupaj));
+  const kat = `<section class="mz-card pr-o3">${mzHead("list", `Po kategorijah · ${MESECI[+prMesec.slice(5, 7) - 1]}`)}
+    ${vr.length ? `<div class="pr-kb">${vr.map((k) => `<div><span class="n">${esc(k.ime || "Brez imena")}</span><span class="b">${k.po.map((v, i) => (v > 0 ? `<i style="width:${(v / mx) * 100}%;background:${prBarva(i)}" title="${esc(prIme(i))}: ${eur(v, 2)}"></i>` : "")).join("")}</span><b>${eur(k.skupaj)}</b></div>`).join("")}</div>` : `<p class="mz-empty">V tem mesecu še ni stroškov.</p>`}</section>`;
+  return trend + kat;
+}
+// tabela kategorij kot v tabeli Stroški: zgoraj Skupaj, nato vsaka kategorija, razlika iz pogleda prve osebe
+function prTabela(r) {
+  const pr = S.proracun, N = pr.osebe.length, dva = N === 2;
+  const sg = (x) => (Math.abs(x) < 0.005 ? "0 €" : (x > 0 ? "+" : "−") + eur(Math.abs(x), 2));
+  const vr = r.kategorije.concat(r.brez.skupaj ? [r.brez] : []);
+  const vrst = (ime, po, s, raz, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${ime}</td>${po.map((v) => `<td class="n">${eur(v, 2)}</td>`).join("")}<td class="n">${eur(s, 2)}</td>${dva ? `<td class="n">${sg(raz)}</td>` : ""}</tr>`;
+  return `<section class="mz-card w3 pr-o4">${mzHead("grid", `Kategorije · ${mesIme(prMesec)}`)}<div class="scroll"><table class="mz-t pr-t"><thead><tr><th>Kategorija</th>${pr.osebe.map((o, i) => `<th class="n"><i class="pr-dot" style="background:${prBarva(i)}"></i>${esc(prIme(i))}</th>`).join("")}<th class="n">Skupaj</th>${dva ? `<th class="n">Razlika</th>` : ""}</tr></thead><tbody>
+    ${vrst("Skupaj", r.osebe.map((o) => o.skupaj), r.skupaj, dva ? r.osebe[0].saldo : 0, "tot")}${vr.map((k) => vrst(esc(k.ime || "Brez imena"), k.po, k.skupaj, k.razlika)).join("")}</tbody></table></div>
+    ${dva ? `<p class="mz-note">Razlika velja za osebo ${esc(prIme(0))}: + pomeni, da toliko nakaže osebi ${esc(prIme(1))}, − da toliko prejme.</p>` : ""}</section>`;
+}
+const prDatum = (path, min, max) => `<input type="date" class="dt" id="i-${esc(path)}" data-p="${esc(path)}" data-dt="1" value="${esc(getP(path) || "")}" min="${min}" max="${max}" aria-label="Datum">`;
+const prKat = (path, val) => { const K = S.proracun.kategorije, ima = K.some((k) => k.id === val);
+  return `<select id="i-${esc(path)}" data-p="${esc(path)}" data-t="1" data-kat="1" aria-label="Kategorija">${!val ? `<option value="" selected>izberi</option>` : !ima ? `<option value="${esc(val)}" selected>Brez kategorije</option>` : ""}${K.map((k) => `<option value="${esc(k.id)}"${k.id === val ? " selected" : ""}>${esc(k.ime || "Brez imena")}</option>`).join("")}<option value="__nova">+ nova kategorija …</option></select>`; };
+// stroški obeh oseb drug ob drugem (kot list meseca v tabeli); vnosna polja so zunaj #res
+function prOsebe() {
+  const pr = S.proracun, m = prMesec, dni = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), min = `${m}-01`, max = `${m}-${String(dni).padStart(2, "0")}`;
+  return `<div class="pr-osebe pr-o2">${pr.osebe.map((o, i) => {
+    const vr = o.vnosi.map((v, j) => [v, j]).filter(([v]) => v.m === m), sum = vr.reduce((s, [v]) => s + (v.z !== null && v.z !== "" && isFinite(+v.z) ? +v.z : 0), 0), msg = prUvozMsg && prUvozMsg.i === i;
+    return `<section class="mz-card pr-os" style="--pc:${prBarva(i)}">${mzHead("user", esc(prIme(i)), `<span class="mz-chip sm" data-prs="${i}">${eur(sum, 2)}</span>`)}
+    ${vr.length ? `<div class="pr-th" aria-hidden="true"><span>Datum</span><span>Znesek</span><span>Opis</span><span>Kategorija</span><span></span></div>` : ""}
+    ${vr.map(([v, j]) => { const pp = `proracun.osebe.${i}.vnosi.${j}`;
+      return `<div class="pr-v">${prDatum(`${pp}.d`, min, max)}${inp(`${pp}.z`, "€")}<input type="text" class="name" id="i-${pp}.o" data-p="${pp}.o" data-t="1" value="${esc(v.o || "")}" placeholder="opis" aria-label="Opis">${prKat(`${pp}.k`, v.k)}<button class="x" data-del="${pp}" aria-label="Odstrani strošek">✕</button></div>`; }).join("") || `<p class="mz-empty">Za ${MESECI[+m.slice(5, 7) - 1]} še ni vpisanih stroškov.</p>`}
+    <div class="pr-akc"><button class="mz-pill sm prim" data-add-pr="${i}">${ico("plus")} strošek</button></div>
+    <details class="pr-uvoz"${msg ? " open" : ""}><summary>Uvozi iz Google Sheeta</summary>
+      <p class="mz-note">V Google Sheetu označi vrstice v stolpcih Date, Amount, Description in Category, jih kopiraj in prilepi sem. Vrstica gre v mesec svojega datuma, vrstica brez datuma pa v ${mesIme(m)}. Nove kategorije se dodajo same, že vpisane vrstice se ne podvojijo.</p>
+      <textarea id="pr-uvoz-${i}" rows="4" placeholder="8.11.2026&#9;18,30&#9;Lidl&#9;Trgovina" aria-label="Vrstice iz Google Sheeta"></textarea>
+      <button class="mz-pill sm" data-uvoz="${i}">Dodaj vrstice</button>${msg ? `<p class="mz-note pr-msg" role="status">${esc(prUvozMsg.t)}</p>` : ""}</details></section>`; }).join("")}</div>`;
+}
+// kategorije, osebe in delitev (zunaj #res, zložljivo, ker se redko spreminja)
+function prNastavitve() {
+  const pr = S.proracun, N = pr.osebe.length, rab = {};
+  pr.osebe.forEach((o) => o.vnosi.forEach((v) => (rab[v.k] = (rab[v.k] || 0) + 1)));
+  return `<details class="mz-card w3 pr-o5 pr-nast"${prNastOdprto ? " open" : ""}><summary>${mzHead("grid", "Kategorije, osebe in delitev")}</summary>
+  <div class="pr-ng"><div><h4 class="pr-h">Kategorije</h4>
+    ${pr.kategorije.map((k, i) => `<div class="pr-k"><input type="text" class="name" id="i-proracun.kategorije.${i}.ime" data-p="proracun.kategorije.${i}.ime" data-t="1" value="${esc(k.ime)}" aria-label="Ime kategorije"><span class="mz-note">${rab[k.id] ? stroskov(rab[k.id]) : "ni stroškov"}</span><button class="del" data-del-kat="${i}">Odstrani</button></div>`).join("")}
+    <button class="mz-pill sm" data-add-kat="1">${ico("plus")} kategorija</button>
+    <p class="mz-note">Novo kategorijo dodaš tudi pri vnosu stroška. Ime spremeniš kar tukaj, velja za vse mesece. Ko kategorijo odstraniš, njeni stroški ostanejo pod »Brez kategorije«.</p></div>
+  <div><h4 class="pr-h">Osebe</h4>
+    ${pr.osebe.map((o, i) => `<div class="pr-k"><input type="text" class="name" id="i-proracun.osebe.${i}.ime" data-p="proracun.osebe.${i}.ime" data-t="1" value="${esc(o.ime)}" placeholder="${esc(prIme(i))}" aria-label="Ime osebe ${i + 1}"><i class="pr-dot" style="background:${prBarva(i)}"></i>${N > 1 ? `<button class="del" data-del-pr-oseba="${i}">Odstrani</button>` : "<span></span>"}</div>`).join("")}
+    ${N < 2 ? `<button class="mz-pill sm" data-add-pr-oseba="1">${ico("plus")} oseba</button>` : ""}
+    ${N === 2 ? mzF(`Delež skupnih stroškov · ${esc(prIme(0))}`, "proracun.delez", "%", "50", `${esc(prIme(1))} nosi preostanek`) : ""}
+    <div class="mz-f"><span>Prištej obrok kredita<small>iz Odplačevanja kredita, ni del poravnave</small></span><div class="seg">${[["1", "da"], ["0", "ne"]].map(([v, t]) => `<button class="${(pr.kredit ? "1" : "0") === v ? "on" : ""}" data-seg="proracun.kredit" data-v="${v}">${t}</button>`).join("")}</div></div>
+    <p class="mz-note">Prazno ime prevzame ime iz Odplačevanja kredita.</p></div></div></details>`;
+}
+R.proracun = { page() {
+  initProracun();
+  const hitro = `<div class="pr-hitro pr-o0"><span>Nov strošek:</span>${S.proracun.osebe.map((o, i) => `<button class="mz-pill sm prim" data-add-pr="${i}">${ico("plus")} ${esc(prIme(i))}</button>`).join("")}</div>`;
+  return `<div class="mz-grid mzs pr-grid">${hitro}<div id="res" class="mz-con" aria-live="polite">${this.res()}</div>${prOsebe()}${prNastavitve()}</div>`;
+}, res() {
+  initProracun();
+  const ob = prObroki(), r = C.proracun(S.proracun, prMesec, ob.m);
+  return prKartice(r, ob) + prGrafi(r) + prTabela(r);
+}, live() {
+  const r = C.proracun(S.proracun, prMesec, {});
+  document.querySelectorAll("[data-prs]").forEach((el) => { const o = r.osebe[+el.dataset.prs]; if (o) el.textContent = eur(o.skupaj, 2); });
+  const t = document.querySelector(`[data-prmt="${prMesec}"]`); if (t) t.textContent = r.skupaj ? mzNum(r.skupaj) + " €" : "";
+}, result() {
+  // A4 in PDF: povzetek, kategorije in stroški izbranega meseca
+  initProracun();
+  const pr = S.proracun, ob = prObroki(), r = C.proracun(pr, prMesec, ob.m), N = pr.osebe.length, s = N === 2 ? r.osebe[0].saldo : 0, dva = N === 2;
+  const sg = (x) => (Math.abs(x) < 0.005 ? "0 €" : (x > 0 ? "+" : "−") + eur(Math.abs(x), 2));
+  const kp = `<div class="kpis">${kpi("main", "wallet", `Porabljeno · ${mesIme(prMesec)}`, eur(r.skupaj), r.sprememba === null ? "prejšnji mesec brez stroškov" : `${r.sprememba >= 0 ? "+" : "−"}${num(Math.abs(r.sprememba) * 100, 0)} % proti ${MESECI_M[+r.prejsnji.mesec.slice(5, 7) - 1]}`)}
+    ${r.osebe.map((o, i) => kpi("", "user", esc(prIme(i)), eur(o.skupaj, 2), `delež ${eur(o.del, 2)}`)).join("")}
+    ${dva ? kpi("", "scale", "Poravnava", Math.abs(s) < 0.5 ? "Poravnano" : eur(Math.abs(s), 2), Math.abs(s) < 0.5 ? "" : `${esc(prIme(s > 0 ? 0 : 1))} nakaže, ${esc(prIme(s > 0 ? 1 : 0))} prejme`) : ""}
+    ${r.obrok ? kpi("", "bank", "Z obrokom kredita", eur(r.zObrokom), `obrok ${eur(r.obrok, 2)}`) : ""}</div>`;
+  const vr = r.kategorije.concat(r.brez.skupaj ? [r.brez] : []);
+  const tab = `<div class="card"><div class="ct">Po kategorijah</div><table class="pt"><thead><tr><th>Kategorija</th>${pr.osebe.map((o, i) => `<th class="n">${esc(prIme(i))}</th>`).join("")}<th class="n">Skupaj</th>${dva ? `<th class="n">Razlika</th>` : ""}</tr></thead><tbody>
+    <tr><td><b>Skupaj</b></td>${r.osebe.map((o) => `<td class="n"><b>${eur(o.skupaj, 2)}</b></td>`).join("")}<td class="n"><b>${eur(r.skupaj, 2)}</b></td>${dva ? `<td class="n"><b>${sg(s)}</b></td>` : ""}</tr>
+    ${vr.map((k) => `<tr><td>${esc(k.ime || "Brez imena")}</td>${k.po.map((v) => `<td class="n">${eur(v, 2)}</td>`).join("")}<td class="n">${eur(k.skupaj, 2)}</td>${dva ? `<td class="n">${sg(k.razlika)}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
+  const sez = pr.osebe.map((o, i) => { const vn = o.vnosi.filter((v) => v.m === prMesec && v.z !== null && v.z !== "" && isFinite(+v.z) && +v.z !== 0);
+    return `<div class="card"><div class="ct">${esc(prIme(i))} · ${stroskov(vn.length)}</div>${vn.length ? `<table class="pt"><thead><tr><th>Datum</th><th class="n">Znesek</th><th>Opis</th><th>Kategorija</th></tr></thead><tbody>${vn.map((v) => `<tr><td>${v.d ? fmtD(v.d) : "–"}</td><td class="n">${eur(+v.z, 2)}</td><td>${esc(v.o || "")}</td><td>${esc(prKatIme(v.k))}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Ni stroškov.</p>`}</div>`; }).join("");
+  return `<div class="dash">${kp}${tab}${sez}</div>`;
+} };
 /* ---------- domov ---------- */
 function headline(id) {
   // [glavna vrednost, opomba, napredek %, rezultat odplačevanja, [poudarek, besedilo], stranska vrstica, napis nad vrednostjo]
@@ -2598,20 +2896,28 @@ function headline(id) {
     if (id === "produkti") { const r = C.produkti(S.produkti), x = r.brez.mesecno - r.mesecno, ax = Math.abs(x), t = r.brez.skupaj - r.skupaj; return [ax < 0.005 ? "0 €" : eur(ax, ax < 100 ? 2 : 0), ax < 0.005 ? "Izbrani produkti ne spremenijo mesečnega zneska." : "", null, null, Math.abs(t) >= 1 ? [eur(Math.abs(t)), `${t > 0 ? "manj" : "več"} v ${vLetih(+S.produkti.doba || 30)}`] : null, "obrestna mera " + num(r.omKoncna, 2) + " %", x > 0.005 ? "Z izbranimi produkti prihraniš na mesec" : x < -0.005 ? "Izbrani produkti stanejo na mesec več" : "Razlika na mesec"]; }
     if (id === "prenova") { const r = C.prenova(S.prenova); return !r.sok ? ["–", "Vpiši, koliko lahko vsak mesec daš na stran.", null, null, null, null, "Bolj se splača"] : !r.ok ? ["Previsok obrok", "⚠︎ Obrok je višji od zneska, ki ga daš na stran.", null, null, null, null, "Bolj se splača"] : [r.D > 0.5 ? "Kredit" : r.D < -0.5 ? "Brez kredita" : "Enako", "", null, null, [eur(Math.abs(r.D)), "več premoženja po 15 letih"], null, "Bolj se splača"]; }
     if (id === "odplacilo") { initOdplacilo(); const r = C.odplaciloOsebe(S.odplacilo, danesYmd()); return !r.ok ? ["–", "Vpiši kredit in datum prvega obroka.", null, null, null, null, "Preostali dolg"] : [`${r.m} / ${r.nDej}`, "", (r.m / r.nDej) * 100, r, [eur(r.dolg), "še " + dolgujes(r.osebe.length)], "plačano " + eur(r.placano)]; }
+    if (id === "proracun") { initProracun(); const m = danesYmd().slice(0, 7), r = C.proracun(S.proracun, m, prObroki().m), N = S.proracun.osebe.length, s = N === 2 ? r.osebe[0].saldo : 0;
+      return [eur(r.skupaj), r.skupaj ? "" : "Vpiši prve stroške tega meseca.", null, null, N === 2 && Math.abs(s) >= 0.5 ? [eur(Math.abs(s), 2), `nakaže ${prIme(s > 0 ? 0 : 1)}, prejme ${prIme(s > 0 ? 1 : 0)}`] : null, r.obrok ? `z obrokom kredita ${eur(r.zObrokom)}` : null, `Porabljeno · ${mesIme(m)}`]; }
     if (id === "stanovanji") { const r = C.stanovanji(S.stanovanji), dt = r.B.skupaj - r.A.skupaj, c = Math.abs(dt) < 1 ? null : dt > 0 ? r.A : r.B; return [c ? c.ime : "Enako", "", null, null, c ? [eur(Math.abs(dt)), `ceneje v ${vLetih(+S.stanovanji.skupno.doba || 30)}`] : null, null, c ? "Skupaj ceneje" : "Skupaj v dobi kredita"]; }
   } catch (e) { return ["–", ""]; }
 }
 function home() {
-  const tile = (t, i) => {
+  const tile = (t, cls) => {
     const [a, b, , od, hl, side, cap] = headline(t.id) || ["–", ""];
-    const body = t.id === "odplacilo" && od && od.ok
+    let body = t.id === "odplacilo" && od && od.ok
       ? `<div class="mz-cap">Še ${dolgujes(od.osebe.length)}</div>${mzBig(od.dolg)}${od.L > 0 ? mzSeg([{ f: od.glavnicaRedna / od.L, c: "s2" }, { f: od.izredno / od.L, c: "s3" }]) : ""}<p class="mz-sub">${od.m} od ${od.nDej} obrokov · plačano ${eur(od.placano)}</p>`
       : `${cap ? `<div class="mz-cap">${esc(cap)}</div>` : ""}<div class="mz-big"><b class="fig${String(a).length > 11 ? " sm" : ""}">${esc(a)}</b></div>${side ? `<p class="mz-sub">${esc(side)}</p>` : ""}${b ? `<p class="${/^[✖⚠]/.test(b) ? "mz-warn" : "mz-sub"}">${esc(b)}</p>` : ""}${hl ? `<div class="mz-hl"><b>${esc(hl[0])}</b> ${esc(hl[1])}</div>` : ""}`;
-    return `<a class="mz-card mz-tile${i === 0 ? " hot" : ""}" href="#${t.id}">${mzHead(t.ic, esc(t.ime))}<p class="mz-tk">${esc(t.kaj)}</p>${body}<span class="mz-go">Odpri orodje ${ico("arr")}</span></a>`;
+    if (t.id === "proracun") { const r = C.proracun(S.proracun, danesYmd().slice(0, 7), prObroki().m); if (r.meseci.some((x) => x.zObrokom > 0)) body += prTrend(r, true); }
+    return `<a class="mz-card mz-tile${cls ? " " + cls : ""}" href="#${t.id}">${mzHead(t.ic, esc(t.ime))}<p class="mz-tk">${esc(t.kaj)}</p>${body}<span class="mz-go">Odpri orodje ${ico("arr")}</span></a>`;
   };
+  initProracun();
+  const ura = new Date().getHours(), poz = ura < 5 || ura >= 18 ? "Dober večer" : ura < 10 ? "Dobro jutro" : "Dober dan";
+  const ime = user ? String(imeOd(user)).trim().split(/\s+/)[0] : "", dan = new Date().toLocaleDateString("sl-SI", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const vsak = TOOLS.filter((t) => t.skupina === "mesec"), vod = vsak.find((t) => t.id === "proracun") || vsak[0], ost = TOOLS.filter((t) => t.skupina !== "mesec");
   const kje = user ? (sync.shared ? "Spremembe takoj vidijo vsi člani skupnega HUB-a." : "Spremembe se shranijo v tvoj račun.") : db && uid ? "Spremembe se shranijo samo zate." : "Spremembe se shranijo samo v tem brskalniku.";
-  mzShell({ kick: `<span>Vsi izračuni za nakup stanovanja na enem mestu. Izberi orodje in vpiši svoje številke, izračun je sproten.</span>`, naslov: `Stanovanjski <span class="hub">HUB</span>`,
-    vsebina: `<div class="mz-grid mz-home mzs">${TOOLS.map(tile).join("")}</div>
+  mzShell({ kick: `<span>Stanovanjski HUB · ${esc(dan)}</span>`, naslov: `${poz}${ime ? ", " + esc(ime) : ""}`,
+    vsebina: `<div class="mz-grid mz-home mzs"><h2 class="mz-sec">Vsak mesec</h2>${[vod].concat(vsak.filter((t) => t !== vod)).map((t, i) => tile(t, i === 0 ? "w2 hot" : "")).join("")}
+  <h2 class="mz-sec">Izračuni</h2>${ost.map((t) => tile(t, "")).join("")}</div>
   <div class="mz-foot mzs"><span>${esc(META.opis || "")} ${kje}</span><button id="reset">Ponastavi vse na začetne</button></div>` });
 }
 function tool(id) {
@@ -2719,6 +3025,12 @@ app.addEventListener("focusout", (e) => { const el = e.target; if (el.classList 
 app.addEventListener("input", (e) => {
   const el = e.target, p = el.dataset.p;
   if (!p) return;
+  if (el.dataset.kat && el.value === "__nova") { // nova kategorija kar ob vnosu stroška
+    const ime = (prompt("Ime nove kategorije") || "").trim();
+    if (ime) { const K = S.proracun.kategorije; let k = K.find((c) => c.ime.trim().toLowerCase() === ime.toLowerCase()); if (!k) { k = { id: "k" + novId().slice(1), ime }; K.push(k); } setP(p, k.id); tool(cur); save(); }
+    else el.value = getP(p) || "";
+    return;
+  }
   if (el.dataset.t || el.dataset.dt) setP(p, el.value);
   else if (el.dataset.b) setP(p, el.value === "1");
   else { const x = parse(el.value); el.classList.toggle("err", Number.isNaN(x)); if (Number.isNaN(x)) return; setP(p, x == null ? null : x / (+el.dataset.s || 1)); }
@@ -2730,11 +3042,43 @@ app.addEventListener("change", (e) => {
   if (el.dataset.b) { setP(el.dataset.p, el.value === "1"); refresh(cur); save(); }
 });
 app.addEventListener("click", (e) => {
+  const pm = e.target.closest && e.target.closest("[data-prm]"); // mesec v proračunu (gumb ali stolpec grafa)
+  if (pm && app.contains(pm)) { prMesec = pm.dataset.prm; prUvozMsg = null; tool(cur); return; }
   const b = e.target.closest("button");
   if (!b) return;
   if (racunKlik(b)) return;
   if (b.dataset.mztab) { mzTabs[cur] = b.dataset.mztab; tool(cur); return; }
   if (b.dataset.odjava || b.dataset.prijava) { racunGumb(b); return; }
+  if (b.dataset.pry) { prMesec = `${+prMesec.slice(0, 4) + +b.dataset.pry}${prMesec.slice(4)}`; prUvozMsg = null; tool(cur); return; }
+  if (b.dataset.addPr != null) { initProracun(); const i = +b.dataset.addPr, o = S.proracun.osebe[i], d = danesYmd(), prej = o && o.vnosi.filter((v) => v.m === prMesec).slice(-1)[0];
+    if (!o) return;
+    o.vnosi.push({ id: novId(), m: prMesec, d: d.slice(0, 7) === prMesec ? d : `${prMesec}-01`, z: null, o: "", k: prej ? prej.k : "" });
+    tool(cur); save(); const f = document.getElementById(`i-proracun.osebe.${i}.vnosi.${o.vnosi.length - 1}.z`); if (f) { f.focus(); f.scrollIntoView({ block: "center" }); } return; }
+  if (b.dataset.uvoz != null) { initProracun(); const i = +b.dataset.uvoz, pr = S.proracun, o = pr.osebe[i], ta = document.getElementById("pr-uvoz-" + i), vr = C.uvozVrstice(ta ? ta.value : "");
+    if (!o) return;
+    if (!vr.length) { prUvozMsg = { i, t: "Ni vrstic z zneskom. V Google Sheetu kopiraj stolpce Date, Amount, Description in Category." }; tool(cur); return; }
+    const kljuc = (x) => [x.m, x.d || "", +x.z, String(x.o || "").trim().toLowerCase()].join("|"), ze = new Map(), poM = {};
+    o.vnosi.forEach((x) => ze.set(kljuc(x), (ze.get(kljuc(x)) || 0) + 1));
+    let podv = 0;
+    vr.forEach((x) => { const row = { m: x.m || prMesec, d: x.d, z: x.z, o: x.o }, kk = kljuc(row);
+      if (ze.get(kk) > 0) { ze.set(kk, ze.get(kk) - 1); podv++; return; }
+      let k = x.kat ? pr.kategorije.find((c) => c.ime.trim().toLowerCase() === x.kat.trim().toLowerCase()) : null;
+      if (!k && x.kat) { k = { id: "k" + novId().slice(1), ime: x.kat.trim() }; pr.kategorije.push(k); }
+      o.vnosi.push({ id: novId(), ...row, k: k ? k.id : "" }); poM[row.m] = (poM[row.m] || 0) + 1; });
+    const n = Object.values(poM).reduce((a, c) => a + c, 0);
+    prUvozMsg = { i, t: n ? `${vrstic(n)}: ${Object.keys(poM).sort().map((m) => `${mesIme(m)} ${poM[m]}`).join(", ")}.${podv ? ` ${podv} jih je že bilo vpisanih, zato jih nisem dodal.` : ""}` : "Vse vrstice so že vpisane." };
+    tool(cur); save(); return; }
+  if (b.dataset.addKat) { initProracun(); S.proracun.kategorije.push({ id: "k" + novId().slice(1), ime: "Nova kategorija" }); prNastOdprto = true; tool(cur); save();
+    const f = document.getElementById(`i-proracun.kategorije.${S.proracun.kategorije.length - 1}.ime`); if (f) { f.focus(); f.select(); } return; }
+  if (b.dataset.delKat != null) { const K = S.proracun.kategorije, i = +b.dataset.delKat, k = K[i]; if (!k) return;
+    const n = S.proracun.osebe.reduce((s, o) => s + o.vnosi.filter((v) => v.k === k.id).length, 0);
+    if (n && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = `Res odstranim? ${stroskov(n)} ostane brez kategorije`; return; }
+    K.splice(i, 1); prNastOdprto = true; tool(cur); save(); return; }
+  if (b.dataset.addPrOseba) { initProracun(); const os = S.proracun.osebe; if (os.length >= 2) return; let id; do { id = "p" + novId().slice(1, 7); } while (os.some((o) => o.id === id));
+    os.push({ id, ime: "", vnosi: [] }); prNastOdprto = true; tool(cur); save(); return; }
+  if (b.dataset.delPrOseba != null) { const os = S.proracun.osebe, i = +b.dataset.delPrOseba, o = os[i]; if (!o || os.length < 2) return;
+    if (o.vnosi.length && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = `Res odstranim? Izbrišejo se tudi ${stroskov(o.vnosi.length)}`; return; }
+    os.splice(i, 1); prNastOdprto = true; tool(cur); save(); return; }
   if (b.dataset.chip) { S.produkti.produkti.push({ ime: b.dataset.chip, cena: null, znizanje: null, ze: null }); tool(cur); save(); return; }
   if (b.dataset.set) { setP(b.dataset.set, b.dataset.v); tool(cur); save(); return; }
   if (b.dataset.seg) { setP(b.dataset.seg, b.dataset.v === "1"); tool(cur); save(); return; }
@@ -2759,8 +3103,9 @@ app.addEventListener("click", (e) => {
   if (b.dataset.add) { const bl = BLANK[b.dataset.add] || BLANK[b.dataset.add.replace(/\.\d+\./g, ".#.")]; if (bl) { getP(b.dataset.add).push(clone(bl)); tool(cur); save(); } }
   if (b.dataset.del) { const ks = b.dataset.del.split("."), i = +ks.pop(), arr = getP(ks.join(".")); arr.splice(i, 1); if (ks[0] === "kredit" && ks[1] === "ponudbe" && S.kredit.izbrana >= arr.length) S.kredit.izbrana = 0; tool(cur); save(); }
   if (b.dataset.reset) { if (b.dataset.potrdi && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Res ponastavim? Klikni še enkrat"; return; } S[b.dataset.reset] = clone(DEF[b.dataset.reset]); tool(cur); save(); }
-  if (b.id === "reset") { if (b.dataset.sure) { S = clone(DEF); home(); save(); } else { b.dataset.sure = "1"; b.textContent = sync.shared ? "Res ponastavim vse, tudi za ostale člane? Klikni še enkrat" : "Res ponastavim vse? Klikni še enkrat"; } }
+  if (b.id === "reset") { if (b.dataset.sure) { const pr = S.proracun; S = clone(DEF); if (pr) S.proracun = pr; home(); save(); } else { b.dataset.sure = "1"; b.textContent = (sync.shared ? "Res ponastavim vse, tudi za ostale člane?" : "Res ponastavim vse?") + " Stroški v proračunu ostanejo. Klikni še enkrat"; } }
 });
+app.addEventListener("toggle", (e) => { if (e.target.classList && e.target.classList.contains("pr-nast")) prNastOdprto = e.target.open; }, true);
 window.addEventListener("hashchange", () => { obvestilo = ""; route(); });
 if (cloudOn) {
   HubCloud.zacni(CFG).then((c) => { cloud = c; c.obUporabniku(obUporabniku); }).catch(() => { if (authZnan) return; cloudOn = false; cloudPadel = true; authZnan = true; route(); });

@@ -12,6 +12,7 @@ Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v brskalniku: brez
 | **Prenova: kredit ali varčevanje** | Prenova takoj s kreditom ali najprej varčevanje, primerjava po 15 letih. |
 | **Primerjava stanovanj** | Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita. |
 | **Odplačevanje kredita** | En kredit, več kreditojemalcev: vsak odplačuje svoj del in vpisuje svoja izredna odplačila. Koliko še dolguje vsak, kolikšen del stanovanja je plačan, kaj prinesejo izredna odplačila in ali se je fiksna mera splačala. |
+| **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, grafa po kategorijah in zadnjih 12 mesecev, poraba skupaj z obrokom kredita. Kategorije lahko dodajaš in preimenuješ, vrstice prilepiš tudi iz Google Sheeta. |
 
 ### Kako se deli kredit pri odplačevanju
 
@@ -75,6 +76,7 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 | `cloud.js` | Prijava in shranjevanje v Firebase |
 | `firestore.rules` | Varnostna pravila za Cloud Firestore |
 | `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
+| `test_proracun.js` | Testi mesečnega proračuna in uvoza iz Google Sheeta (`node test_proracun.js`) |
 
 ## Omejitve
 

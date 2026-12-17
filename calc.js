@@ -459,7 +459,86 @@
     return res;
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost };
+  /* ---------------- 7. Mesecni proracun (po vzoru tabele za mesecni proracun: vsak vpisuje svoje stroske, skupni se delijo) ---------------- */
+  // premik meseca "LLLL-MM" za d mesecev (lahko cez leto)
+  function mesecPremik(m, d) {
+    let [y, mm] = String(m).split("-").map(Number); mm += d;
+    while (mm < 1) { mm += 12; y--; } while (mm > 12) { mm -= 12; y++; }
+    return `${y}-${String(mm).padStart(2, "0")}`;
+  }
+  // v = { kategorije: [{ id, ime }], osebe: [{ id, vnosi: [{ m: "2026-11", d, z, o, k }] }], delez: % skupnih stroskov prve osebe (samo pri dveh) }
+  // vrstica spada v mesec m, v katerem je vpisana (kot list v tabeli); obroki = { "2026-11": obrok kredita } ni del poravnave
+  function proracun(v, mesec, obroki) {
+    v = v || {}; obroki = obroki || {};
+    const kat = v.kategorije || [], os = v.osebe || [], n = os.length;
+    const z = (x) => (x === null || x === undefined || x === "" || !isFinite(+x) ? 0 : +x);
+    const d0 = n === 2 && v.delez !== null && v.delez !== undefined && v.delez !== "" && isFinite(+v.delez) ? Math.min(100, Math.max(0, +v.delez)) / 100 : null;
+    const deli = os.map((_, i) => (d0 === null ? 1 / n : i === 0 ? d0 : 1 - d0));
+    const ids = new Set(kat.map((k) => k.id));
+    const zaMesec = (m) => os.map((o) => {
+      const vn = (o.vnosi || []).filter((x) => x && x.m === m && z(x.z) !== 0), poKat = {};
+      kat.forEach((k) => (poKat[k.id] = 0));
+      let brez = 0; // brez kategorije (ali z odstranjeno) steje v vsote in poravnavo
+      vn.forEach((x) => { if (ids.has(x.k)) poKat[x.k] += z(x.z); else brez += z(x.z); });
+      return { id: o.id, skupaj: vn.reduce((s, x) => s + z(x.z), 0), stevilo: vn.length, poKat, brez };
+    });
+    const zdaj = zaMesec(mesec), skupaj = zdaj.reduce((s, o) => s + o.skupaj, 0);
+    // saldo > 0: oseba mora nakazati toliko, < 0: toliko prejme (pri 50 : 50 je to polovica razlike, kot v tabeli)
+    const osebe = zdaj.map((o, i) => ({ ...o, delez: deli[i], del: deli[i] * skupaj, saldo: deli[i] * skupaj - o.skupaj }));
+    const vrstica = (id, ime, po) => { const s = po.reduce((a, b) => a + b, 0); return { id, ime, po, skupaj: s, razlika: n === 2 ? deli[0] * s - po[0] : null }; };
+    const kategorije = kat.map((k) => vrstica(k.id, k.ime, zdaj.map((o) => o.poKat[k.id])));
+    const brez = vrstica(null, "Brez kategorije", zdaj.map((o) => o.brez));
+    const pm = mesecPremik(mesec, -1), prej = zaMesec(pm).reduce((s, o) => s + o.skupaj, 0);
+    const meseci = []; // zadnjih 12 mesecev do izbranega (januar tako pokaze tudi lansko leto)
+    for (let i = 11; i >= 0; i--) {
+      const m = mesecPremik(mesec, -i), po = zaMesec(m).map((o) => o.skupaj), s = po.reduce((a, b) => a + b, 0);
+      meseci.push({ m, po, skupaj: s, obrok: z(obroki[m]), zObrokom: s + z(obroki[m]) });
+    }
+    const zVnosi = meseci.filter((x) => x.skupaj !== 0), obrok = z(obroki[mesec]);
+    return { mesec, osebe, skupaj, kategorije, brez, obrok, zObrokom: skupaj + obrok,
+      prejsnji: { mesec: pm, skupaj: prej }, sprememba: prej > 0 ? (skupaj - prej) / prej : null,
+      meseci, povprecje: zVnosi.length ? zVnosi.reduce((s, x) => s + x.skupaj, 0) / zVnosi.length : 0 };
+  }
+  // znesek, kot ga kopira Google Sheet: "$1,234.56", "1.234,56 €", "18,3", "-5"
+  function znesekIz(s) {
+    let t = String(s === null || s === undefined ? "" : s).replace(/[\s €$£]|EUR/gi, "");
+    if (!t) return null;
+    const neg = /^\(.*\)$/.test(t) || /^[-−]/.test(t);
+    t = t.replace(/[()+\-−]/g, "");
+    const lc = t.lastIndexOf(","), ld = t.lastIndexOf(".");
+    if (lc >= 0 && ld >= 0) t = lc > ld ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+    else if (lc >= 0) t = /,\d{1,2}$/.test(t) ? t.replace(/,(?=\d{1,2}$)/, ".").replace(/,/g, "") : t.replace(/,/g, "");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    if (!/^\d+(\.\d+)?$/.test(t)) return null;
+    const x = Number(t);
+    return neg ? -x : x;
+  }
+  // datum: "8.11.2026", "2026-11-08" ali "11/8/2026" (Google Sheet v ameriski obliki M/D/LLLL)
+  function datumIz(s) {
+    const t = String(s || "").trim(); let m, y, mo, d;
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) [y, mo, d] = [+m[1], +m[2], +m[3]];
+    else if ((m = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/.exec(t))) [y, mo, d] = [+m[3], +m[2], +m[1]];
+    else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t))) [y, mo, d] = [+m[3], +m[1], +m[2]];
+    else return "";
+    if (mo < 1 || mo > 12 || d < 1 || d > new Date(y, mo, 0).getDate()) return "";
+    return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  }
+  // vrstice, kopirane iz Google Sheeta (stolpci Date, Amount, Description, Category, med njimi tabulator); glava in prazne vrstice odpadejo
+  function uvozVrstice(besedilo) {
+    const out = [];
+    String(besedilo || "").split(/\r?\n/).forEach((line) => {
+      if (!line.trim()) return;
+      let c = line.split("\t").map((x) => x.trim());
+      if (!datumIz(c[0]) && znesekIz(c[0]) !== null && znesekIz(c[1]) === null) c = [""].concat(c); // kopirano brez stolpca z datumom
+      const z = znesekIz(c[1]);
+      if (z === null || z === 0) return;
+      const d = datumIz(c[0]);
+      out.push({ d, m: d ? d.slice(0, 7) : "", z, o: c[2] || "", kat: c[3] || "" });
+    });
+    return out;
+  }
+
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, znesekIz, datumIz, uvozVrstice };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);
