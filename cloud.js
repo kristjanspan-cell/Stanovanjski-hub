@@ -2,6 +2,7 @@
    Nastavitve so v firebase-config.js. Dokler so prazne, se tu ne naloži nič in HUB dela samo v brskalniku.
    Podatki: users/{uid} = { space, own }   spaces/{id} = { owner, members, names, invite, d, o, t, by }
    d.<orodje> = številke orodja (JSON), o.<id> = en kreditojemalec pri odplačevanju (JSON).
+   widgets/{id} = { space, j, t }: kratek povzetek proračuna za widget na telefonu (samo vsote meseca, brez posameznih stroškov).
    Kdo sme brati in pisati, določajo pravila v firestore.rules. */
 (function (root) {
   "use strict";
@@ -45,6 +46,9 @@
         novoPovabilo: (id) => { const z = zeton(); return fs.updateDoc(prostor(id), { invite: z }).then(() => z); },
         izstopi: (id, uid) => fs.updateDoc(prostor(id), { members: fs.arrayRemove(uid), ["names." + uid]: fs.deleteField() }),
         odstraniClana: (id, uid) => fs.updateDoc(prostor(id), { members: fs.arrayRemove(uid), ["names." + uid]: fs.deleteField(), invite: zeton() }),
+        // widget na telefonu: povzetek proračuna zapišejo in izbrišejo samo člani HUB-a, bere ga widget z dolgim naključnim id
+        widget: (wid, id, j) => fs.setDoc(fs.doc(db, "widgets", wid), { space: id, j, t: Date.now() }),
+        brisiWidget: (wid) => fs.deleteDoc(fs.doc(db, "widgets", wid)),
       };
     });
     return zagon;

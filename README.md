@@ -14,6 +14,20 @@ Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v brskalniku: brez
 | **Odplačevanje kredita** | En kredit, več kreditojemalcev: vsak odplačuje svoj del in vpisuje svoja izredna odplačila. Koliko še dolguje vsak, kolikšen del stanovanja je plačan, kaj prinesejo izredna odplačila in ali se je fiksna mera splačala. |
 | **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, grafa po kategorijah in zadnjih 12 mesecev, poraba skupaj z obrokom kredita. Kategorije lahko dodajaš in preimenuješ, vrstice prilepiš tudi iz Google Sheeta. |
 
+### Nastavitve: barvna shema
+
+V **Nastavitvah** (zadnja vrstica menija; na telefonu zobnik zgoraj desno) izbereš videz:
+
+| Shema | Videz |
+|---|---|
+| **Oglje** (privzeta) | temna z oranžnimi poudarki |
+| **Polnoč** | temna z modrimi poudarki |
+| **Papir** | svetla z oranžnimi poudarki |
+| **Jasno** | svetla z modrimi poudarki |
+| **Samodejno** | sledi svetli ali temni temi naprave: v svetli Papir, v temni Oglje |
+
+Izbira se shrani v brskalnik na tej napravi (`localStorage`, ključ `hub-tema`), ne v oblak, zato ima vsak član skupnega HUB-a in vsaka naprava svojo. Besedilo in grafi so v vseh shemah preverjeni na kontrast. Dokumenta A4 in PDF sta v vseh shemah enaka in bela.
+
 ### Kako se deli kredit pri odplačevanju
 
 - Vsak kreditojemalec vpiše svoj del kredita (ni nujno pol-pol). Obrok se deli po delih.
@@ -58,27 +72,39 @@ Vrednosti v `firebase-config.js` niso skrivnost: vsak brskalnik jih mora prebrat
 
 Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako orodje in vsak kreditojemalec se shranjujeta posebej, zato se vpisi dveh ljudi ob istem času ne prepišejo. Če dva hkrati spremenita isto polje, obvelja zadnja sprememba.
 
+### Widget na telefonu (neobvezno)
+
+Widget za domači zaslon (na primer widget aplikacije Claude na iPhonu) lahko kaže mesečni proračun brez prijave. HUB mu ob vsaki spremembi zapiše kratek povzetek v `widgets/<id>`: porabo meseca po osebah, kdo komu nakaže, obrok kredita in vsote zadnjih 12 mesecev. Posameznih stroškov, opisov in kategorij v povzetku ni.
+
+1. V Firebase objavi pravila iz `firestore.rules` (vsebujejo pravilo za `widgets`).
+2. Prijavljen odpri `https://<tvoja-stran>/#widget=<id>`, kjer je `<id>` dolg naključen niz (20 do 40 malih črk in števk), ki ga pozna widget. HUB pokaže, kaj bo widget videl, in poveže ga šele, ko klikneš **Poveži widget**. Povezave, ki je nisi dobil od svojega widgeta, ne potrdi.
+3. Widget bere `https://firestore.googleapis.com/v1/projects/<projectId>/databases/(default)/documents/widgets/<id>` (polje `j` je povzetek v JSON).
+
+Povzetek lahko prebere vsak, ki pozna id, zato ga ne deli. Widget odklopiš v Mesečnem proračunu pod **Kategorije, osebe in delitev**: povzetek se izbriše iz oblaka. Gumb v widgetu lahko odpre `#proracun/nov/0` (ali `/1`): HUB doda nov strošek prve (ali druge) osebe.
+
 ## Številke in zasebnost
 
 - Začetne številke v `defaults.js` so izmišljeni primeri. V HUB-u jih zamenjaj s svojimi.
 - **Brez prijave** se številke shranijo samo v tvojem brskalniku (`localStorage`).
 - **S prijavo** so številke shranjene v Googlovi storitvi Firebase (Cloud Firestore). Dostop imajo člani tvojega HUB-a in lastnik Firebase projekta (skrbnik strani), ki v Firebase vidi tudi e-naslove uporabnikov.
+- **Z widgetom** je povzetek proračuna (vsote, imena oseb, poravnava, obrok kredita) berljiv vsakomur, ki pozna id widgeta. Brez widgeta tega zapisa ni.
 - Pisave se naložijo z Google Fonts. Knjižnice Firebase se naložijo z `gstatic.com`, samo ko je prijava nastavljena.
 
 ## Datoteke
 
 | Datoteka | Vsebina |
 |---|---|
-| `index.html` | Vmesnik: orodja, grafi, prijava in skupni HUB |
+| `index.html` | Vmesnik: orodja, grafi, prijava, skupni HUB in nastavitve (barvne sheme) |
 | `calc.js` | Izračuni: čiste funkcije brez DOM-a, formule prenesene iz Excel zvezkov |
 | `defaults.js` | Začetne številke (primeri) |
 | `firebase-config.js` | Nastavitve Firebase (prazno = brez prijave) |
 | `cloud.js` | Prijava in shranjevanje v Firebase |
 | `firestore.rules` | Varnostna pravila za Cloud Firestore |
 | `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
-| `test_proracun.js` | Testi mesečnega proračuna in uvoza iz Google Sheeta (`node test_proracun.js`) |
+| `test_proracun.js` | Testi mesečnega proračuna, uvoza iz Google Sheeta in povzetka za widget (`node test_proracun.js`) |
 
 ## Omejitve
 
+- Na iPhonu in iPadu Safari nariše datumsko polje po svoje. HUB ga zato drži v njegovem stolpcu in mu ne dovoli čez sosednje polje. Na iOS-u so polja na ozkem zaslonu v pisavi 16 px, da Safari strani ob tapu v polje ne poveča.
 - Gumb **Shrani v PDF** pripravi PDF v brskalniku in ga shrani med prenose. Potrebuje internetno povezavo, ker ob prvem kliku naloži knjižnici html2canvas in jsPDF (cdnjs.cloudflare.com).
 - Izračuni so informativni. Dejanske pogoje kredita vedno preveri pri banki.

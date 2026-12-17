@@ -499,6 +499,22 @@
       prejsnji: { mesec: pm, skupaj: prej }, sprememba: prej > 0 ? (skupaj - prej) / prej : null,
       meseci, povprecje: zVnosi.length ? zVnosi.reduce((s, x) => s + x.skupaj, 0) / zVnosi.length : 0 };
   }
+  // kratek povzetek meseca za widget na telefonu. Widget ga bere brez prijave, zato samo vsote: brez posameznih stroskov, opisov in kategorij.
+  // obroki = { "LLLL-MM": obrok kredita s stroski banke }, obrokiPo = { "LLLL-MM": [del obroka vsake osebe] }, imena = imena oseb, kot jih kaze HUB
+  function widgetPovzetek(v, mesec, obroki, obrokiPo, imena, cas) {
+    obroki = obroki || {}; obrokiPo = obrokiPo || {};
+    const r = proracun(v, mesec, obroki), n = r.osebe.length, dva = n === 2, nm = mesecPremik(mesec, 1);
+    const c2 = (x) => Math.round((+x || 0) * 100) / 100, deli = (m) => (Array.isArray(obrokiPo[m]) && obrokiPo[m].length === n ? obrokiPo[m].map(c2) : []);
+    return {
+      v: 1, m: mesec, t: cas || 0,
+      n: r.osebe.map((_, i) => String((imena || [])[i] || "").trim().slice(0, 40) || `Oseba ${i + 1}`),
+      s: r.osebe.map((o) => c2(o.skupaj)),
+      sal: dva ? c2(r.osebe[0].saldo) : null, // > 0: prva oseba nakaze drugi
+      ps: c2(r.prejsnji.skupaj), psal: dva ? c2(proracun(v, r.prejsnji.mesec, obroki).osebe[0].saldo) : null,
+      ob: c2(r.obrok), obPo: deli(mesec), obN: c2(obroki[nm]), obNPo: deli(nm), // naslednji mesec: widget ga pokaze ob prehodu meseca
+      avg: c2(r.povprecje), h: r.meseci.map((x) => c2(x.skupaj)),
+    };
+  }
   // znesek, kot ga kopira Google Sheet: "$1,234.56", "1.234,56 €", "18,3", "-5"
   function znesekIz(s) {
     let t = String(s === null || s === undefined ? "" : s).replace(/[\s €$£]|EUR/gi, "");
@@ -538,7 +554,7 @@
     return out;
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, znesekIz, datumIz, uvozVrstice };
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, widgetPovzetek, znesekIz, datumIz, uvozVrstice };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);

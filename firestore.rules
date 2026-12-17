@@ -3,6 +3,9 @@ rules_version = '2';
 // - users/{uid}: vsak bere in piše samo svoj profil.
 // - spaces/{id}: HUB berejo in urejajo samo člani. Pridružiš se lahko samo z veljavnim žetonom iz povezave
 //   za povabilo in dodaš lahko samo sebe. Lastnik lahko odstrani druge, ostali lahko izstopijo.
+// - widgets/{id}: kratek povzetek proračuna za widget na telefonu (vsote meseca, poravnava, obrok, zadnjih 12 mesecev;
+//   brez posameznih stroškov). Widget nima prijave, zato ga bere vsak, ki pozna dolgi naključni id. Seznama ni.
+//   Pišejo in brišejo ga samo člani HUB-a, ki mu povzetek pripada.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -13,6 +16,22 @@ service cloud.firestore {
       return x.get('d', {}).size() <= 16 && x.get('o', {}).size() <= 12 && x.get('names', {}).size() <= 8;
     }
     function inviteOk() { return request.resource.data.invite is string && request.resource.data.invite.size() >= 16; }
+    function clanHuba(sid) {
+      return signedIn() && sid is string && exists(/databases/$(database)/documents/spaces/$(sid))
+        && me() in get(/databases/$(database)/documents/spaces/$(sid)).data.members;
+    }
+    function widgetOk() {
+      let x = request.resource.data;
+      return x.keys().hasOnly(['space', 'j', 't']) && x.space is string && x.j is string && x.j.size() <= 4000 && x.t is number;
+    }
+
+    match /widgets/{wid} {
+      allow get: if wid.size() >= 20 && wid.size() <= 40;
+      allow list: if false;
+      allow create: if wid.size() >= 20 && wid.size() <= 40 && widgetOk() && clanHuba(request.resource.data.space);
+      allow update: if widgetOk() && request.resource.data.space == resource.data.space && clanHuba(resource.data.space);
+      allow delete: if clanHuba(resource.data.space);
+    }
 
     match /users/{userId} {
       allow get: if signedIn() && me() == userId;

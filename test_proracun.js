@@ -88,5 +88,21 @@ eq("znesek: negativen", C.znesekIz("-12,50"), -12.5);
 eq("znesek: tisocice s piko", C.znesekIz("1.250"), 1250);
 eq("znesek: besedilo ni znesek", C.znesekIz("Amount"), null);
 
+// povzetek za widget na telefonu: vsote, poravnava, obrok in zadnjih 12 mesecev, nic drugega
+const Wp = C.widgetPovzetek(P, "2030-05", { "2030-05": 900, "2030-06": 910 }, { "2030-05": [450, 450], "2030-06": [455, 455] }, ["Ana", " "], 123);
+eq("widget: samo ta polja (brez stroskov, opisov in kategorij)", Object.keys(Wp), ["v", "m", "t", "n", "s", "sal", "ps", "psal", "ob", "obPo", "obN", "obNPo", "avg", "h"]);
+eq("widget: mesec in cas", [Wp.m, Wp.t], ["2030-05", 123]);
+eq("widget: prazno ime dobi privzeto", Wp.n, ["Ana", "Oseba 2"]);
+eq("widget: vsote oseb in poravnava", [Wp.s, Wp.sal], [[150, 300], 75]);
+eq("widget: prejsnji mesec in njegova poravnava (120/2 - 80)", [Wp.ps, Wp.psal], [120, -20]);
+eq("widget: obrok tega in naslednjega meseca", [Wp.ob, Wp.obN, Wp.obPo, Wp.obNPo], [900, 910, [450, 450], [455, 455]]);
+eq("widget: 12 mesecev, zadnji je ta mesec", [Wp.h.length, Wp.h[11], Wp.h[10], Wp.h[0]], [12, 450, 120, 0]);
+eq("widget: povprecje mesecev s stroski", Wp.avg, 285);
+eq("widget: zaokrozeno na cente", C.widgetPovzetek({ kategorije: KAT, osebe: [{ id: "a", vnosi: [v("2030-05", 10.005, "hr"), v("2030-05", 0.3333, "hr")] }] }, "2030-05", {}, {}, ["Ana"]).s, [10.34]);
+const W1 = C.widgetPovzetek({ ...P, osebe: [P.osebe[0]] }, "2030-05", { "2030-05": 900 }, { "2030-05": [450, 450] }, ["Ana"]);
+eq("widget: ena oseba nima poravnave, deli obroka se ne ujemajo z osebami", [W1.sal, W1.psal, W1.obPo, W1.n], [null, null, [], ["Ana"]]);
+eq("widget: dolga imena so skrajsana", C.widgetPovzetek(P, "2030-05", {}, {}, ["x".repeat(90), "B"]).n[0].length, 40);
+eq("widget: zapis je kratek", JSON.stringify(C.widgetPovzetek(P, "2030-05", {}, {}, ["x".repeat(90), "y".repeat(90)], Date.now())).length < 1000, true);
+
 console.log(fails ? `\n${fails} FAIL` : "\nALL OK (proracun)");
 process.exit(fails ? 1 : 0);
