@@ -6,6 +6,7 @@ rules_version = '2';
 // - widgets/{id}: kratek povzetek proračuna za widget na telefonu (vsote meseca, poravnava, obrok, zadnjih 12 mesecev;
 //   brez posameznih stroškov). Widget nima prijave, zato ga bere vsak, ki pozna dolgi naključni id. Seznama ni.
 //   Pišejo in brišejo ga samo člani HUB-a, ki mu povzetek pripada.
+// - zasebno/{uid}: stanje na računih (zasebno orodje). Bere, piše in briše ga samo ta uporabnik; člani skupnega HUB-a ne.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -31,6 +32,15 @@ service cloud.firestore {
       allow create: if wid.size() >= 20 && wid.size() <= 40 && widgetOk() && clanHuba(request.resource.data.space);
       allow update: if widgetOk() && request.resource.data.space == resource.data.space && clanHuba(resource.data.space);
       allow delete: if clanHuba(resource.data.space);
+    }
+
+    match /zasebno/{userId} {
+      allow get, delete: if signedIn() && me() == userId;
+      allow list: if false;
+      allow create, update: if signedIn() && me() == userId
+        && request.resource.data.keys().hasOnly(['j', 't'])
+        && request.resource.data.j is string && request.resource.data.j.size() <= 500000
+        && request.resource.data.t is number;
     }
 
     match /users/{userId} {

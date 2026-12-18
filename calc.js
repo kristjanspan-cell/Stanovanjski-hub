@@ -554,7 +554,84 @@
     return out;
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, widgetPovzetek, znesekIz, datumIz, uvozVrstice };
+  // ---------- STANJE NA RAČUNIH (zasebno orodje): stanja računov po datumih, vsote po vrstah ----------
+  // z = { racuni: [{ id, ime, vrsta: "pri" | "del" | "kri" }], vnosi: [{ id, d: "LLLL-MM-DD", z: { <id računa>: znesek } }] }
+  const VRSTE = ["pri", "del", "kri"]; // prihranki, delnice, kripto
+  const c2 = (x) => Math.round((+x || 0) * 100) / 100;
+  function stanjeRacunov(z) {
+    const racuni = (z && Array.isArray(z.racuni) ? z.racuni : []).filter((r) => r && r.id);
+    const vrsta = (r) => (VRSTE.includes(r.vrsta) ? r.vrsta : "pri");
+    const vnosi = (z && Array.isArray(z.vnosi) ? z.vnosi : []).filter((v) => v && /^\d{4}-\d{2}-\d{2}$/.test(v.d)).map((v) => {
+      const po = { pri: 0, del: 0, kri: 0 }; let skupaj = 0;
+      racuni.forEach((r) => { const x = +((v.z || {})[r.id]) || 0; po[vrsta(r)] += x; skupaj += x; });
+      return { id: v.id, d: v.d, po: { pri: c2(po.pri), del: c2(po.del), kri: c2(po.kri) }, skupaj: c2(skupaj), razlika: null };
+    }).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)); // isti dan: vrstni red vpisa
+    vnosi.forEach((v, i) => { if (i) v.razlika = c2(v.skupaj - vnosi[i - 1].skupaj); });
+    let naj = null, min = null;
+    vnosi.forEach((v) => { if (!naj || v.skupaj > naj.skupaj) naj = v; if (!min || v.skupaj < min.skupaj) min = v; });
+    // po mesecih: zadnje stanje v mesecu; rast proti istemu mesecu leto prej (indeks = rast / lanska vrednost)
+    const mes = {}; vnosi.forEach((v) => (mes[v.d.slice(0, 7)] = v.skupaj));
+    const kl = (y, m) => `${y}-${String(m).padStart(2, "0")}`, val = (k) => (k in mes ? mes[k] : null);
+    const leta = [...new Set(vnosi.map((v) => +v.d.slice(0, 4)))].sort((a, b) => a - b);
+    const tabela = Array.from({ length: 12 }, (_, i) => ({ m: i + 1, leta: leta.map((y) => {
+      const v = val(kl(y, i + 1)), p = val(kl(y - 1, i + 1));
+      return { y, v, rast: v !== null && p !== null ? c2(v - p) : null, indeks: v !== null && p ? (v - p) / p : null };
+    }) }));
+    const zad = vnosi.length ? vnosi[vnosi.length - 1] : null, prej = vnosi.length > 1 ? vnosi[vnosi.length - 2] : null;
+    const lani = zad ? val(kl(+zad.d.slice(0, 4) - 1, +zad.d.slice(5, 7))) : null;
+    const delez = zad && zad.skupaj > 0 ? { pri: zad.po.pri / zad.skupaj, del: zad.po.del / zad.skupaj, kri: zad.po.kri / zad.skupaj } : null;
+    return { racuni, vnosi, zad, prej, naj, min, razpon: naj && min ? c2(min.skupaj - naj.skupaj) : null, leta, tabela, lani,
+      lanskaRast: zad && lani !== null ? c2(zad.skupaj - lani) : null, lanskiIndeks: zad && lani ? (zad.skupaj - lani) / lani : null, delez };
+  }
+  // vrsta računa po imenu (ko iz tabele ni mogoče razbrati): borze kriptovalut, borzni posredniki, ostalo prihranki
+  function vrstaPoImenu(ime) {
+    const t = String(ime || "").toLowerCase();
+    if (/binance|nexo|coinbase|kraken|bitstamp|bitpanda|crypto|kripto|coin|btc|eth|ledger|bybit|okx|kucoin/.test(t)) return "kri";
+    if (/trading ?212|ibkr|interactive|etoro|degiro|xtb|stock|delnic|etf|sklad|invest|broker|ilirika|saxo|lightyear|scalable/.test(t)) return "del";
+    return "pri";
+  }
+  const vrstaStolpca = (ime) => { const t = String(ime || "").toLowerCase();
+    if (/^(savings|prihranki|varčevanje|varcevanje|cash|gotovina)$/.test(t)) return "pri";
+    if (/^(stocks|delnice|vlo[žz]be|investments|etf)$/.test(t)) return "del";
+    if (/^(coins|crypto|kripto|kriptovalute)$/.test(t)) return "kri";
+    return null; };
+  // vrstice, kopirane iz Excela ali Google Sheeta: glava z »Datum« in imeni računov, nato vrstica na datum.
+  // Stolpci z vsotami (npr. Savings, Stocks, Coins, Skupaj) se prepoznajo po vsoti in ne postanejo računi; vse desno od njih odpade.
+  function uvozStanja(besedilo) {
+    const vrstice = String(besedilo || "").split(/\r?\n/).map((l) => l.split("\t").map((x) => x.trim()));
+    const gi = vrstice.findIndex((c) => /^(datum|date|dan)$/i.test(c[0] || ""));
+    if (gi < 0) return { racuni: [], vnosi: [], napaka: "glava" };
+    const glava = vrstice[gi], podatki = vrstice.slice(gi + 1).filter((c) => datumIz(c[0]));
+    if (!podatki.length) return { racuni: [], vnosi: [], napaka: "vrstice" };
+    const st = (c, j) => { const x = znesekIz(c[j]); return x === null ? null : x; };
+    // številski stolpci za datumom (do prvega praznega naslova ali stolpca brez številk)
+    const kand = [];
+    for (let j = 1; j < glava.length; j++) { if (!glava[j] || !podatki.some((c) => st(c, j) !== null)) break; kand.push(j); }
+    if (!kand.length) return { racuni: [], vnosi: [], napaka: "stolpci" };
+    const vs = (c, js) => js.reduce((a, j) => a + (st(c, j) || 0), 0), enako = (a, b) => Math.abs(a - b) <= 1.5;
+    // stolpec »Skupaj«: prvi, ki je v vseh vrsticah vsota vseh stolpcev pred njim; računi so stolpci pred prvim takim vmesnim seštevkom
+    let n = kand.length, skupajJ = -1;
+    for (let k = 1; k < kand.length; k++) {
+      for (let s = k; s < kand.length; s++) if (podatki.every((c) => enako(st(c, kand[s]) || 0, vs(c, kand.slice(0, k))))) { n = k; skupajJ = kand[s]; break; }
+      if (skupajJ >= 0) break;
+    }
+    const rj = kand.slice(0, n), skupine = skupajJ >= 0 ? kand.slice(n, kand.indexOf(skupajJ)) : [];
+    // vrste računov: razporeditev, pri kateri se stolpci skupin (Savings, Stocks, Coins) ujemajo z vsotami računov
+    let vrste = rj.map((j) => vrstaPoImenu(glava[j]));
+    const sv = skupine.map((j) => vrstaStolpca(glava[j]));
+    if (skupine.length && skupine.length <= 3 && rj.length <= 9 && sv.every(Boolean)) {
+      const N = Math.pow(skupine.length, rj.length);
+      for (let code = 0; code < N; code++) {
+        const dod = []; let x = code; for (let i = 0; i < rj.length; i++) { dod.push(x % skupine.length); x = Math.floor(x / skupine.length); }
+        if (podatki.every((c) => skupine.every((sj, g) => enako(st(c, sj) || 0, vs(c, rj.filter((_, i) => dod[i] === g)))))) { vrste = dod.map((g) => sv[g]); break; }
+      }
+    }
+    const racuni = rj.map((j, i) => ({ ime: glava[j], vrsta: vrste[i] }));
+    const vnosi = podatki.map((c) => ({ d: datumIz(c[0]), z: rj.map((j) => st(c, j) || 0) }));
+    return { racuni, vnosi, napaka: "" };
+  }
+
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, widgetPovzetek, znesekIz, datumIz, uvozVrstice, stanjeRacunov, uvozStanja, vrstaPoImenu };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);

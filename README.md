@@ -4,15 +4,22 @@ Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v brskalniku: brez
 
 ## Orodja
 
+V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za kredit so zbrana pod **Kredit**: skupina se odpre ob kliku, na strani orodja za kredit je odprta sama. Na domači strani so v eni kartici.
+
 | Orodje | Kaj izračuna |
 |---|---|
+| **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, grafa po kategorijah in zadnjih 12 mesecev, poraba skupaj z obrokom kredita. Kategorije lahko dodajaš in preimenuješ, vrstice prilepiš tudi iz Google Sheeta. |
+| **Stanje na računih** (zasebno) | Stanje na računih po datumih (prihranki, delnice, kripto): skupaj in sprememba od prejšnjega vpisa, razdelitev po vrstah, najvišje in najnižje stanje, graf gibanja in tabela po mesecih z rastjo proti lanskemu letu. Vrstice prilepiš iz Excela. Vidi ga samo prijavljena oseba v svojem HUB-u. |
 | **Kalkulator kredita** | Obrok z vodenjem in paketom, gotovina ob nakupu, kreditna sposobnost in koliko ostane od plače. |
 | **Ponudbe bank** | Tri ponudbe drug ob drugi: gotovina, mesečno in skupaj preplačano. |
 | **Produkti banke** | Ali se zavarovanje ali paket splača zaradi nižje obrestne mere. |
 | **Prenova: kredit ali varčevanje** | Prenova takoj s kreditom ali najprej varčevanje, primerjava po 15 letih. |
 | **Primerjava stanovanj** | Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita. |
 | **Odplačevanje kredita** | En kredit, več kreditojemalcev: vsak odplačuje svoj del in vpisuje svoja izredna odplačila. Koliko še dolguje vsak, kolikšen del stanovanja je plačan, kaj prinesejo izredna odplačila in ali se je fiksna mera splačala. |
-| **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, grafa po kategorijah in zadnjih 12 mesecev, poraba skupaj z obrokom kredita. Kategorije lahko dodajaš in preimenuješ, vrstice prilepiš tudi iz Google Sheeta. |
+
+### Stanje na računih: uvoz iz Excela
+
+V Excelu označi vrstico z naslovi (`Datum`, imena računov …) in vse vrstice pod njo, kopiraj in prilepi v **Računi in uvoz**. Datumi so lahko `18.12.2025` ali `2025-12-18`, zneski s pikami za tisočice. Stolpci z vsotami (npr. `Savings`, `Stocks`, `Coins`, `Skupaj`) niso računi: HUB jih prepozna po vsoti in iz njih razbere, kateri račun je prihranek, delnica ali kripto. Vse desno od stolpca z vsoto (npr. Higher/Lower, Best/Worst) odpade. Vpis z istim datumom se posodobi. Mesečno tabelo HUB izračuna sam: v vsakem mesecu velja zadnje stanje.
 
 ### Nastavitve: barvna shema
 
@@ -70,6 +77,8 @@ Vrednosti v `firebase-config.js` niso skrivnost: vsak brskalnik jih mora prebrat
 2. Kopiraj povezavo in jo pošlji osebi, s katero deliš kredit. Povezava velja za eno pridružitev; za naslednjo osebo ustvari novo.
 3. Oseba odpre povezavo, se prijavi s svojim računom in klikne **Pridruži se**.
 
+Povabljeni član vidi samo **Mesečni proračun** in **Odplačevanje kredita**. **Stanje na računih** je zasebno: shrani se v ločen zapis `zasebno/<uid>`, ki ga pravila v `firestore.rules` dovolijo brati in pisati samo njegovemu lastniku. Ostala orodja za kredit so članu le skrita v meniju, njihove številke so del skupnega HUB-a.
+
 Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako orodje in vsak kreditojemalec se shranjujeta posebej, zato se vpisi dveh ljudi ob istem času ne prepišejo. Če dva hkrati spremenita isto polje, obvelja zadnja sprememba.
 
 ### Widget na telefonu (neobvezno)
@@ -87,6 +96,7 @@ Povzetek lahko prebere vsak, ki pozna id, zato ga ne deli. Widget odklopiš v Me
 - Začetne številke v `defaults.js` so izmišljeni primeri. V HUB-u jih zamenjaj s svojimi.
 - **Brez prijave** se številke shranijo samo v tvojem brskalniku (`localStorage`).
 - **S prijavo** so številke shranjene v Googlovi storitvi Firebase (Cloud Firestore). Dostop imajo člani tvojega HUB-a in lastnik Firebase projekta (skrbnik strani), ki v Firebase vidi tudi e-naslove uporabnikov.
+- **Stanje na računih** se s prijavo shrani v tvoj zasebni zapis (`zasebno/<uid>`), ki ga ne vidijo člani skupnega HUB-a. Brez prijave ostane v tem brskalniku. Ob posodobitvi HUB-a v Firebase znova objavi `firestore.rules`, sicer se stanje ne shrani.
 - **Z widgetom** je povzetek proračuna (vsote, imena oseb, poravnava, obrok kredita) berljiv vsakomur, ki pozna id widgeta. Brez widgeta tega zapisa ni.
 - Pisave se naložijo z Google Fonts. Knjižnice Firebase se naložijo z `gstatic.com`, samo ko je prijava nastavljena.
 
@@ -94,7 +104,7 @@ Povzetek lahko prebere vsak, ki pozna id, zato ga ne deli. Widget odklopiš v Me
 
 | Datoteka | Vsebina |
 |---|---|
-| `index.html` | Vmesnik: orodja, grafi, prijava, skupni HUB in nastavitve (barvne sheme) |
+| `index.html` | Vmesnik: orodja, grafi, prijava, skupni HUB, stanje na računih in nastavitve (barvne sheme) |
 | `calc.js` | Izračuni: čiste funkcije brez DOM-a, formule prenesene iz Excel zvezkov |
 | `defaults.js` | Začetne številke (primeri) |
 | `firebase-config.js` | Nastavitve Firebase (prazno = brez prijave) |
@@ -102,9 +112,11 @@ Povzetek lahko prebere vsak, ki pozna id, zato ga ne deli. Widget odklopiš v Me
 | `firestore.rules` | Varnostna pravila za Cloud Firestore |
 | `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
 | `test_proracun.js` | Testi mesečnega proračuna, uvoza iz Google Sheeta in povzetka za widget (`node test_proracun.js`) |
+| `test_stanje.js` | Testi stanja na računih in uvoza iz Excela (`node test_stanje.js`) |
 
 ## Omejitve
 
 - Na iPhonu in iPadu Safari nariše datumsko polje po svoje. HUB ga zato drži v njegovem stolpcu in mu ne dovoli čez sosednje polje. Na iOS-u so polja na ozkem zaslonu v pisavi 16 px, da Safari strani ob tapu v polje ne poveča.
+- Ko se številke shranijo, jih oblak takoj vrne. HUB tega ne riše znova, polje, v katerem pišeš, pa ostane na istem mestu, tudi ko se kartica nad njim zviša. Prej je stran na telefonu ob vnosu skočila.
 - Gumb **Shrani v PDF** pripravi PDF v brskalniku in ga shrani med prenose. Potrebuje internetno povezavo, ker ob prvem kliku naloži knjižnici html2canvas in jsPDF (cdnjs.cloudflare.com).
 - Izračuni so informativni. Dejanske pogoje kredita vedno preveri pri banki.

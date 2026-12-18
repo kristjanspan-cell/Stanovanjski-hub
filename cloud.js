@@ -3,6 +3,7 @@
    Podatki: users/{uid} = { space, own }   spaces/{id} = { owner, members, names, invite, d, o, t, by }
    d.<orodje> = številke orodja (JSON), o.<id> = en kreditojemalec pri odplačevanju (JSON).
    widgets/{id} = { space, j, t }: kratek povzetek proračuna za widget na telefonu (samo vsote meseca, brez posameznih stroškov).
+   zasebno/{uid} = { j, t }: stanje na računih (JSON); bere in piše ga samo ta uporabnik, člani skupnega HUB-a ne.
    Kdo sme brati in pisati, določajo pravila v firestore.rules. */
 (function (root) {
   "use strict";
@@ -49,6 +50,9 @@
         // widget na telefonu: povzetek proračuna zapišejo in izbrišejo samo člani HUB-a, bere ga widget z dolgim naključnim id
         widget: (wid, id, j) => fs.setDoc(fs.doc(db, "widgets", wid), { space: id, j, t: Date.now() }),
         brisiWidget: (wid) => fs.deleteDoc(fs.doc(db, "widgets", wid)),
+        // stanje na računih: zasebni zapis prijavljenega uporabnika (ni v skupnem HUB-u)
+        zasebno: (uid, naPodatke, naNapako) => fs.onSnapshot(fs.doc(db, "zasebno", uid), (s) => naPodatke(s.exists() ? s.data() : null), naNapako),
+        shraniZasebno: (uid, j) => fs.setDoc(fs.doc(db, "zasebno", uid), { j, t: Date.now() }),
       };
     });
     return zagon;
