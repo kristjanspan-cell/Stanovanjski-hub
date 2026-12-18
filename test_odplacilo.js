@@ -132,5 +132,20 @@ eq("brez izrednih: konec po 30 letih", bz.konecBrez, "2055-12-15");
 eq("brez zneska: ok = false", C.odplaciloOsebe({ ...base, osebe: [{ id: "a", znesek: null }] }, DAN).ok, false);
 eq("brez datuma: ok = false", C.odplaciloOsebe({ ...base, zacetek: "", osebe: [{ id: "a", znesek: 1000 }] }, DAN).ok, false);
 
+// lastna sredstva, placana po delih
+const LS = C.lastnaSredstva(60000, [{ datum: "2030-01-05", znesek: 20000 }, { datum: "", znesek: 5000 }, { datum: "2029-11-20", znesek: 10000, opis: "ara" }, { datum: "2030-03-01", znesek: null }], "2029-12-31");
+eq("lastna: placano do danes", LS.placano, 10000);
+eq("lastna: v nacrtu z datumom", LS.vNacrtu, 20000);
+eq("lastna: brez datuma", LS.brezDatuma, 5000);
+eq("lastna: se ostane", LS.ostane, 25000);
+eq("lastna: po datumu, brez datuma zadnje, brez zneska odpade", LS.placila.map((p) => p.datum || "-").join(), "2029-11-20,2030-01-05,-");
+eq("lastna: vec kot skupaj", C.lastnaSredstva(1000, [{ datum: "2029-01-01", znesek: 1500 }], "2030-01-01").prevec, 500);
+eq("lastna: brez kupnine", C.lastnaSredstva(null, [], "2030-01-01").ostane, null);
+const LK = C.lastnaSredstva(60000, [{ datum: "2029-11-20", znesek: 10000, kdo: "a" }, { datum: "2030-01-05", znesek: 20000, kdo: "b" }, { datum: "2029-12-01", znesek: 3000, kdo: "a" }, { datum: "", znesek: 1000 }], "2029-12-31");
+eq("lastna po osebah: kdo", LK.poKom.map((k) => k.kdo || "-").join(), "a,b,-");
+eq("lastna po osebah: a placal", LK.poKom[0].placano, 13000);
+eq("lastna po osebah: b v nacrtu", LK.poKom[1].vNacrtu, 20000);
+eq("lastna po osebah: skupaj brez datuma", LK.poKom[2].vNacrtu, 1000);
+
 console.log(fails ? `\n${fails} FAIL` : "\nALL OK (odplacilo osebe)");
 process.exit(fails ? 1 : 0);

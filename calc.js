@@ -554,6 +554,50 @@
     return out;
   }
 
+  // cel list meseca iz Google Sheeta: tabele oseb druga ob drugi (Date, Amount, Description, Category), nad glavo vrstica z imeni.
+  // Več listov lahko prilepiš enega pod drugim. Vrstica gre v mesec svojega datuma; vrstica brez veljavnega datuma se ne uvozi.
+  function uvozZgodovine(besedilo) {
+    const glava = (x) => /^(date|datum)$/i.test(x), bloki0 = [], napake = [];
+    let bloki = null, prejsnja = null, vsote = 0;
+    const blok = (ime, k) => { const kl = ime ? ime.toLowerCase() : "#" + k; let b = bloki0.find((x) => x.kl === kl); if (!b) { b = { kl, ime, k: bloki0.length, vrstice: [] }; bloki0.push(b); } return b; };
+    String(besedilo || "").split(/\r?\n/).forEach((line, n) => {
+      const c = line.split("\t").map((x) => x.trim());
+      if (!c.some((x) => x)) return;
+      const g = c.map((x, i) => (glava(x) ? i : -1)).filter((i) => i >= 0);
+      if (g.length) { // glava tabel: imena oseb so v vrstici nad njo, v stolpcu z datumom
+        const imena = prejsnja && !prejsnja.some((x) => datumIz(x)) ? prejsnja : [];
+        bloki = g.map((col, k) => ({ col, b: blok(imena[col] || "", k) })); prejsnja = null; return;
+      }
+      if (!bloki) { // brez glave: tabele se začnejo v stolpcih z datumom, ki mu sledi znesek
+        const d = c.map((x, i) => (datumIz(x) && znesekIz(c[i + 1]) !== null ? i : -1)).filter((i) => i >= 0);
+        if (!d.length) { prejsnja = c; return; }
+        bloki = d.map((col, k) => ({ col, b: blok("", k) }));
+      }
+      if (!c.some((x) => datumIz(x)) && !bloki.some(({ col }) => znesekIz(c[col + 1]) !== null)) { prejsnja = c; return; } // vrstica z imeni ali besedilom, ne strošek
+      bloki.forEach(({ col, b }) => {
+        const [ds, zs, o, kat] = [0, 1, 2, 3].map((j) => c[col + j] || ""), z = znesekIz(zs), d = datumIz(ds);
+        if (!ds && !zs && !o && !kat) return;
+        if (z === null || z === 0) { if (ds || o) napake.push({ vrstica: n + 1, ime: b.ime, besedilo: [ds, zs, o].filter(Boolean).join(" · "), razlog: "brez zneska" }); return; }
+        if (!d) { if (!ds && !o) { vsote++; return; } napake.push({ vrstica: n + 1, ime: b.ime, besedilo: [ds, zs, o].filter(Boolean).join(" · "), razlog: ds ? "napačen datum" : "brez datuma" }); return; }
+        b.vrstice.push({ d, m: d.slice(0, 7), z: Math.round(z * 100) / 100, o, kat });
+      });
+    });
+    return { bloki: bloki0.map(({ ime, k, vrstice }) => ({ ime, k, vrstice })), napake, vsote };
+  }
+  // lastna sredstva (kupnina − kredit), plačana po delih: plačano do danes, v načrtu (datum v prihodnosti ali brez datuma) in kar še ostane;
+  // kdo = id kreditojemalca, ki je plačal ("" = skupaj); poKom: vsote po plačnikih v vrstnem redu prvega plačila
+  function lastnaSredstva(skupaj, placila, D) {
+    const P = (Array.isArray(placila) ? placila : []).filter((p) => p && +p.znesek > 0)
+      .map((p) => ({ datum: p.datum || "", znesek: +p.znesek, opis: p.opis || "", kdo: p.kdo || "", placano: !!(p.datum && p.datum <= D) }))
+      .sort((a, b) => ((a.datum || "9") < (b.datum || "9") ? -1 : (a.datum || "9") > (b.datum || "9") ? 1 : 0));
+    const vsota = (f) => P.filter(f).reduce((s, p) => s + p.znesek, 0);
+    const placano = vsota((p) => p.placano), vNacrtu = vsota((p) => !p.placano && p.datum), brezDatuma = vsota((p) => !p.datum);
+    const S = +skupaj > 0 ? +skupaj : null, vpisano = placano + vNacrtu + brezDatuma;
+    const poKom = [];
+    P.forEach((p) => { let k = poKom.find((x) => x.kdo === p.kdo); if (!k) poKom.push((k = { kdo: p.kdo, placano: 0, vNacrtu: 0 })); if (p.placano) k.placano += p.znesek; else k.vNacrtu += p.znesek; });
+    return { skupaj: S, placila: P, poKom, placano, vNacrtu, brezDatuma, ostane: S == null ? null : Math.max(0, S - vpisano), prevec: S == null ? 0 : Math.max(0, vpisano - S) };
+  }
+
   // ---------- STANJE NA RAČUNIH (zasebno orodje): stanja računov po datumih, vsote po kategorijah ----------
   // z = { vrste: [{ id, ime }], racuni: [{ id, ime, vrsta }], vnosi: [{ id, d: "LLLL-MM-DD", z: { <id računa>: znesek } }] }
   const PRIVZETE_VRSTE = [{ id: "pri", ime: "Prihranki" }, { id: "del", ime: "Delnice" }, { id: "kri", ime: "Kripto" }];
@@ -636,7 +680,7 @@
     return { racuni, vnosi, napaka: "" };
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, widgetPovzetek, znesekIz, datumIz, uvozVrstice, stanjeRacunov, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, widgetPovzetek, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);

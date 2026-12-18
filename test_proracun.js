@@ -104,5 +104,31 @@ eq("widget: ena oseba nima poravnave, deli obroka se ne ujemajo z osebami", [W1.
 eq("widget: dolga imena so skrajsana", C.widgetPovzetek(P, "2030-05", {}, {}, ["x".repeat(90), "B"]).n[0].length, 40);
 eq("widget: zapis je kratek", JSON.stringify(C.widgetPovzetek(P, "2030-05", {}, {}, ["x".repeat(90), "y".repeat(90)], Date.now())).length < 1000, true);
 
+// uvoz zgodovine: cel list meseca z dvema tabelama drugo ob drugi (kot v Google Sheetu), vec listov zapored
+const T = (...c) => c.join("\t");
+const list = [
+  T("", "Spremeni kategorije v listu Summary."),
+  T("", "Ana", "", "", "", "", "Bor"),
+  "",
+  T("", "Date", "Amount", "Description", "Category", "", "Date", "Amount", "Description", "Category"),
+  T("", "3.11.2030", "50,19", "Bencin", "", "", "8.11.2030", "600", "Najemnina", "Najemnina"),
+  T("", "8.11.2030", "18.7", "Kosilo", "Hrana", "", "4.11.2030", "18,30", "Trgovina", "Hrana"),
+  T("", "", "", "", "", "", "13.11.2030", "11.8", "Kino", ""),
+  T("", "10.112030", "3.68", "Trgovina", "Hrana", "", "", "526.76", "", ""),
+  T("", "", "", "", "", "", "", "263.38", "", ""),
+  T("", "Bor", "", "", "", "", "Ana"),
+  T("", "Date", "Amount", "Description", "Category", "", "Date", "Amount", "Description", "Category"),
+  T("", "2.12.2030", "40", "Elektrika", "Položnice", "", "1.12.2030", "12", "Kava", "Hrana"),
+].join("\n");
+const Z = C.uvozZgodovine(list);
+eq("zgodovina: tabeli po imenih iz vrstice nad glavo", Z.bloki.map((b) => b.ime), ["Ana", "Bor"]);
+eq("zgodovina: Ana (tudi iz drugega lista, kjer je desno)", Z.bloki[0].vrstice.map((x) => `${x.d}|${x.z}|${x.o}|${x.kat}`), ["2030-11-03|50.19|Bencin|", "2030-11-08|18.7|Kosilo|Hrana", "2030-12-01|12|Kava|Hrana"]);
+eq("zgodovina: Bor", Z.bloki[1].vrstice.map((x) => `${x.m}|${x.z}`), ["2030-11|600", "2030-11|18.3", "2030-11|11.8", "2030-12|40"]);
+eq("zgodovina: napacen datum se ne uvozi, javi se", Z.napake.map((e) => `${e.ime}|${e.razlog}|${e.besedilo}`), ["Ana|napačen datum|10.112030 · 3.68 · Trgovina"]);
+eq("zgodovina: vsote pod tabelo (brez datuma in opisa) odpadejo", Z.vsote, 2);
+const Z2 = C.uvozZgodovine([T("1.1.2031", "10", "a", "x"), T("2.1.2031", "5", "b")].join("\n"));
+eq("zgodovina brez glave: ena tabela", [Z2.bloki.length, Z2.bloki[0].ime, Z2.bloki[0].vrstice.length], [1, "", 2]);
+eq("zgodovina: prazno", C.uvozZgodovine("").bloki.length, 0);
+
 console.log(fails ? `\n${fails} FAIL` : "\nALL OK (proracun)");
 process.exit(fails ? 1 : 0);

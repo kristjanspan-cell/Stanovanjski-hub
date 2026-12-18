@@ -17,6 +17,13 @@ V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za
 | **Primerjava stanovanj** | Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita. |
 | **Odplačevanje kredita** | En kredit, več kreditojemalcev: vsak odplačuje svoj del in vpisuje svoja izredna odplačila. Koliko še dolguje vsak, kolikšen del stanovanja je plačan, kaj prinesejo izredna odplačila in ali se je fiksna mera splačala. |
 
+### Mesečni proračun: uvoz zgodovine
+
+- **Uvoz zgodovine** (pod stroški oseb): v Google Sheetu označi list meseca, kjer sta tabeli obeh oseb druga ob drugi: od vrstice z imeni oseb do zadnjega stroška, vključno z vrstico `Date`, `Amount`, `Description`, `Category`. Kopiraj in prilepi. Prilepiš lahko več mesecev enega pod drugim (tudi celo leto).
+- Vsaka tabela gre osebi z enakim imenom, sicer po vrstnem redu; v predogledu to lahko spremeniš. Vsak strošek gre v mesec svojega datuma.
+- Vrstice brez datuma in opisa (npr. vsote pod tabelo) odpadejo. Vrstice z napačnim datumom (npr. `10.12026`) HUB izpiše in jih ne uvozi: popravi jih in prilepi znova ali jih vpiši ročno.
+- Že vpisani stroški (isti mesec, datum, znesek in opis) se ne podvojijo, zato isti list lahko prilepiš večkrat. **Razveljavi zadnji uvoz** odstrani stroške zadnjega uvoza.
+
 ### Stanje na računih
 
 - **Nov vpis:** v obrazcu je zadnje stanje vseh računov, razvrščenih po kategorijah. Popraviš spremenjene zneske in klikneš **Shrani vpis**. Na dan je en vpis: vpis za datum, ki že obstaja, se posodobi.
@@ -44,7 +51,8 @@ Izbira se shrani v brskalnik na tej napravi (`localStorage`, ključ `hub-tema`),
 - Vsak kreditojemalec vpiše svoj del kredita (ni nujno pol-pol). Obrok se deli po delih.
 - Izredno odplačilo zmanjša dolg tistega, ki ga plača. Njegov obrok ostane enak, zato je njegov del prej odplačan. Nato preostanek bančnega obroka plačajo ostali.
 - Izredno odplačilo velja od dneva plačila. Plačilo pred prvim obrokom zmanjša dolg že pred prvim obrokom; plačilo z datumom v prihodnosti je v načrtu in se še ne šteje med plačano.
-- Delež plačanega stanovanja: lastna sredstva ob nakupu (kupnina − kredit) + odplačana glavnica + izredna odplačila, deljeno s kupnino.
+- Delež plačanega stanovanja: lastna sredstva (kupnina − kredit) + odplačana glavnica + izredna odplačila, deljeno s kupnino.
+- **Plačila lastnih sredstev** (zavihek Kredit): če lastna sredstva plačujete po delih, vpiši vsako plačilo: kdaj (datum), koliko, kdo je plačal (kreditojemalec ali skupaj) in opis. Plačilo z datumom v prihodnosti je v načrtu, plačilo brez datuma je v načrtu brez datuma, razlika do vseh lastnih sredstev je »še ostane«. Na Pregledu je kartica z zgodovino plačil in vsotami po osebah, v deležu plačanega stanovanja pa se štejejo samo že plačana lastna sredstva. Dokler ni vpisanega nobenega plačila, HUB šteje, da so lastna sredstva plačana ob nakupu.
 - Skupni izračun in graf sta enaka, kot če bi banka računala en kredit z vsemi izrednimi odplačili: obrok ostane, doba se skrajša.
 - Vodenje in paket sta prikazana samo v skupnem znesku.
 
