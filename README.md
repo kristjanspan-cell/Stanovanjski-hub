@@ -9,7 +9,7 @@ V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za
 | Orodje | Kaj izračuna |
 |---|---|
 | **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, grafa po kategorijah in zadnjih 12 mesecev, poraba skupaj z obrokom kredita. Kategorije lahko dodajaš in preimenuješ, vrstice prilepiš tudi iz Google Sheeta. |
-| **Stanje na računih** (zasebno) | Stanje na računih po datumih (prihranki, delnice, kripto): skupaj in sprememba od prejšnjega vpisa, razdelitev po vrstah, najvišje in najnižje stanje, graf gibanja in tabela po mesecih z rastjo proti lanskemu letu. Vrstice prilepiš iz Excela. Vidi ga samo prijavljena oseba v svojem HUB-u. |
+| **Stanje na računih** (zasebno) | Stanje na računih po datumih: skupaj in sprememba od prejšnjega vpisa, razdelitev po kategorijah (privzeto prihranki, delnice, kripto; dodaš lahko svoje), najvišje in najnižje stanje v tekočem letu, graf gibanja in tabela po mesecih z rastjo proti lanskemu letu. Celotno tabelo prilepiš iz Excela. Vidi ga samo prijavljena oseba v svojem HUB-u. |
 | **Kalkulator kredita** | Obrok z vodenjem in paketom, gotovina ob nakupu, kreditna sposobnost in koliko ostane od plače. |
 | **Ponudbe bank** | Tri ponudbe drug ob drugi: gotovina, mesečno in skupaj preplačano. |
 | **Produkti banke** | Ali se zavarovanje ali paket splača zaradi nižje obrestne mere. |
@@ -17,9 +17,13 @@ V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za
 | **Primerjava stanovanj** | Dve stanovanji drugo ob drugem: gotovina ob nakupu, strošek na mesec in skupaj v dobi kredita. |
 | **Odplačevanje kredita** | En kredit, več kreditojemalcev: vsak odplačuje svoj del in vpisuje svoja izredna odplačila. Koliko še dolguje vsak, kolikšen del stanovanja je plačan, kaj prinesejo izredna odplačila in ali se je fiksna mera splačala. |
 
-### Stanje na računih: uvoz iz Excela
+### Stanje na računih
 
-V Excelu označi vrstico z naslovi (`Datum`, imena računov …) in vse vrstice pod njo, kopiraj in prilepi v **Računi in uvoz**. Datumi so lahko `18.12.2025` ali `2025-12-18`, zneski s pikami za tisočice. Stolpci z vsotami (npr. `Savings`, `Stocks`, `Coins`, `Skupaj`) niso računi: HUB jih prepozna po vsoti in iz njih razbere, kateri račun je prihranek, delnica ali kripto. Vse desno od stolpca z vsoto (npr. Higher/Lower, Best/Worst) odpade. Vpis z istim datumom se posodobi. Mesečno tabelo HUB izračuna sam: v vsakem mesecu velja zadnje stanje.
+- **Nov vpis:** v obrazcu je zadnje stanje vseh računov, razvrščenih po kategorijah. Popraviš spremenjene zneske in klikneš **Shrani vpis**. Na dan je en vpis: vpis za datum, ki že obstaja, se posodobi.
+- **Vpisi:** tabela kot v Excelu (datum, skupaj, sprememba, nato računi). Klik na datum odpre vpis za urejanje ali brisanje.
+- **Računi in kategorije:** račune in kategorije dodajaš, preimenuješ in odstranjuješ tukaj. Vsak račun spada v eno kategorijo, kategorije so v razdelitvi na vrhu strani (do 8).
+- **Uvoz iz Excela:** v Excelu označi celotno tabelo (vrstico z naslovi `Datum` in imena računov ter vse vrstice z datumi), kopiraj in prilepi. HUB pokaže predogled (koliko računov in vpisov prepozna), nato klikneš **Uvozi**. Datumi so lahko `18.12.2025` ali `2025-12-18`, zneski s pikami za tisočice. Stolpci z vsotami (npr. `Savings`, `Stocks`, `Coins`, `Skupaj`) niso računi: HUB jih prepozna po vsoti in iz njih določi kategorijo računa. Vse desno od stolpca `Skupaj` (npr. Higher/Lower, Best/Worst) odpade. Računi z enakim imenom se ujemajo z obstoječimi, vpisi z enakim datumom se posodobijo.
+- **Po mesecih:** HUB izračuna sam: v vsakem mesecu velja zadnje stanje, rast in indeks sta proti istemu mesecu leto prej.
 
 ### Nastavitve: barvna shema
 

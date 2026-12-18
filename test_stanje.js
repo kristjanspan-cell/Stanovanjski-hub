@@ -23,7 +23,10 @@ ok(r.vnosi[0].skupaj === 1250 && r.vnosi[1].skupaj === 1250 && r.vnosi[2].skupaj
 ok(r.vnosi[1].po.pri === 940 && r.vnosi[1].po.del === 250 && r.vnosi[1].po.kri === 60, "po vrstah (neznana vrsta = prihranki)");
 ok(r.vnosi[0].razlika === null && r.vnosi[1].razlika === 0 && r.vnosi[2].razlika === 400 && r.vnosi[3].razlika === -100, "razlika do prejšnjega");
 ok(r.zad.id === "v4" && r.prej.id === "v3", "zadnji in prejšnji");
-ok(r.naj.id === "v3" && r.min.id === "v1" && r.razpon === -400, "najvišje, najnižje, razlika");
+ok(r.leto === 2026 && r.naj.id === "v3" && r.min.id === "v4" && r.razpon === -100, "najvišje, najnižje, razlika: leto zadnjega vpisa");
+const r25 = C.stanjeRacunov(z, 2025);
+ok(r25.leto === 2025 && r25.naj.id === "v1" && r25.min.id === "v1" && r25.razpon === 0, "najvišje in najnižje v podanem (tekočem) letu");
+ok(C.stanjeRacunov(z, 2030).leto === 2026, "tekoče leto brez vpisov: leto zadnjega vpisa");
 ok(r.leta.join() === "2025,2026", "leta");
 const mar = r.tabela[2].leta, apr = r.tabela[3].leta;
 ok(mar[0].v === 1250 && mar[1].v === 1650, "marec: zadnje stanje v mesecu");
@@ -37,6 +40,12 @@ ok(r2.zad.id === "v3" && r2.lani === 1250 && r2.lanskaRast === 400 && blizu(r2.l
 const p = C.stanjeRacunov(null);
 ok(p.vnosi.length === 0 && p.zad === null && p.naj === null && p.razpon === null && p.delez === null && p.tabela.length === 12, "prazno");
 ok(C.stanjeRacunov({ racuni: z.racuni, vnosi: [{ id: "n", d: "2026-01-01", z: {} }] }).delez === null, "nič sredstev: brez deležev");
+// kategorije po meri: vsote po kategorijah, račun z neznano kategorijo gre v prvo
+const zk = { vrste: [{ id: "k1", ime: "Banke" }, { id: "k2", ime: "Pokojnina" }], racuni: [{ id: "a", vrsta: "k2" }, { id: "b", vrsta: "pri" }, { id: "c", vrsta: "k1" }], vnosi: [{ id: "x", d: "2026-05-01", z: { a: 100, b: 20, c: 5 } }] };
+const rk = C.stanjeRacunov(zk);
+ok(JSON.stringify(rk.zad.po) === JSON.stringify({ k1: 25, k2: 100 }) && rk.vrste.length === 2, "vsote po kategorijah po meri");
+ok(blizu(rk.delez.k2, 0.8) && blizu(rk.delez.k1, 0.2), "deleži po kategorijah po meri");
+ok(C.stanjeRacunov({ racuni: [{ id: "a", vrsta: "pri" }], vnosi: [] }).vrste.map((v) => v.id).join() === "pri,del,kri", "privzete kategorije");
 
 // ---------- vrsta po imenu ----------
 ok(C.vrstaPoImenu("Coinbase") === "kri" && C.vrstaPoImenu("KRAKEN") === "kri" && C.vrstaPoImenu("Interactive Brokers") === "del" && C.vrstaPoImenu("eToro") === "del" && C.vrstaPoImenu("Revolut") === "pri" && C.vrstaPoImenu("hranilnik") === "pri", "vrsta po imenu");
@@ -58,12 +67,19 @@ const u = C.uvozStanja(besedilo);
 ok(u.napaka === "", "uvoz brez napake");
 ok(u.racuni.map((x) => x.ime).join("|") === "Banka A|Denarnica|Borza X|Posrednik Y|Banka B|Menjalnica Z|hranilnik", "računi: samo stolpci pred vsotami");
 ok(u.racuni.map((x) => x.vrsta).join() === "pri,pri,kri,del,pri,kri,pri", "vrste iz stolpcev Savings, Stocks, Coins (imena računov vrste ne povedo)");
+ok(u.racuni.map((x) => x.skupina).join() === "Savings,Savings,Coins,Stocks,Savings,Coins,Savings", "skupina = stolpec z vsoto");
 ok(u.vnosi.length === 3 && u.vnosi[0].d === "2026-02-01" && u.vnosi[2].d === "2026-03-02", "datumi vpisov");
 ok(u.vnosi[0].z.join() === "1000,100,300,200,400,50,60" && u.vnosi[2].z[0] === 1200, "zneski s pikami za tisočice");
 // brez stolpcev z vsotami: vse številke za datumom so računi, vrste po imenu
 const u2 = C.uvozStanja(["Datum\tRevolut\tCoinbase\teToro", "3.1.2026\t1.234,50\t200\t300", "10.1.2026\t1.300\t\t310"].join("\n"));
 ok(u2.racuni.length === 3 && u2.racuni.map((x) => x.vrsta).join() === "pri,kri,del", "brez vsot: vrste po imenu");
 ok(u2.vnosi[0].z.join() === "1234.5,200,300" && u2.vnosi[1].z.join() === "1300,0,310", "decimalke in prazna celica = 0");
+// skupina z imenom, ki ni prihranki/delnice/kripto: vrsta ostane prazna, ime skupine pove kategorijo
+const u4 = C.uvozStanja(["Datum\tA\tB\tC\tSavings\tPokojnina\tSkupaj", "1.1.2026\t10\t20\t5\t15\t20\t35", "2.1.2026\t11\t25\t5\t16\t25\t41"].join("\n"));
+ok(u4.racuni.map((x) => `${x.ime}:${x.vrsta}:${x.skupina}`).join() === "A:pri:Savings,B:null:Pokojnina,C:pri:Savings", "skupina po meri");
+// prvi računi so ravno ena skupina (Savings = prva dva): Skupaj je še vedno pravi stolpec, tretji račun ostane račun
+const u5 = C.uvozStanja(["Datum\tA\tB\tC\tSavings\tCoins\tSkupaj", "1.12.2026\t9.000\t500\t1.300\t9.500\t1.300\t10.800", "18.12.2026\t10.600\t550\t1.360\t11.150\t1.360\t12.510"].join("\n"));
+ok(u5.racuni.map((x) => `${x.ime}:${x.skupina}`).join() === "A:Savings,B:Savings,C:Coins", "računi pred vmesno vsoto skupine");
 // samo stolpec Skupaj (brez skupin)
 const u3 = C.uvozStanja(["Datum\tA\tB\tSkupaj\tOpomba", "1.1.2026\t10\t20\t30\tx", "2.1.2026\t11\t20\t31\ty"].join("\n"));
 ok(u3.racuni.map((x) => x.ime).join() === "A,B", "stolpec Skupaj ni račun");
