@@ -88,22 +88,6 @@ eq("znesek: negativen", C.znesekIz("-12,50"), -12.5);
 eq("znesek: tisocice s piko", C.znesekIz("1.250"), 1250);
 eq("znesek: besedilo ni znesek", C.znesekIz("Amount"), null);
 
-// povzetek za widget na telefonu: vsote, poravnava, obrok in zadnjih 12 mesecev, nic drugega
-const Wp = C.widgetPovzetek(P, "2030-05", { "2030-05": 900, "2030-06": 910 }, { "2030-05": [450, 450], "2030-06": [455, 455] }, ["Ana", " "], 123);
-eq("widget: samo ta polja (brez stroskov, opisov in kategorij)", Object.keys(Wp), ["v", "m", "t", "n", "s", "sal", "ps", "psal", "ob", "obPo", "obN", "obNPo", "avg", "h"]);
-eq("widget: mesec in cas", [Wp.m, Wp.t], ["2030-05", 123]);
-eq("widget: prazno ime dobi privzeto", Wp.n, ["Ana", "Oseba 2"]);
-eq("widget: vsote oseb in poravnava", [Wp.s, Wp.sal], [[150, 300], 75]);
-eq("widget: prejsnji mesec in njegova poravnava (120/2 - 80)", [Wp.ps, Wp.psal], [120, -20]);
-eq("widget: obrok tega in naslednjega meseca", [Wp.ob, Wp.obN, Wp.obPo, Wp.obNPo], [900, 910, [450, 450], [455, 455]]);
-eq("widget: 12 mesecev, zadnji je ta mesec", [Wp.h.length, Wp.h[11], Wp.h[10], Wp.h[0]], [12, 450, 120, 0]);
-eq("widget: povprecje mesecev s stroski", Wp.avg, 285);
-eq("widget: zaokrozeno na cente", C.widgetPovzetek({ kategorije: KAT, osebe: [{ id: "a", vnosi: [v("2030-05", 10.005, "hr"), v("2030-05", 0.3333, "hr")] }] }, "2030-05", {}, {}, ["Ana"]).s, [10.34]);
-const W1 = C.widgetPovzetek({ ...P, osebe: [P.osebe[0]] }, "2030-05", { "2030-05": 900 }, { "2030-05": [450, 450] }, ["Ana"]);
-eq("widget: ena oseba nima poravnave, deli obroka se ne ujemajo z osebami", [W1.sal, W1.psal, W1.obPo, W1.n], [null, null, [], ["Ana"]]);
-eq("widget: dolga imena so skrajsana", C.widgetPovzetek(P, "2030-05", {}, {}, ["x".repeat(90), "B"]).n[0].length, 40);
-eq("widget: zapis je kratek", JSON.stringify(C.widgetPovzetek(P, "2030-05", {}, {}, ["x".repeat(90), "y".repeat(90)], Date.now())).length < 1000, true);
-
 // uvoz zgodovine: cel list meseca z dvema tabelama drugo ob drugi (kot v Google Sheetu), vec listov zapored
 const T = (...c) => c.join("\t");
 const list = [
@@ -129,6 +113,39 @@ eq("zgodovina: vsote pod tabelo (brez datuma in opisa) odpadejo", Z.vsote, 2);
 const Z2 = C.uvozZgodovine([T("1.1.2031", "10", "a", "x"), T("2.1.2031", "5", "b")].join("\n"));
 eq("zgodovina brez glave: ena tabela", [Z2.bloki.length, Z2.bloki[0].ime, Z2.bloki[0].vrstice.length], [1, "", 2]);
 eq("zgodovina: prazno", C.uvozZgodovine("").bloki.length, 0);
+
+// zdruzevanje kategorij: enaka imena (tudi z razlicnimi crkami, presledki in nevidnimi znaki) v prvo
+eq("kljuc kategorije", [C.katKljuc(" Trgovina "), C.katKljuc("TRGOVINA\u200B"), C.katKljuc("Trgo  vina")], ["trgovina", "trgovina", "trgo vina"]);
+const KZ = { kategorije: [{ id: "t1", ime: "Trgovina" }, { id: "g", ime: "Gas" }, { id: "t2", ime: "trgovina " }, { id: "t3", ime: "TRGOVINA\u200B" }, { id: "e1", ime: "" }, { id: "e2", ime: "" }],
+  osebe: [{ id: "a", vnosi: [v("2030-05", 10, "t2"), v("2030-04", 5, "t3"), v("2030-05", 7, "g")] }, { id: "b", vnosi: [v("2030-05", 3, "t1"), v("2030-06", 4, "t3")] }] };
+eq("podvojene kategorije (prazna imena ne)", C.podvojeneKategorije(KZ.kategorije), [["t1", "t2", "t3"]]);
+const kz1 = C.zdruziEnake(KZ);
+eq("zdruzi enake: ena skupina, 3 stroski premaknjeni", kz1, { skupin: 1, stroskov: 3 });
+eq("zdruzi enake: ostane prva", KZ.kategorije.map((k) => k.id), ["t1", "g", "e1", "e2"]);
+eq("zdruzi enake: vsi meseci in obe osebi", KZ.osebe.map((o) => o.vnosi.map((x) => x.k)), [["t1", "t1", "g"], ["t1", "t1"]]);
+eq("zdruzi enake: vsota kategorije ostane", C.proracun(KZ, "2030-05").kategorije.find((k) => k.id === "t1").skupaj, 13);
+eq("zdruzi v drugo: Gas v Trgovino", [C.zdruziKategorije(KZ, ["g"], "t1"), KZ.kategorije.map((k) => k.id)], [1, ["t1", "e1", "e2"]]);
+eq("zdruzi: neznan cilj ne naredi nic", [C.zdruziKategorije(KZ, ["e1"], "xx"), KZ.kategorije.length], [0, 3]);
+eq("zdruzi: sama vase ne", C.zdruziKategorije(KZ, ["t1"], "t1"), 0);
+
+// racun s kamere: najvisja stevilka in vrstica ZA PLAČILO; gotovina, vracilo, DDV in datumi ne stejejo
+const L = (t, h, hw) => ({ t, h, w: t.split(/\s+/).map((x) => ({ t: x, h: /\d/.test(x) && hw ? hw : h })) });
+const KR = [{ id: "trg", ime: "Trgovina" }, { id: "gas", ime: "Gas" }, { id: "bil", ime: "Bills" }];
+const R1 = C.racunIzOcr([L("LIDL SLOVENIJA d.o.o. k.d.", 20), L("Datum: 05.12.2026 14:23", 20), L("MLEKO 1,29", 20), L("KRUH 2,49", 20), L("SIR 1.234,50", 20),
+  L("ZA PLAČILO EUR 1.238,28", 20, 46), L("GOTOVINA 1.300,00", 20), L("VRAČILO 61,72", 20), L("DDV 9,5% 18,30 osnova 192,63", 20)], [], KR);
+eq("racun: znesek je najvisja stevilka ZA PLACILO", R1.znesek, 1238.28);
+eq("racun: gotovina, vracilo in DDV niso kandidati", R1.kandidati.includes(1300) || R1.kandidati.includes(61.72) || R1.kandidati.includes(18.3), false);
+eq("racun: datum ni znesek", R1.kandidati.includes(5.12) || R1.kandidati.includes(12.2), false);
+eq("racun: trgovina in kategorija po imenu skupine", [R1.opis, R1.k], ["Lidl", "trg"]);
+const R2 = C.racunIzOcr([L("PETROL d.d.", 22), L("BENCIN 95 45,63", 22), L("SKUPAJ 45,63", 22), L("KARTICA 45,63", 22)], [{ o: "Gas", k: "gas" }], KR);
+eq("racun: enake visine, SKUPAJ zmaga", [R2.znesek, R2.opis, R2.k], [45.63, "Petrol", "gas"]);
+const R3 = C.racunIzOcr([L("Heker d.o.o.", 18), L("Storitev 199,64", 18, 34), L("Hvala", 18)], [{ o: "Heker", k: "bil" }, { o: "Heker", k: "bil" }, { o: "Heker", k: "trg" }], KR);
+eq("racun: opis in kategorija iz dosedanjih stroskov", [R3.znesek, R3.opis, R3.k], [199.64, "Heker", "bil"]);
+const R4 = C.racunIzOcr([L("Neka trgovina", 20), L("Artikel 3,50", 20), L("Artikel 12,00", 20)], [], KR);
+eq("racun: brez kljucnih besed in visin najvecja", [R4.znesek, R4.opis, R4.k, R4.kandidati], [12, "", "", [3.5]]);
+eq("racun: brez zneska", C.racunIzOcr([L("Hvala za nakup", 20)], [], KR).znesek, null);
+eq("racun: prazno", C.racunIzOcr([], [], KR), { znesek: null, kandidati: [], opis: "", k: "" });
+eq("racun: OCR presledek v znesku in negativni popust", C.racunIzOcr([L("ZA PLAČILO 23, 45", 20), L("Akcija -1,20", 20)], [], KR).znesek, 23.45);
 
 console.log(fails ? `\n${fails} FAIL` : "\nALL OK (proracun)");
 process.exit(fails ? 1 : 0);

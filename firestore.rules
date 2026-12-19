@@ -1,12 +1,12 @@
 rules_version = '2';
 // Stanovanjski HUB: pravila za Cloud Firestore (prilepi jih v Firebase: Firestore Database > Rules > Publish).
-// - users/{uid}: vsak bere in piše samo svoj profil.
+// Številke so šifrirane v brskalniku (sifra.js); v Firestore so samo nečitljivi nizi. Ta pravila določajo, kdo sme brati in pisati.
+// - users/{uid}: vsak bere in piše samo svoj profil (kc = preveritev obnovitvene kode, ks = šifrirani ključi HUB-ov).
 // - spaces/{id}: HUB berejo in urejajo samo člani. Pridružiš se lahko samo z veljavnim žetonom iz povezave
 //   za povabilo in dodaš lahko samo sebe. Lastnik lahko odstrani druge, ostali lahko izstopijo.
-// - widgets/{id}: kratek povzetek proračuna za widget na telefonu (vsote meseca, poravnava, obrok, zadnjih 12 mesecev;
-//   brez posameznih stroškov). Widget nima prijave, zato ga bere vsak, ki pozna dolgi naključni id. Seznama ni.
-//   Pišejo in brišejo ga samo člani HUB-a, ki mu povzetek pripada.
-// - zasebno/{uid}: stanje na računih (zasebno orodje). Bere, piše in briše ga samo ta uporabnik; člani skupnega HUB-a ne.
+// - zasebno/{uid}: stanje na računih (zasebno orodje), šifrirano. Bere, piše in briše ga samo ta uporabnik; člani skupnega HUB-a ne.
+// - Šifrirane številke HUB-a so v x (x.d, x.o). Ko ima HUB x, nešifriranih d in o ni več mogoče zapisati:
+//   tako starejša različica strani (iz predpomnilnika) ne more pisati nešifriranih številk čez šifrirane.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -14,40 +14,39 @@ service cloud.firestore {
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function sizesOk() {
       let x = request.resource.data;
-      return x.get('d', {}).size() <= 16 && x.get('o', {}).size() <= 12 && x.get('names', {}).size() <= 8;
+      return x.get('d', {}).size() <= 16 && x.get('o', {}).size() <= 12 && x.get('names', {}).size() <= 8
+        && x.get('x', {}).get('d', {}).size() <= 16 && x.get('x', {}).get('o', {}).size() <= 12;
+    }
+    // šifriran HUB ostane šifriran: x ostane, d in o se ne vrneta
+    function xOk() {
+      return !('x' in resource.data)
+        || ('x' in request.resource.data && !('d' in request.resource.data) && !('o' in request.resource.data));
     }
     function inviteOk() { return request.resource.data.invite is string && request.resource.data.invite.size() >= 16; }
-    function clanHuba(sid) {
-      return signedIn() && sid is string && exists(/databases/$(database)/documents/spaces/$(sid))
-        && me() in get(/databases/$(database)/documents/spaces/$(sid)).data.members;
-    }
-    function widgetOk() {
-      let x = request.resource.data;
-      return x.keys().hasOnly(['space', 'j', 't']) && x.space is string && x.j is string && x.j.size() <= 4000 && x.t is number;
-    }
-
-    match /widgets/{wid} {
-      allow get: if wid.size() >= 20 && wid.size() <= 40;
-      allow list: if false;
-      allow create: if wid.size() >= 20 && wid.size() <= 40 && widgetOk() && clanHuba(request.resource.data.space);
-      allow update: if widgetOk() && request.resource.data.space == resource.data.space && clanHuba(resource.data.space);
-      allow delete: if clanHuba(resource.data.space);
-    }
 
     match /zasebno/{userId} {
       allow get, delete: if signedIn() && me() == userId;
       allow list: if false;
       allow create, update: if signedIn() && me() == userId
-        && request.resource.data.keys().hasOnly(['j', 't'])
-        && request.resource.data.j is string && request.resource.data.j.size() <= 500000
+        && request.resource.data.keys().hasOnly(['x', 't'])
+        && request.resource.data.x is string && request.resource.data.x.size() <= 700000
         && request.resource.data.t is number;
+    }
+
+    function profilOk() {
+      let x = request.resource.data;
+      return x.keys().hasOnly(['space', 'own', 't', 'kc', 'ks'])
+        && x.space is string && x.own is string
+        && (!('kc' in x) || (x.kc is string && x.kc.size() <= 300))
+        && (!('ks' in x) || (x.ks is map && x.ks.size() <= 20));
     }
 
     match /users/{userId} {
       allow get: if signedIn() && me() == userId;
-      allow create, update: if signedIn() && me() == userId
-        && request.resource.data.keys().hasOnly(['space', 'own', 't'])
-        && request.resource.data.space is string && request.resource.data.own is string;
+      allow create: if signedIn() && me() == userId && profilOk();
+      // ključev ni mogoče izgubiti s starejšo različico strani: ko ima profil kc, ga mora imeti vsak zapis
+      allow update: if signedIn() && me() == userId && profilOk()
+        && (!('kc' in resource.data) || ('kc' in request.resource.data && 'ks' in request.resource.data));
       allow delete: if signedIn() && me() == userId;
     }
 
@@ -58,7 +57,8 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.owner == me()
         && request.resource.data.members == [me()]
-        && request.resource.data.keys().hasOnly(['owner', 'members', 'names', 'invite', 'd', 'o', 't', 'by'])
+        && request.resource.data.keys().hasOnly(['owner', 'members', 'names', 'invite', 'x', 't', 'by'])
+        && request.resource.data.x is map
         && inviteOk() && sizesOk();
 
       allow update: if signedIn() && sizesOk() && (
@@ -66,7 +66,8 @@ service cloud.firestore {
         (me() in resource.data.members
           && request.resource.data.owner == resource.data.owner
           && request.resource.data.members == resource.data.members
-          && request.resource.data.keys().hasOnly(['owner', 'members', 'names', 'invite', 'join', 'd', 'o', 't', 'by'])
+          && request.resource.data.keys().hasOnly(['owner', 'members', 'names', 'invite', 'join', 'd', 'o', 'x', 't', 'by'])
+          && xOk()
           && (!('invite' in changed()) || inviteOk()))
         // 2) lastnik odstrani druge člane (sebe ne) in hkrati zamenja žeton povabila
         || (me() == resource.data.owner

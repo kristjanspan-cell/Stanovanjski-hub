@@ -1299,11 +1299,41 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 .pr-mes .pr-y{flex-direction:row;min-height:36px;padding:0 11px;align-self:center;font-size:17px}
 .pr-leto{align-self:center;padding:0 2px;font:600 15px Outfit,system-ui,sans-serif;color:var(--ink)}
 .pr-o0{order:0}.pr-o1{order:1}.pr-o3{order:2}.pr-o2{order:3}.pr-o4{order:4}.pr-o5{order:5} /* povzetek, grafi, stroški, tabela, nastavitve */
-.mzs .pr-wpot{order:-1;border-color:rgba(var(--axb),.45)} /* potrditev povezave widgeta na telefonu, nad vsem */
 .pr-hitro{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-4px 0 0}
 .pr-hitro>span{font-size:14px;color:var(--mz-t2);margin-right:2px}
 .pr-hitro .mz-pill{margin:0}
 .pr-hitro .mz-pill i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.pr-hitro .pr-sk-l{margin-left:10px}
+.pr-sken{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pr-sken:empty{display:none}
+.pr-sken-st{font-size:14px;color:var(--ink)}
+.pr-sken-st.napaka{font-weight:600}
+.pr-sken-st.napaka::before{content:"⚠︎ "}
+.pr-kand{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mz-t2)}
+.pr-kand .mz-chip{cursor:pointer}
+.pr-sken .x{width:30px;height:30px}
+.pr-sken-os{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(var(--ax),.08)}
+.pr-v.pr-nov{background:rgba(var(--ax),.10);border-radius:10px;box-shadow:0 0 0 2px rgba(var(--ax),.35)}
+/* skrij / pokaži razdelek proračuna (velja za ta brskalnik) */
+.pr-skrij{flex:none;padding:3px 11px;border-radius:999px;border:1px solid rgba(var(--fx),.16);background:transparent;color:var(--mz-t2);font:500 12.5px Outfit,system-ui,sans-serif;cursor:pointer}
+.pr-skrij:hover{color:var(--ink);border-color:rgba(var(--fx),.32)}
+.mzs .pr-zl{align-self:start}
+.mzs .pr-zl>:not(.mz-ch){display:none!important}
+.mzs .pr-zl>.mz-ch{margin-bottom:0}
+/* tabela kategorij: izbira stolpcev, kategorije z enakim imenom */
+.pr-stolpci{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--mz-t3)}
+.pr-stb{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px dashed rgba(var(--fx),.25);background:transparent;color:var(--mz-t3);font:500 13px Outfit,system-ui,sans-serif;cursor:pointer}
+.pr-stb.on{border-style:solid;border-color:rgba(var(--ax),.45);background:rgba(var(--ax),.12);color:var(--ink)}
+.pr-stb:not(.on) .pr-dot{opacity:.35}
+.pr-podv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--ax),.4);background:rgba(var(--ax),.08);font-size:14px;color:var(--ink)}
+.pr-podv .mz-pill{margin:0}
+.pr-tnic{color:var(--mz-t3);text-align:center!important}
+.pr-k.pr-kz{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"i d" "n z";row-gap:4px}
+.pr-kz>:nth-child(1){grid-area:i}.pr-kz>:nth-child(2){grid-area:n}.pr-kz>:nth-child(3){grid-area:z}.pr-kz>:nth-child(4){grid-area:d;justify-self:end}
+.mzs .pr-zdr{width:auto;max-width:12em;height:32px;padding:0 28px 0 10px;font-size:13px}
+.pr-brisi{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;margin-top:-6px}
+.pr-brisi .mz-pill{margin:0}
+.pr-a4os{display:grid;gap:8px;align-items:start}
 .pr-pb{display:grid;gap:9px;margin-top:14px}
 .pr-pb>div{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .pr-pb>div>span:first-child{display:flex;align-items:center;gap:7px;color:var(--mz-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1572,10 +1602,11 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 <body>
 <div class="acctbar" id="acctbar" hidden><div class="wrap" id="acct"></div></div>
 <div class="band"><div class="wrap" id="app"><h1>Stanovanjski HUB</h1><p class="lead">Nalagam izračune …</p></div></div>
-<script src="defaults.js?v=16"></script>
-<script src="calc.js?v=16"></script>
-<script src="firebase-config.js?v=16"></script>
-<script src="cloud.js?v=16"></script>
+<script src="defaults.js?v=18"></script>
+<script src="calc.js?v=18"></script>
+<script src="firebase-config.js?v=18"></script>
+<script src="sifra.js?v=18"></script>
+<script src="cloud.js?v=18"></script>
 <script>
 {
 const C = window.Calc, DEF = window.HUB_DEFAULTS, app = document.getElementById("app");
@@ -1652,35 +1683,43 @@ function save() {
 const CFG = window.HUB_FIREBASE;
 let cloudOn = !!(window.HubCloud && HubCloud.nastavljeno(CFG)), cloud = null, user = null, authZnan = !cloudOn, cloudPadel = false;
 let gost = false, prof = null, cloudNapaka = "", vabiloCaka = null, vabiloMsg = "", obvestilo = "", loginMode = "prijava", loginMsg = "", loginOk = false, imeNovega = "";
-const sync = { sid: null, ready: false, shared: false, doc: null, base: {}, remote: {}, unsub: null, queued: null, busy: false, again: false };
+const sync = { sid: null, ready: false, shared: false, doc: null, base: {}, remote: {}, unsub: null, queued: null, busy: false, again: false,
+  kljuc: null, kljucRaw: "", zaklep: "", preseli: false, preseljujem: false, noviKljuc: false };
 const GOST = "hub-gost", POV = "hub-povabilo";
+/* šifriranje (sifra.js): številke gredo v Firebase samo šifrirane, skrbnik strani jih ne vidi.
+   kU = osebni ključ iz obnovitvene kode (v tem brskalniku je shranjena koda), sync.kljuc = ključ odprtega HUB-a.
+   Brez pravega ključa HUB ostane zaklenjen: nič se ne riše iz privzetih številk in nič se ne zapiše v oblak. */
+const Sf = window.HubSifra, KODA = "hub-koda:", KPOV = "hub-kljuc-povezava";
+let kU = null, kodaZdaj = "", kodaCaka = false, kodaNova = false, kodaMsg = "", kodaPrikazi = false;
+const kodaIzBrskalnika = (uid) => { try { return localStorage.getItem(KODA + uid) || ""; } catch (e) { return ""; } };
+const kodaVBrskalnik = (uid, k) => { try { localStorage.setItem(KODA + uid, k); } catch (e) {} };
 try { gost = localStorage.getItem(GOST) === "1"; } catch (e) {}
 const imeOd = (u) => (u && (u.ime || imeNovega || (u.email || "").split("@")[0])) || "";
 const clanov = (n) => (n === 1 ? "član" : n === 2 ? "člana" : n <= 4 ? "člani" : "članov");
 // povezava za povabilo: #pridruzi=<HUB>~<žeton>; zapomni si jo do prijave in počisti naslov
+// ključ HUB-a je v povezavi za znakom #: brskalnik ga ne pošlje nobenemu strežniku
 function preberiPovabilo() {
-  const m = /^#pridruzi=([A-Za-z0-9]{10,40})~([a-z0-9]{16,64})$/.exec(location.hash || "");
+  const m = /^#pridruzi=([A-Za-z0-9]{10,40})~([a-z0-9]{16,64})(?:~([A-Za-z0-9_-]{43}))?$/.exec(location.hash || "");
   if (!m) return false;
-  try { localStorage.setItem(POV, JSON.stringify({ sid: m[1], zet: m[2] })); } catch (e) {}
+  try { localStorage.setItem(POV, JSON.stringify({ sid: m[1], zet: m[2], k: m[3] || "" })); } catch (e) {}
   history.replaceState(null, "", location.pathname + location.search);
   return true;
 }
 const povabilo = () => { try { const p = JSON.parse(localStorage.getItem(POV) || "null"); return p && p.sid && p.zet ? p : null; } catch (e) { return null; } };
+// povezava s ključem za člana, ki je že v HUB-u, a ključa nima (#kljuc=<HUB>~<ključ>)
+function preberiKljuc() {
+  const m = /^#kljuc=([A-Za-z0-9]{10,40})~([A-Za-z0-9_-]{43})$/.exec(location.hash || "");
+  if (!m) return false;
+  try { localStorage.setItem(KPOV, JSON.stringify({ sid: m[1], k: m[2] })); } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.search);
+  return true;
+}
+const kljucPovezava = () => { try { const p = JSON.parse(localStorage.getItem(KPOV) || "null"); return p && p.sid && p.k ? p : null; } catch (e) { return null; } };
+const brezKljucPovezave = () => { try { localStorage.removeItem(KPOV); } catch (e) {} };
+preberiKljuc();
 const brezPovabila = () => { try { localStorage.removeItem(POV); } catch (e) {} };
 preberiPovabilo();
-// widget na telefonu: povezava #widget=<id> (id si zapomni do prijave in odpre proračun), vnos #proracun/nov/<oseba>
-const WPOV = "hub-widget";
-let prNovCaka = null, wZadnji = {}, wT = null, wMsg = "";
-function preberiWidget() {
-  const h = location.hash || "", m = /^#widget=([a-z0-9]{20,40})$/.exec(h), n = /^#proracun\/nov\/(\d)$/.exec(h);
-  if (!m && !n) return;
-  if (m) { try { localStorage.setItem(WPOV, m[1]); } catch (e) {} wMsg = ""; }
-  if (n) prNovCaka = +n[1];
-  history.replaceState(null, "", location.pathname + location.search + "#proracun");
-}
-const widgetCaka = () => { try { return localStorage.getItem(WPOV) || ""; } catch (e) { return ""; } };
-const brezWidgeta = () => { try { localStorage.removeItem(WPOV); } catch (e) {} };
-preberiWidget();
+try { localStorage.removeItem("hub-widget"); } catch (e) {} // ostanek odstranjenega widgeta na telefonu
 
 // stanje <-> polja v oblaku: vsako orodje svoje polje (d.<orodje>), vsak kreditojemalec svoje (o.<id>),
 // zato se sočasni vpisi v različna orodja ali pri različnih kreditojemalcih ne prepišejo
@@ -1723,11 +1762,47 @@ function gostovoStanje() { try { const ls = JSON.parse(localStorage.getItem(KEY)
 // sinhronizacija: remote = zadnje videno v oblaku, base = naše stanje ob zadnji uskladitvi (za zaznavo lastnih sprememb)
 function ustaviSpremljanje() {
   if (sync.unsub) { try { sync.unsub(); } catch (e) {} }
-  Object.assign(sync, { sid: null, ready: false, shared: false, doc: null, base: {}, remote: {}, unsub: null, queued: null });
+  Object.assign(sync, { sid: null, ready: false, shared: false, doc: null, base: {}, remote: {}, unsub: null, queued: null,
+    kljuc: null, kljucRaw: "", zaklep: "", preseli: false, preseljujem: false, noviKljuc: false });
+}
+// ključ HUB-a iz profila (zavit z osebnim ključem) ali null
+function kljucZa(id) {
+  const z = prof && prof.ks && prof.ks[id];
+  if (!z || !kU) return Promise.resolve(null);
+  return Sf.odsifriraj(kU, z).then((raw) => Sf.kljucHuba(raw).then((k) => ({ k, raw }))).catch(() => null);
+}
+// posnetek iz oblaka -> nešifrirana polja d in o (kot prej); brez pravega ključa zaklep in nič
+async function odpriDoc(st, doc) {
+  const leg = { d: {}, o: {} };
+  for (const g of ["d", "o"]) for (const [t, v] of Object.entries((doc && doc[g]) || {})) if (typeof v === "string") leg[g][t] = v;
+  const x = doc.x && typeof doc.x === "object" ? doc.x : null;
+  if (x) {
+    if (!st.kk) return zakleniHub();
+    try {
+      for (const g of ["d", "o"]) for (const [t, v] of Object.entries(x[g] || {})) if (typeof v === "string") leg[g][t] = await Sf.odsifriraj(st.kk.k, v);
+    } catch (e) { return zakleniHub(); }
+  } else if (!st.kk) { // starejši nešifriran HUB: nov ključ, HUB se zašifrira takoj po nalaganju
+    const raw = Sf.novKljucHuba(); st.kk = { k: await Sf.kljucHuba(raw), raw }; sync.noviKljuc = true;
+  }
+  if (!x) sync.preseli = true;
+  sync.kljuc = st.kk.k; sync.kljucRaw = st.kk.raw; sync.zaklep = "";
+  return { ...doc, d: leg.d, o: leg.o };
+}
+function zakleniHub() {
+  Object.assign(sync, { zaklep: "kljuc", ready: false, kljuc: null, kljucRaw: "", queued: null });
+  route(); return null;
 }
 function odpriProstor(id) {
   ustaviSpremljanje(); sync.sid = id; route();
-  sync.unsub = cloud.spremljaj(id, (doc) => { if (sync.sid === id) obPodatkih(doc); }, (e) => {
+  const st = { kk: null, vrsta: kljucZa(id).then((kk) => { st.kk = kk; }) };
+  sync.unsub = cloud.spremljaj(id, (doc) => {
+    st.vrsta = st.vrsta.then(async () => { // posnetke dešifriramo enega za drugim, v vrstnem redu
+      if (sync.sid !== id) return;
+      if (!doc) { obPodatkih(doc); return; }
+      const pd = await odpriDoc(st, doc);
+      if (pd && sync.sid === id) obPodatkih(pd);
+    }).catch(() => {});
+  }, (e) => {
     if (sync.sid !== id) return;
     if (e && e.code === "permission-denied") { izgubljenProstor(""); return; }   // ni več član ali HUB-a ni
     ustaviSpremljanje(); cloudNapaka = "Povezava z oblakom je prekinjena" + (e && e.code ? ` (${e.code})` : "") + "."; route();
@@ -1743,7 +1818,7 @@ function obPodatkih(doc) {
 function uveljavi(doc) {
   sync.doc = doc; sync.queued = null; sync.shared = (doc.members || []).length > 1;
   const remote = poljaDoc(doc);
-  if (!sync.ready) { S = stanjeIzPolj(remote); initOdplacilo(); initProracun(); sync.remote = remote; sync.base = poljaIz(S); sync.ready = true; risiZnova(true); posljiWidget(); return; }
+  if (!sync.ready) { S = stanjeIzPolj(remote); initOdplacilo(); initProracun(); sync.remote = remote; sync.base = poljaIz(S); sync.ready = true; risiZnova(true); if (sync.preseli) preseli(); return; }
   const local = poljaIz(S), merged = { ...local }, sprejeto = [], zdr = [];
   for (const k of new Set([...Object.keys(remote), ...Object.keys(sync.remote)])) {
     if (remote[k] === sync.remote[k]) continue;                  // v oblaku se ni spremenilo
@@ -1760,7 +1835,7 @@ function uveljavi(doc) {
     const nb = poljaIz(S);
     sprejeto.forEach((k) => { if (nb[k] === undefined) delete sync.base[k]; else sync.base[k] = nb[k]; });
     zdr.forEach((k) => (sync.base[k] = remote[k])); // združeni seznam se zapiše kot sprememba
-    risiZnova(); posljiWidget();
+    risiZnova();
     if (zdr.some((k) => nb[k] !== remote[k])) save();
   } else {
     zdr.forEach((k) => (sync.base[k] = remote[k])); // naše vrstice so novejše: zapišejo se ob shranjevanju
@@ -1780,8 +1855,25 @@ function prZdruzi(bJ, lJ, rJ) {
   R.forEach((r) => { if (!Lm.has(r.id) && !B.has(r.id)) out.push(r); }); // nova z druge naprave; tu izbrisana ostane izbrisana
   return JSON.stringify(out);
 }
+const sifrirajPolja = async (k, f) => { const x = {}; for (const [p, v] of Object.entries(f)) x["x." + p] = await Sf.sifriraj(k, v); return x; };
+const ugnezdiX = (x) => { const o = { d: {}, o: {} }; for (const [p, v] of Object.entries(x)) { const [, g, t] = p.split("."); o[g][t] = v; } return o; };
+// starejši nešifriran HUB: ključ najprej v profil, nato vse številke šifrirano v enem zapisu (d in o se izbrišeta)
+async function preseli() {
+  if (!sync.preseli || sync.preseljujem || !sync.ready || !user || !kU || !sync.kljuc) return;
+  const id = sync.sid, k = sync.kljuc, raw = sync.kljucRaw; sync.preseljujem = true;
+  try {
+    if (sync.noviKljuc) { await shraniKljucHuba(id, raw); sync.noviKljuc = false; }
+    const ok = await cloud.preseli(id, user.uid, (doc) => sifrirajPolja(k, poljaDoc(doc)));
+    if (sync.sid !== id) return;
+    if (!ok) { await brisiKljucHuba(id); sync.preseljujem = false; odpriProstor(id); return; } // drug član je bil hitrejši: rabimo njegov ključ
+    sync.preseli = false;
+  } catch (e) { setSave("Številk ni bilo mogoče zašifrirati" + (e && e.code ? ` (${e.code})` : "") + (e && e.code === "permission-denied" ? ": v Firebase objavi nova pravila iz firestore.rules." : ". Poskusim ob naslednji spremembi.")); }
+  finally { if (sync.sid === id) sync.preseljujem = false; }
+  if (sync.sid === id && !sync.preseli) potisni();
+}
 async function potisni() {
-  if (!sync.ready || !user || !cloud) return;
+  if (!sync.ready || !user || !cloud || !sync.kljuc || sync.zaklep) return;
+  if (sync.preseli) { preseli(); return; } // najprej šifriranje starejšega HUB-a
   if (sync.busy) { sync.again = true; return; }
   sync.busy = true;
   const id = sync.sid;
@@ -1799,42 +1891,12 @@ async function potisni() {
     for (const k of Object.keys(sync.base)) if (!(k in now)) del.push(k);
     if (Object.keys(upd).length || del.length) {
       setSave("Shranjujem …");
-      await cloud.zapisi(id, user.uid, upd, del);
+      await cloud.zapisi(id, user.uid, await sifrirajPolja(sync.kljuc, upd), del.map((k) => "x." + k));
       if (sync.sid === id) { for (const [k, v] of Object.entries(upd)) { sync.base[k] = v; sync.remote[k] = v; } del.forEach((k) => { delete sync.base[k]; delete sync.remote[k]; }); }
     }
     setSave(sync.shared ? "Shranjeno v skupni HUB." : "Shranjeno v tvoj račun.");
-    posljiWidget();
   } catch (e) { setSave("Ni shranjeno v oblak" + (e && e.code ? ` (${e.code})` : "") + ". Poskusim znova ob naslednji spremembi."); }
   finally { sync.busy = false; if (sync.again) { sync.again = false; potisni(); } }
-}
-// widget na telefonu: povzetek meseca (C.widgetPovzetek) v widgets/<id>, samo ko se spremeni
-const widgetIds = (pr) => (Array.isArray(pr.widgeti) ? pr.widgeti : []).filter((x) => /^[a-z0-9]{20,40}$/.test(x));
-function widgetZapis(pr) {
-  const ob = prObroki(), p = C.widgetPovzetek(pr, danesYmd().slice(0, 7), ob.m, ob.po, pr.osebe.map((o, i) => prIme(i)), 0), kljuc = JSON.stringify(p);
-  p.t = Date.now(); return { kljuc, j: JSON.stringify(p) };
-}
-function posljiWidget() { clearTimeout(wT); wT = setTimeout(() => posljiWidgetZdaj().catch(() => {}), 1200); }
-async function posljiWidgetZdaj() {
-  if (!cloud || !user || !sync.ready || !sync.sid) return;
-  const pr = initProracun(), ids = widgetIds(pr);
-  if (!ids.length) return;
-  const { kljuc, j } = widgetZapis(pr), sid = sync.sid;
-  for (const id of ids) if (wZadnji[id] !== kljuc) { try { await cloud.widget(id, sid, j); wZadnji[id] = kljuc; } catch (e) {} } // ob napaki znova ob naslednji spremembi
-}
-// nov widget se poveže samo s klikom »Poveži widget« (povezavo #widget=<id> bi lahko poslal kdorkoli)
-async function poveziWidget() {
-  const nov = widgetCaka(); if (!nov || !cloud || !user || !sync.ready || !sync.sid) return;
-  const pr = initProracun(), ids = widgetIds(pr), sid = sync.sid;
-  if (ids.includes(nov)) { brezWidgeta(); wMsg = ""; obvestilo = "Widget na telefonu je že povezan."; risiZnova(); return; }
-  const { kljuc, j } = widgetZapis(pr);
-  try {
-    await cloud.widget(nov, sid, j); wZadnji[nov] = kljuc; brezWidgeta();
-    if (sync.sid !== sid) return;
-    pr.widgeti = ids.concat([nov]).slice(-4); wMsg = ""; obvestilo = "Widget na telefonu je povezan s proračunom."; save();
-  } catch (e) {
-    wMsg = e && e.code === "permission-denied" ? "Widgeta ni bilo mogoče povezati: v Firebase najprej objavi nova pravila iz datoteke firestore.rules, nato znova klikni Poveži widget." : "Widgeta ni bilo mogoče povezati" + (e && e.code ? ` (${e.code})` : "") + ". Poskusi znova.";
-  }
-  risiZnova();
 }
 // ponoven izris na istem mestu: element pri vrhu zaslona (ali polje, v katerem pišeš) ostane, kjer je bil.
 // Safari na iPhonu sam ne drži položaja, ko se vsebina nad zaslonom spremeni.
@@ -1862,23 +1924,93 @@ async function obUporabniku(u) {
   authZnan = true; cloudNapaka = "";
   if (!u) {
     const bil = !!user; user = null; prof = null; vabiloCaka = null; ustaviSpremljanje(); zUstavi();
+    kU = null; kodaZdaj = ""; kodaCaka = false; kodaNova = false; kodaMsg = ""; kodaPrikazi = false;
     if (!bil && gost && !povabilo()) { risiRacun(); return; } // gost že dela v HUB-u: ne rišemo znova
     S = gostovoStanje(); if (bil) { loginMode = "prijava"; loginMsg = ""; } route(); return;
   }
   user = u; gost = false; try { localStorage.removeItem(GOST); } catch (e) {}
-  zZacni(u.uid); // stanje na računih: zasebni zapis tega uporabnika
   route();
   try {
     prof = await cloud.profil(u.uid);
     if (user !== u) return;
-    // prvi vpis: nov HUB s številkami iz tega brskalnika (ali z začetnimi)
-    if (!prof) { const id = await cloud.ustvari(u.uid, imeOd(u), ugnezdi(poljaIz(gostovoStanje()))); prof = { space: id, own: id }; }
+    if (!prof) { // prvi vpis: nov HUB s številkami iz tega brskalnika (ali z začetnimi) in nova obnovitvena koda
+      await novHub(u, poljaIz(gostovoStanje()));
+    } else if (!prof.kc && await prvaKoda(u)) { // račun iz različice brez šifriranja: nova koda, številke se zašifrirajo ob odprtju
+    } else { // obstoječ račun: koda iz tega brskalnika ali vpis kode
+      if (!prof.kc) prof = await cloud.profil(u.uid); // kodo je medtem ustvaril drug zavihek ali naprava
+      const koda = kodaIzBrskalnika(u.uid), k = Sf.normaliziraj(koda) ? await Sf.kljucIzKode(koda) : null;
+      if (k && (await Sf.kodaPrava(k, prof.kc))) { kU = k; kodaZdaj = Sf.lepaKoda(koda); }
+      else { if (user === u) { kodaCaka = true; kodaMsg = ""; route(); } return; }
+    }
     if (user !== u) return;
-    const p = povabilo();
-    if (p && p.sid === prof.space) brezPovabila();
-    else if (p) { vabiloCaka = p; vabiloMsg = ""; route(); return; }
-    odpriProstor(prof.space);
+    await poKljucu(u);
   } catch (e) { if (user === u) { cloudNapaka = "Povezava z oblakom ni uspela" + (e && e.code ? ` (${e.code})` : "") + "."; route(); } }
+}
+// prva koda za starejši račun; false, če jo je medtem ustvaril drug zavihek ali naprava
+async function prvaKoda(u) {
+  const koda = Sf.novaKoda(), k = await Sf.kljucIzKode(koda), kc = await Sf.preveritev(k);
+  if (!(await cloud.prvaKoda(u.uid, kc))) return false;
+  kodaVBrskalnik(u.uid, koda); prof.kc = kc; prof.ks = {}; kU = k; kodaZdaj = koda; kodaNova = true;
+  return true;
+}
+// nov HUB z ključem in nova obnovitvena koda (prvi vpis ali nov začetek brez kode)
+async function novHub(u, f) {
+  const koda = Sf.novaKoda(), k = await Sf.kljucIzKode(koda); let kl = null;
+  const id = await cloud.ustvari(u.uid, imeOd(u), async (sid) => {
+    const raw = Sf.novKljucHuba(), kS = await Sf.kljucHuba(raw);
+    kl = { kc: await Sf.preveritev(k), ks: { [sid]: await Sf.sifriraj(k, raw) } };
+    return { x: ugnezdiX(await sifrirajPolja(kS, f)), ...kl };
+  });
+  prof = { space: id, own: id, kc: kl.kc, ks: kl.ks };
+  kU = k; kodaZdaj = koda; kodaVBrskalnik(u.uid, koda); kodaNova = true;
+}
+// osebni ključ je znan: zasebno stanje, ključi iz povezav, nato HUB
+async function poKljucu(u) {
+  zZacni(u.uid); // stanje na računih: zasebni zapis tega uporabnika
+  await uporabiKljucPovezave(false);
+  if (user !== u) return;
+  const p = povabilo();
+  if (p && p.sid === prof.space) { if (p.k) await shraniKljucHuba(p.sid, p.k).catch(() => {}); brezPovabila(); }
+  else if (p) { vabiloCaka = p; vabiloMsg = ""; route(); return; }
+  odpriProstor(prof.space);
+}
+async function shraniKljucHuba(sid, raw) {
+  if (!Sf.jeKljucHuba(raw) || !kU || !user) return;
+  const z = await Sf.sifriraj(kU, raw);
+  await cloud.shraniKljuc(user.uid, sid, z); prof.ks = { ...(prof.ks || {}), [sid]: z };
+}
+async function brisiKljucHuba(sid) {
+  if (!prof.ks || !prof.ks[sid]) return;
+  try { await cloud.brisiKljuc(user.uid, sid); const ks = { ...prof.ks }; delete ks[sid]; prof.ks = ks; } catch (e) {}
+}
+// povezava #kljuc=…: ključ shranimo v profil in HUB odpremo znova
+async function uporabiKljucPovezave(odpri) {
+  const p = kljucPovezava(); if (!p || !user || !kU || !prof) return;
+  brezKljucPovezave();
+  try { await shraniKljucHuba(p.sid, p.k); obvestilo = "Ključ HUB-a je shranjen v tvoj račun."; }
+  catch (e) { obvestilo = "Ključa ni bilo mogoče shraniti" + (e && e.code ? ` (${e.code})` : "") + "."; }
+  if (odpri && sync.sid === p.sid) odpriProstor(p.sid); else if (odpri) route();
+}
+async function vpisiKodo(vnos) {
+  const s = Sf.normaliziraj(vnos), u = user;
+  if (!s) { kodaMsg = "Koda ima 24 znakov (6 skupin po 4). Preveri, ali si jo prepisal v celoti."; route(); return; }
+  const k = await Sf.kljucIzKode(s);
+  if (!(await Sf.kodaPrava(k, prof.kc))) { kodaMsg = "Ta koda ne odpre tvojih številk. Preveri jo in poskusi znova."; route(); return; }
+  if (user !== u) return;
+  kU = k; kodaZdaj = Sf.lepaKoda(s); kodaVBrskalnik(u.uid, kodaZdaj); kodaCaka = false; kodaMsg = "";
+  obvestilo = "Koda je prava. Številke so odklenjene na tej napravi.";
+  try { await poKljucu(u); } catch (e) { cloudNapaka = "Povezava z oblakom ni uspela" + (e && e.code ? ` (${e.code})` : "") + "."; route(); }
+}
+// brez kode: nov prazen HUB in nova koda; stare šifrirane številke ostanejo neberljive
+async function zacniZnova() {
+  const u = user; kodaMsg = "Pripravljam nov HUB …"; route();
+  try {
+    await novHub(u, poljaIz(clone(DEF)));
+    if (user !== u) return;
+    await cloud.shraniZasebno(u.uid, await Sf.sifriraj(kU, JSON.stringify(zPrazno()))); // starega zapisa ni več mogoče prebrati
+    kodaCaka = false; kodaMsg = "";
+    await poKljucu(u);
+  } catch (e) { kodaMsg = "Novega HUB-a ni bilo mogoče ustvariti" + (e && e.code ? ` (${e.code})` : "") + "."; route(); }
 }
 async function pridruziSe() {
   const p = vabiloCaka; if (!p || !user) return;
@@ -1889,6 +2021,7 @@ async function pridruziSe() {
   brezPovabila(); vabiloCaka = null; vabiloMsg = "";
   if (!ok) { obvestilo = "Povabilo ni več veljavno. Prosi za novo povezavo."; odpriProstor(prof.space); return; }
   prof.space = p.sid; obvestilo = "Zdaj si v skupnem HUB-u.";
+  if (p.k) { try { await shraniKljucHuba(p.sid, p.k); } catch (e) {} }
   try { await cloud.nastaviProfil(user.uid, prof); } catch (e) {}
   odpriProstor(p.sid);
 }
@@ -1929,12 +2062,51 @@ function loginView() {
     </form>
   </div>
   <div class="guest"><button data-login="gost">Brez prijave</button><span>Številke ostanejo samo v tem brskalniku.</span></div>
-  <p class="fine">Številke so shranjene v Googlovi storitvi Firebase. Vidijo jih člani tvojega HUB-a in skrbnik te strani.</p>
+  <p class="fine">Številke so šifrirane že v tvojem brskalniku in v Googlovo storitev Firebase gredo nečitljive. Vidijo jih samo člani tvojega HUB-a. Skrbnik strani vidi tvoj e-naslov in ime, številk pa ne.</p>
   </div>`;
 }
 function nalagamView(t) {
   app.innerHTML = `<div class="login"><h1>Stanovanjski <span class="hub">HUB</span></h1><p class="lead">${esc(cloudNapaka ? "Številk ni bilo mogoče naložiti." : t)}</p>
   ${cloudNapaka ? `<p class="msg">${esc(cloudNapaka)}</p><div class="row"><button class="primary" data-poskusi="1">Poskusi znova</button>${user ? `<button data-odjava="1">Odjava</button>` : `<button data-login="gost">Brez prijave</button>`}</div>` : ""}</div>`;
+}
+// obnovitvena koda: vpis na novi napravi
+function kodaView() {
+  app.innerHTML = `<div class="login"><h1>Stanovanjski <span class="hub">HUB</span></h1>
+  <p class="lead">Tvoje številke so šifrirane. Na tej napravi jih odkleneš z obnovitveno kodo, ki si jo shranil ob prvi prijavi.</p>
+  <div class="lbox"><form id="kform" novalidate>
+    <label for="k-koda">Obnovitvena koda <small>(24 znakov, npr. ABCD-EFGH-…)</small></label>
+    <input id="k-koda" name="koda" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em">
+    <button class="primary" type="submit">Odkleni</button>
+    <p class="msg" id="kmsg" role="status">${esc(kodaMsg)}</p>
+  </form></div>
+  <p class="note">Si na kakšni drugi napravi še prijavljen? Tam najdeš kodo v <b>Nastavitvah</b>.</p>
+  <div class="guest"><button data-koda-znova="1">Nimam kode</button><span>Začneš znova s praznim HUB-om. Dosedanjih številk ne bo mogoče več prebrati, tudi na drugih napravah ne.</span></div>
+  <div class="row" style="margin-top:12px"><button data-odjava="1">Odjava</button></div>
+  </div>`;
+}
+// nova obnovitvena koda: pokaže se enkrat, ob prvi prijavi
+function novaKodaView() {
+  app.innerHTML = `<div class="login"><h1>Shrani obnovitveno <span class="hub">kodo</span></h1>
+  <p class="lead">Tvoje številke so šifrirane v tem brskalniku. Ključ imaš samo ti, zato jih skrbnik strani ne vidi.</p>
+  <div class="lbox">
+    <div class="inv"><input type="text" readonly value="${esc(kodaZdaj)}" id="kodalink" aria-label="Obnovitvena koda" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em"><button class="primary" data-kopiraj="kodalink">Kopiraj</button></div>
+    <p class="note">Kodo boš potreboval na novi napravi ali v drugem brskalniku. Shrani jo v upravitelja gesel ali si jo zapiši. <b>Brez kode tvojih številk ne more obnoviti nihče</b>, tudi skrbnik strani ne.</p>
+    <div class="row"><button data-koda-prenesi="1">Prenesi kot datoteko</button><button class="primary" data-koda-ok="1">Kodo sem shranil</button></div>
+    <p class="note">Kodo najdeš tudi v Nastavitvah.</p>
+  </div></div>`;
+}
+// član je v HUB-u, a ključa nima (starejša povezava za povabilo ali HUB je zašifriral drug član)
+function zaklepView() {
+  const svoj = prof && prof.own && sync.sid !== prof.own;
+  app.innerHTML = `<div class="login"><h1>Šifriran <span class="hub">HUB</span></h1>
+  <p class="lead">Številke v tem HUB-u so šifrirane, ključa zanj pa na tem računu še ni.</p>
+  <p class="note">Prosi drugega člana, naj v Skupni HUB kopira <b>povezavo s ključem</b> in ti jo pošlje. Ko jo odpreš, se HUB odklene.</p>
+  <div class="row">${svoj ? `<button class="primary" data-v-svoj-hub="1">Odpri moj HUB</button>` : ""}<button data-odjava="1">Odjava</button></div></div>`;
+}
+function prenesiKodo() {
+  const t = `Stanovanjski HUB: obnovitvena koda\n\n${kodaZdaj}\n\nRačun: ${(user && user.email) || ""}\nS kodo odkleneš svoje šifrirane številke na novi napravi. Ne deli je z nikomer.\n`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = "stanovanjski-hub-koda.txt";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function vabiloView() {
   app.innerHTML = `<div class="login"><h1>Skupni <span class="hub">HUB</span></h1>
@@ -1945,7 +2117,8 @@ function vabiloView() {
 }
 function skupnoView() {
   const d = sync.doc || {}, mem = d.members || [], imena = d.names || {}, lastnik = d.owner === user.uid, n = mem.length;
-  const link = d.invite ? `${location.origin}${location.pathname}#pridruzi=${sync.sid}~${d.invite}` : "";
+  const link = d.invite ? `${location.origin}${location.pathname}#pridruzi=${sync.sid}~${d.invite}~${sync.kljucRaw}` : "";
+  const klink = `${location.origin}${location.pathname}#kljuc=${sync.sid}~${sync.kljucRaw}`;
   mzShell({ kick: `<a href="#domov">← Vsa orodja</a>`, naslov: n > 1 ? "Skupni HUB" : "Povabi v skupni HUB", vsebina: `<div class="mzs mz-share"><p class="mz-lead">${n > 1 ? "Vsi člani vidijo in urejajo iste številke, vsak s svojim računom. Spremembe se pokažejo sproti na vseh napravah." : "Povabi osebo, s katero deliš stanovanje ali kredit. Ko se pridruži s svojim računom, bosta oba videla in urejala iste številke, tudi odplačevanje kredita."}</p>
   <section class="mz-card share">
     <h2>${n} ${clanov(n)}</h2>
@@ -1954,6 +2127,9 @@ function skupnoView() {
     <div class="inv"><input type="text" readonly value="${esc(link)}" id="invlink" aria-label="Povezava za povabilo"><button class="primary" data-kopiraj="1">Kopiraj</button></div>
     <p class="hint">Povezava velja za eno pridružitev. Pošlji jo samo osebi, ki ji zaupaš: z njo dobi dostop do vseh številk v tem HUB-u. Za naslednjo osebo ustvari novo povezavo.</p>
     <button data-novo-povabilo="1" style="margin-top:8px">Nova povezava</button>
+    ${n > 1 ? `<h2>Povezava s ključem za člane</h2>
+    <div class="inv"><input type="text" readonly value="${esc(klink)}" id="klink" aria-label="Povezava s ključem"><button data-kopiraj="klink">Kopiraj</button></div>
+    <p class="hint">Številke so šifrirane. Član, ki se je pridružil s starejšo povezavo, potrebuje ključ: pošlji mu to povezavo. Brez članstva v HUB-u z njo ne pride do številk.</p>` : ""}
     ${!lastnik && n > 1 ? `<div class="blk"><button data-izstopi="1">Zapusti skupni HUB</button><p class="hint">Vrneš se v svoj HUB s prejšnjimi številkami.</p></div>` : ""}
     <p class="msg">${esc(vabiloMsg)}</p>
   </section></div>` });
@@ -1990,7 +2166,13 @@ function nastavitveView() {
     <div class="ts" role="radiogroup" aria-label="Barvna shema">${TEME.map((t) => `<button class="ts-o${t.id === izb ? " on" : ""}" role="radio" aria-checked="${t.id === izb}" aria-label="${t.ime}. ${t.opis}" data-tema-izb="${t.id}">${temaPredogled(t.id)}<span class="ts-n"><b>${t.ime}</b><small>${t.opis}</small></span><span class="ts-k" aria-hidden="true">${ico("check")}</span></button>`).join("")}</div>
     ${izb === "auto" ? `<p class="ts-zdaj">Naprava je zdaj v ${zdaj.id === "papir" ? "svetli" : "temni"} temi, zato velja shema <b>${zdaj.ime}</b>.</p>` : ""}
     <p class="mz-note">Izbira velja za ta brskalnik na tej napravi. Drugi člani skupnega HUB-a imajo svojo. Dokumenta A4 in PDF ostaneta bela.</p>
-  </section></div>` });
+  </section>
+  ${cloudOn && user && kodaZdaj ? `<section class="mz-card w3">${mzHead("lock", "Šifriranje in obnovitvena koda")}
+    <p class="mz-sub">Številke so šifrirane v tem brskalniku. Ključ imaš samo ti (in člani tvojega HUB-a), zato jih skrbnik strani ne vidi; vidi le e-naslov in ime. Na novi napravi jih odkleneš z obnovitveno kodo.</p>
+    ${kodaPrikazi ? `<div class="inv"><input type="text" readonly value="${esc(kodaZdaj)}" id="kodalink" aria-label="Obnovitvena koda" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em"><button data-kopiraj="kodalink">Kopiraj</button></div>` : ""}
+    <div class="row" style="margin-top:10px"><button data-koda-pokazi="1">${kodaPrikazi ? "Skrij kodo" : "Pokaži obnovitveno kodo"}</button>${kodaPrikazi ? `<button data-koda-prenesi="1">Prenesi kot datoteko</button>` : ""}</div>
+    <p class="mz-note">Brez kode šifriranih številk ne more obnoviti nihče. Ne deli je z nikomer.</p>
+  </section>` : ""}</div>` });
 }
 /* ---------- STANJE NA RAČUNIH: zasebno orodje ----------
    Vidi ga samo prijavljena oseba v svojem HUB-u; povabljeni član skupnega HUB-a ga nima (vidi le proračun in odplačevanje).
@@ -2015,7 +2197,7 @@ function zPopravi(z) { // samo pričakovana polja, omejene dolžine
   return o;
 }
 let Z = zPrazno(), zT = null, zMsg = "", zUvozMsg = "", zVsi = false, zOsn = null, zRacOdprt = false, zUvOdprt = false;
-const zSt = { uid: null, unsub: null, nalozeno: !cloudOn, napaka: "", zadnji: "", cakaj: null, caka: false };
+const zSt = { uid: null, unsub: null, nalozeno: !cloudOn, napaka: "", zadnji: "", cakaj: null, caka: false, zaklenjeno: false };
 if (!cloudOn) { try { Z = zPopravi(JSON.parse(localStorage.getItem(ZKEY) || "null")); } catch (e) {} }
 const jeClan = () => !!(cloudOn && user && sync.doc && sync.doc.owner && sync.doc.owner !== user.uid); // povabljen v tuj HUB
 const CLAN_VIDI = ["proracun", "odplacilo"];
@@ -2030,7 +2212,18 @@ const vIme = (id) => ((Z.vrste.find((v) => v.id === id) || {}).ime || "").trim()
 function zZacni(uid) {
   zUstavi(); if (!cloud) return;
   zSt.uid = uid; zSt.nalozeno = false;
-  zSt.unsub = cloud.zasebno(uid, (d) => { if (zSt.uid === uid) zNaPodatke(d && typeof d.j === "string" ? d.j : ""); }, (e) => {
+  let vrsta = Promise.resolve();
+  zSt.unsub = cloud.zasebno(uid, (d) => { vrsta = vrsta.then(async () => { // posnetke dešifriramo v vrstnem redu
+    if (zSt.uid !== uid) return;
+    let j = "", star = false;
+    if (d && typeof d.x === "string") {
+      try { j = await Sf.odsifriraj(kU, d.x); }
+      catch (e) { if (zSt.uid === uid) { zSt.zaklenjeno = true; zSt.napaka = "Stanja na računih ni bilo mogoče odšifrirati."; zSt.nalozeno = true; if (cur === "stanje" || cur === "domov") risiZnova(); } return; }
+    } else if (d && typeof d.j === "string") { j = d.j; star = true; } // starejši nešifriran zapis
+    if (zSt.uid !== uid) return;
+    zNaPodatke(j);
+    if (star && j) { try { zSt.zadnji = j; await cloud.shraniZasebno(uid, await Sf.sifriraj(kU, j)); } catch (e) {} } // zašifriramo ga
+  }).catch(() => {}); }, (e) => {
     if (zSt.uid !== uid) return;
     zSt.napaka = e && e.code === "permission-denied" ? "pravila" : "Povezava ni uspela" + (e && e.code ? ` (${e.code})` : "") + ".";
     zSt.nalozeno = true; if (cur === "stanje" || cur === "domov") risiZnova();
@@ -2038,7 +2231,7 @@ function zZacni(uid) {
 }
 function zUstavi() {
   if (zSt.unsub) { try { zSt.unsub(); } catch (e) {} }
-  clearTimeout(zT); Object.assign(zSt, { uid: null, unsub: null, nalozeno: !cloudOn, napaka: "", zadnji: "", cakaj: null, caka: false });
+  clearTimeout(zT); Object.assign(zSt, { uid: null, unsub: null, nalozeno: !cloudOn, napaka: "", zadnji: "", cakaj: null, caka: false, zaklenjeno: false });
   if (cloudOn) { Z = zPrazno(); zOsn = null; zMsg = ""; zUvozMsg = ""; } // ob odjavi zasebni podatki ne ostanejo v pomnilniku
 }
 function zNaPodatke(j) {
@@ -2056,9 +2249,9 @@ function zShrani() {
   zT = setTimeout(async () => {
     zSt.caka = false; zSt.cakaj = null; const j = JSON.stringify(Z); // naš zapis velja pred starejšim posnetkom iz oblaka
     if (!cloudOn) { try { localStorage.setItem(ZKEY, j); setSave("Shranjeno v tem brskalniku."); } catch (e) { setSave("Ni shranjeno."); } return; }
-    if (!user || !cloud || zSt.uid !== user.uid || !zSt.nalozeno) return;
+    if (!user || !cloud || !kU || zSt.uid !== user.uid || !zSt.nalozeno || zSt.zaklenjeno) return;
     zSt.zadnji = j; setSave("Shranjujem …");
-    try { await cloud.shraniZasebno(user.uid, j); setSave("Shranjeno v tvoj račun. Vidiš samo ti."); }
+    try { await cloud.shraniZasebno(user.uid, await Sf.sifriraj(kU, j)); setSave("Shranjeno v tvoj račun, šifrirano. Vidiš samo ti."); }
     catch (e) { setSave(e && e.code === "permission-denied" ? "Ni shranjeno: v Firebase objavi nova pravila iz firestore.rules." : "Ni shranjeno v oblak" + (e && e.code ? ` (${e.code})` : "") + ". Poskusim ob naslednji spremembi."); }
   }, 500);
 }
@@ -2291,11 +2484,16 @@ function racunKlik(b) {
   if (d.login === "google") { if (!cloud) return true; b.disabled = true; loginMsg = ""; loginOk = false;
     cloud.google().catch((e) => { const t = napakaPrijave(e); const el = document.getElementById("lmsg"); loginMsg = t; if (el) { el.textContent = t; el.classList.remove("ok"); } }).finally(() => { b.disabled = false; }); return true; }
   if (d.mode) { const em = (document.getElementById("l-email") || {}).value || ""; loginMode = d.mode; loginMsg = ""; loginOk = false; loginView(); const e2 = document.getElementById("l-email"); if (e2) { e2.value = em; e2.focus(); } return true; }
+  if (d.kodaOk) { kodaNova = false; route(); return true; }
+  if (d.kodaPrenesi) { prenesiKodo(); return true; }
+  if (d.kodaZnova) { if (!d.sure) { d.sure = "1"; b.textContent = "Res začnem znova? Klikni še enkrat"; return true; } b.disabled = true; zacniZnova(); return true; }
+  if (d.kodaPokazi) { kodaPrikazi = !kodaPrikazi; risiZnova(); return true; }
+  if (d.vSvojHub) { odpriProstor(prof.own); prof.space = prof.own; cloud.nastaviProfil(user.uid, prof).catch(() => {}); return true; }
   if (d.pridruzi === "1") { pridruziSe(); return true; }
   if (d.pridruzi === "0") { brezPovabila(); vabiloCaka = null; vabiloMsg = ""; odpriProstor(prof.space); return true; }
   if (d.poskusi) { cloudNapaka = ""; if (user) obUporabniku(user); else location.reload(); return true; }
   if (d.odjava) { b.disabled = true; cloud && cloud.odjava().catch(() => { b.disabled = false; }); return true; }
-  if (d.kopiraj) { const inp = document.getElementById("invlink"); const done = () => { b.textContent = "Kopirano ✓"; setTimeout(() => (b.textContent = "Kopiraj"), 2000); };
+  if (d.kopiraj) { const inp = document.getElementById(d.kopiraj === "1" ? "invlink" : d.kopiraj); const done = () => { b.textContent = "Kopirano ✓"; setTimeout(() => (b.textContent = "Kopiraj"), 2000); };
     if (navigator.clipboard && inp.value) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); });
     else { inp.select(); try { document.execCommand("copy"); done(); } catch (e) {} } return true; }
   if (d.novoPovabilo) { b.disabled = true; cloud.novoPovabilo(sync.sid).then(() => { vabiloMsg = "Nova povezava je pripravljena. Stara ne deluje več."; }, (e) => { vabiloMsg = "Nove povezave ni bilo mogoče ustvariti" + (e && e.code ? ` (${e.code})` : "") + "."; }).finally(() => risiZnova()); return true; }
@@ -2304,6 +2502,12 @@ function racunKlik(b) {
     b.disabled = true; cloud.odstraniClana(sync.sid, d.odstraniClana).catch((e) => { vabiloMsg = "Odstranitev ni uspela" + (e && e.code ? ` (${e.code})` : "") + "."; risiZnova(); }); return true; }
   return false;
 }
+app.addEventListener("submit", (e) => {
+  if (e.target.id !== "kform") return;
+  e.preventDefault();
+  const b = e.target.querySelector("button[type=submit]"); b.disabled = true;
+  vpisiKodo(e.target.koda.value).finally(() => { const b2 = document.querySelector("#kform button[type=submit]"); if (b2) b2.disabled = false; });
+});
 app.addEventListener("submit", async (e) => {
   if (e.target.id !== "lform") return;
   e.preventDefault();
@@ -3170,6 +3374,7 @@ Object.assign(ICO, {
   check: '<path d="M5 12.5l4.2 4.2L19 7"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
+  cam: '<path d="M4 8.5A2.5 2.5 0 016.5 6h1.8l1.5-2h4.4l1.5 2h1.8A2.5 2.5 0 0120 8.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.6"/>',
 });
 const ico = (k) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 const kpi = (cls, ic, l, v, sub) => `<div class="kpi ${cls}"><div class="kh"><span class="ki">${ico(ic)}</span>${l}</div><b>${v}</b><small>${sub}</small></div>`;
@@ -3375,6 +3580,16 @@ function a4view() {
 /* ---------- mesečni proračun: po vzoru tabele za mesečni proračun (vsak mesec svoj list, vsak svoj stolpec stroškov), povzetek in grafi na isti strani ---------- */
 let prMesec = danesYmd().slice(0, 7); // izbrani mesec velja samo v tem zavihku brskalnika (ne v S, ki se sinhronizira)
 let prUvozMsg = null, prNastOdprto = false, prZgTxt = "", prZgMap = {}, prZgMsg = "", prZgZadnji = null, prZgOdprto = false;
+let prKatMsg = null, prBrisano = null, prZadnjiD = ""; // sporočilo o kategorijah, zadnje brisanje meseca (za razveljavitev), zadnji izbrani datum stroška
+// pogled proračuna velja za ta brskalnik (ne sinhronizira se): skriti razdelki, stolpci tabele kategorij, prazne kategorije
+const PRPOG = "hub-proracun-pogled";
+let prPog = (() => { try { const x = JSON.parse(localStorage.getItem(PRPOG) || "{}"); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } })();
+const prPogShrani = () => { try { localStorage.setItem(PRPOG, JSON.stringify(prPog)); } catch (e) {} };
+const prSkrit = (k) => !!(prPog.skrij && prPog.skrij[k]);
+const prZl = (k) => (prSkrit(k) ? " pr-zl" : "");
+const prSkrij = (k, ime) => `<button class="pr-skrij" data-pr-skrij="${esc(k)}" aria-expanded="${!prSkrit(k)}" aria-label="${prSkrit(k) ? "Pokaži" : "Skrij"}: ${esc(ime)}">${prSkrit(k) ? "Pokaži" : "Skrij"}</button>`;
+const prOdkrij = (k) => { if (prSkrit(k)) { delete prPog.skrij[k]; prPogShrani(); } }; // nova vrstica v skriti kartici: kartica se pokaže
+const prStolpec = (k) => !(prPog.stolpci && prPog.stolpci[k] === 0);
 const MESECI = ["januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december"];
 const MESECI_K = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 const MESECI_M = ["januarju", "februarju", "marcu", "aprilu", "maju", "juniju", "juliju", "avgustu", "septembru", "oktobru", "novembru", "decembru"];
@@ -3393,6 +3608,7 @@ function initProracun() {
   p.kategorije.forEach((k) => { if (!k.id) k.id = "k" + novId().slice(1); if (typeof k.ime !== "string") k.ime = ""; });
   if (!("delez" in p)) p.delez = 50;
   if (!("kredit" in p)) p.kredit = true;
+  if ("widgeti" in p) delete p.widgeti; // widget na telefonu je odstranjen
   return p;
 }
 // ime osebe: vpisano, sicer iz Odplačevanja ali plačnikov kalkulatorja
@@ -3424,24 +3640,24 @@ function prKartice(r, ob) {
   const pr = S.proracun, N = pr.osebe.length, m = prMesec, mi = +m.slice(5, 7) - 1, pmi = +r.prejsnji.mesec.slice(5, 7) - 1, n = r.osebe.reduce((s, o) => s + o.stevilo, 0);
   const mx = Math.max(1, ...r.osebe.map((o) => o.skupaj));
   const spr = r.sprememba === null ? "" : mzChip(`${r.sprememba >= 0 ? "+" : "−"}${num(Math.abs(r.sprememba) * 100, 0)} % proti ${MESECI_M[pmi]}`, "trend");
-  const porab = `<section class="mz-card hot pr-o1">${mzHead("wallet", `Porabljeno · ${mesIme(m)}`)}
+  const porab = `<section class="mz-card hot pr-o1${prZl("por")}">${mzHead("wallet", `Porabljeno · ${mesIme(m)}`, prSkrij("por", "Porabljeno"))}
     <div class="mz-chips">${spr}${mzChip(stroskov(n))}</div>
     ${mzBig(r.skupaj)}<div class="mz-sub">${r.prejsnji.skupaj ? `${MESECI[pmi]}: ${eur(r.prejsnji.skupaj)}` : `${MESECI[pmi]}: brez vpisanih stroškov`}</div>
     <div class="pr-pb">${r.osebe.map((o, i) => `<div><span><i style="background:${prBarva(i)}"></i>${esc(prIme(i))}</span><span class="b"><i style="width:${(Math.max(0, o.skupaj) / mx) * 100}%;background:${prBarva(i)}"></i></span><b>${eur(o.skupaj)}</b></div>`).join("")}</div></section>`;
   let porav;
   if (N === 2) {
     const s = r.osebe[0].saldo, a = Math.abs(s), kdo = s > 0 ? 0 : 1, d = pr.delez === null || pr.delez === "" || !isFinite(+pr.delez) ? 50 : Math.min(100, Math.max(0, +pr.delez));
-    porav = `<section class="mz-card pr-o1">${mzHead("scale", "Kdo komu nakaže")}
+    porav = `<section class="mz-card pr-o1${prZl("porav")}">${mzHead("scale", "Kdo komu nakaže", prSkrij("porav", "Kdo komu nakaže"))}
       <div class="mz-chips">${mzChip(`delitev ${num(d, 0)} : ${num(100 - d, 0)}`)}</div>
       <div class="mz-big"><b class="fig">${a < 0.005 ? "0" : num(a, 2)}</b><span>€</span></div><div class="mz-sub">${a < 0.5 ? "✔︎ Poravnano: vsak je plačal svoj del." : `<b>${esc(prIme(kdo))}</b> nakaže, <b>${esc(prIme(1 - kdo))}</b> prejme`}</div>
       <div class="mz-rows">${r.osebe.map((o, i) => mzRow(esc(prIme(i)), eur(o.skupaj, 2), `delež ${eur(o.del, 2)}`)).join("")}</div></section>`;
-  } else porav = `<section class="mz-card pr-o1">${mzHead("scale", N > 2 ? "Kdo komu nakaže" : "Poravnava")}
+  } else porav = `<section class="mz-card pr-o1${prZl("porav")}">${mzHead("scale", N > 2 ? "Kdo komu nakaže" : "Poravnava", prSkrij("porav", "Poravnava"))}
       ${N > 2 ? `<div class="mz-rows">${r.osebe.map((o, i) => mzRow(esc(prIme(i)), Math.abs(o.saldo) < 0.5 ? "poravnano" : `${o.saldo > 0 ? "nakaže" : "prejme"} ${eur(Math.abs(o.saldo), 2)}`, `plačano ${eur(o.skupaj, 2)} · delež ${eur(o.del, 2)}`)).join("")}</div>` : `<p class="mz-sub">Z eno osebo ni poravnave. Drugo osebo dodaš spodaj pri kategorijah in osebah.</p>`}</section>`;
   const po = ob.po[m] || [];
-  const kred = r.obrok > 0 ? `<section class="mz-card pr-o1">${mzHead("bank", "S kreditom")}
+  const kred = r.obrok > 0 ? `<section class="mz-card pr-o1${prZl("kred")}">${mzHead("bank", "S kreditom", prSkrij("kred", "S kreditom"))}
       ${mzBig(r.zObrokom)}<div class="mz-sub">stroški in obrok kredita v ${MESECI_M[mi]}</div>
       <div class="mz-rows">${mzRow("Stroški gospodinjstva", eur(r.skupaj))}${mzRow("Obrok kredita", eur(r.obrok, 2), "iz Odplačevanja kredita")}${po.length === N && N > 1 ? r.osebe.map((o, i) => mzRow(`${esc(prIme(i))}: plačano in del obroka`, eur(o.skupaj + po[i]))).join("") : ""}</div></section>`
-    : `<section class="mz-card pr-o1">${mzHead("bank", "S kreditom")}<p class="mz-sub">${!pr.kredit ? "Obrok kredita se ne prišteva (vklopiš ga spodaj pri kategorijah in osebah)." : ob.ok ? `V ${MESECI_M[mi]} ni obroka kredita.` : "Ko v Odplačevanju kredita vpišeš kredit, se tukaj prišteje mesečni obrok."}</p>${pr.kredit && !ob.ok ? `<a class="mz-pill sm" href="#odplacilo">Odpri Odplačevanje kredita</a>` : ""}</section>`;
+    : `<section class="mz-card pr-o1${prZl("kred")}">${mzHead("bank", "S kreditom", prSkrij("kred", "S kreditom"))}<p class="mz-sub">${!pr.kredit ? "Obrok kredita se ne prišteva (vklopiš ga spodaj pri kategorijah in osebah)." : ob.ok ? `V ${MESECI_M[mi]} ni obroka kredita.` : "Ko v Odplačevanju kredita vpišeš kredit, se tukaj prišteje mesečni obrok."}</p>${pr.kredit && !ob.ok ? `<a class="mz-pill sm" href="#odplacilo">Odpri Odplačevanje kredita</a>` : ""}</section>`;
   return porab + porav + kred;
 }
 // stolpci zadnjih 12 mesecev: vsaka oseba svoja barva, obrok kredita črtkano sivo na vrhu; mini = brez osi (domača stran)
@@ -3468,21 +3684,32 @@ function prTrend(r, mini) {
 function prGrafi(r) {
   const pr = S.proracun, imaOb = r.meseci.some((x) => x.obrok > 0);
   const leg = `<div class="leg">${pr.osebe.map((o, i) => `<span><em style="background:${prBarva(i)}"></em>${esc(prIme(i))}</span>`).join("")}${imaOb ? `<span><em class="pr-ob"></em>obrok kredita</span>` : ""}${r.povprecje > 0 ? `<span><em class="pr-avg"></em>povprečje stroškov</span>` : ""}</div>`;
-  const trend = `<section class="mz-card w2 pr-o3">${mzHead("trend", "Zadnjih 12 mesecev", r.povprecje > 0 ? `<span class="mz-chip sm">povprečje ${eur(r.povprecje)}</span>` : "")}${leg}${prTrend(r)}<p class="mz-note">Klikni stolpec, da odpreš tisti mesec.</p></section>`;
+  const trend = `<section class="mz-card w2 pr-o3${prZl("trend")}">${mzHead("trend", "Zadnjih 12 mesecev", (r.povprecje > 0 ? `<span class="mz-chip sm">povprečje ${eur(r.povprecje)}</span>` : "") + prSkrij("trend", "Zadnjih 12 mesecev"))}${leg}${prTrend(r)}<p class="mz-note">Klikni stolpec, da odpreš tisti mesec.</p></section>`;
   const vr = r.kategorije.concat(r.brez.skupaj ? [r.brez] : []).filter((k) => k.skupaj > 0).sort((a, b) => b.skupaj - a.skupaj), mx = Math.max(1, ...vr.map((k) => k.skupaj));
-  const kat = `<section class="mz-card pr-o3">${mzHead("list", `Po kategorijah · ${MESECI[+prMesec.slice(5, 7) - 1]}`)}
+  const kat = `<section class="mz-card pr-o3${prZl("katg")}">${mzHead("list", `Po kategorijah · ${MESECI[+prMesec.slice(5, 7) - 1]}`, prSkrij("katg", "Po kategorijah"))}
     ${vr.length ? `<div class="pr-kb">${vr.map((k) => `<div><span class="n">${esc(k.ime || "Brez imena")}</span><span class="b">${k.po.map((v, i) => (v > 0 ? `<i style="width:${(v / mx) * 100}%;background:${prBarva(i)}" title="${esc(prIme(i))}: ${eur(v, 2)}"></i>` : "")).join("")}</span><b>${eur(k.skupaj)}</b></div>`).join("")}</div>` : `<p class="mz-empty">V tem mesecu še ni stroškov.</p>`}</section>`;
   return trend + kat;
 }
-// tabela kategorij kot v tabeli Stroški: zgoraj Skupaj, nato vsaka kategorija, razlika iz pogleda prve osebe
+// tabela kategorij kot v tabeli Stroški: zgoraj Skupaj, nato vsaka kategorija, razlika iz pogleda prve osebe.
+// Stolpce in prazne kategorije izbereš nad tabelo (velja za ta brskalnik).
 function prTabela(r) {
   const pr = S.proracun, N = pr.osebe.length, dva = N === 2;
   const sg = (x) => (Math.abs(x) < 0.005 ? "0 €" : (x > 0 ? "+" : "−") + eur(Math.abs(x), 2));
-  const vr = r.kategorije.concat(r.brez.skupaj ? [r.brez] : []);
-  const vrst = (ime, po, s, raz, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${ime}</td>${po.map((v) => `<td class="n">${eur(v, 2)}</td>`).join("")}<td class="n">${eur(s, 2)}</td>${dva ? `<td class="n">${sg(raz)}</td>` : ""}</tr>`;
-  return `<section class="mz-card w3 pr-o4">${mzHead("grid", `Kategorije · ${mesIme(prMesec)}`)}<div class="scroll"><table class="mz-t pr-t"><thead><tr><th>Kategorija</th>${pr.osebe.map((o, i) => `<th class="n"><i class="pr-dot" style="background:${prBarva(i)}"></i>${esc(prIme(i))}</th>`).join("")}<th class="n">Skupaj</th>${dva ? `<th class="n">Razlika</th>` : ""}</tr></thead><tbody>
-    ${vrst("Skupaj", r.osebe.map((o) => o.skupaj), r.skupaj, dva ? r.osebe[0].saldo : 0, "tot")}${vr.map((k) => vrst(esc(k.ime || "Brez imena"), k.po, k.skupaj, k.razlika)).join("")}</tbody></table></div>
-    ${dva ? `<p class="mz-note">Razlika velja za osebo ${esc(prIme(0))}: + pomeni, da toliko nakaže osebi ${esc(prIme(1))}, − da toliko prejme.</p>` : ""}</section>`;
+  const st = pr.osebe.map((o) => prStolpec("o-" + o.id)), sk = prStolpec("sk"), raz = dva && prStolpec("raz"), prazne = !!prPog.prazne;
+  const vr = r.kategorije.concat(r.brez.skupaj ? [r.brez] : []), vid = prazne ? vr : vr.filter((k) => k.po.some((v) => Math.abs(v) >= 0.005));
+  const vrst = (ime, po, s, rz, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${ime}</td>${po.map((v, i) => (st[i] ? `<td class="n">${eur(v, 2)}</td>` : "")).join("")}${sk ? `<td class="n">${eur(s, 2)}</td>` : ""}${raz ? `<td class="n">${sg(rz)}</td>` : ""}</tr>`;
+  const gumb = (k, ime, on, pika) => `<button class="pr-stb${on ? " on" : ""}" data-pr-stolpec="${esc(k)}" aria-pressed="${on}">${pika ? `<i class="pr-dot" style="background:${pika}"></i>` : ""}${ime}</button>`;
+  const izbor = `<div class="pr-stolpci" role="group" aria-label="Kaj prikaže tabela"><span>Prikaži:</span>${pr.osebe.map((o, i) => gumb("o-" + o.id, esc(prIme(i)), st[i], prBarva(i))).join("")}${gumb("sk", "Skupaj", sk)}${dva ? gumb("raz", "Razlika", raz) : ""}${gumb("prazne", "Prazne kategorije", prazne)}</div>`;
+  const prazno = !vid.length ? `<tr><td colspan="${1 + st.filter(Boolean).length + (sk ? 1 : 0) + (raz ? 1 : 0)}" class="pr-tnic">V tem mesecu ni stroškov po kategorijah.</td></tr>` : "";
+  return `<section class="mz-card w3 pr-o4${prZl("tab")}">${mzHead("grid", `Kategorije · ${mesIme(prMesec)}`, prSkrij("tab", "Kategorije"))}${prPodvojene("tab")}${izbor}<div class="scroll"><table class="mz-t pr-t"><thead><tr><th>Kategorija</th>${pr.osebe.map((o, i) => (st[i] ? `<th class="n"><i class="pr-dot" style="background:${prBarva(i)}"></i>${esc(prIme(i))}</th>` : "")).join("")}${sk ? `<th class="n">Skupaj</th>` : ""}${raz ? `<th class="n">Razlika</th>` : ""}</tr></thead><tbody>
+    ${vrst("Skupaj", r.osebe.map((o) => o.skupaj), r.skupaj, dva ? r.osebe[0].saldo : 0, "tot")}${vid.map((k) => vrst(esc(k.ime || "Brez imena"), k.po, k.skupaj, k.razlika)).join("")}${prazno}</tbody></table></div>
+    ${raz ? `<p class="mz-note">Razlika velja za osebo ${esc(prIme(0))}: + pomeni, da toliko nakaže osebi ${esc(prIme(1))}, − da toliko prejme.</p>` : ""}</section>`;
+}
+// opozorilo na kategorije z enakim imenom in gumb, ki jih združi (kje: tab = tabela, nast = nastavitve)
+function prPodvojene(kje) {
+  const g = C.podvojeneKategorije(S.proracun.kategorije), msg = prKatMsg && prKatMsg.kje === kje ? `<p class="mz-note pr-msg" role="status">${esc(prKatMsg.t)}</p>` : "";
+  if (!g.length) return msg;
+  return `<div class="pr-podv"><span>Kategorije z enakim imenom: ${g.map((x) => `<b>${esc(prKatIme(x[0]))}</b> ×${x.length}`).join(", ")}. Stroški so zato razdeljeni na več vrstic.</span><button class="mz-pill sm prim" data-pr-zdruzi-enake="${kje}">Združi enake kategorije</button></div>${msg}`;
 }
 const prDatum = (path, min, max) => `<span class="dtw"><input type="date" class="dt" id="i-${esc(path)}" data-p="${esc(path)}" data-dt="1" value="${esc(getP(path) || "")}" min="${min}" max="${max}" aria-label="Datum"></span>`;
 const prKat = (path, val) => { const K = S.proracun.kategorije, ima = K.some((k) => k.id === val);
@@ -3492,11 +3719,12 @@ function prOsebe() {
   const pr = S.proracun, m = prMesec, dni = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), min = `${m}-01`, max = `${m}-${String(dni).padStart(2, "0")}`;
   return `<div class="pr-osebe pr-o2">${pr.osebe.map((o, i) => {
     const vr = o.vnosi.map((v, j) => [v, j]).filter(([v]) => v.m === m), sum = vr.reduce((s, [v]) => s + (v.z !== null && v.z !== "" && isFinite(+v.z) ? +v.z : 0), 0), msg = prUvozMsg && prUvozMsg.i === i;
-    return `<section class="mz-card pr-os" style="--pc:${prBarva(i)}">${mzHead("user", esc(prIme(i)), `<span class="mz-chip sm" data-prs="${i}">${eur(sum, 2)}</span>`)}
+    return `<section class="mz-card pr-os${prZl("os-" + o.id)}" style="--pc:${prBarva(i)}">${mzHead("user", esc(prIme(i)), `<span class="mz-chip sm" data-prs="${i}">${eur(sum, 2)}</span>` + prSkrij("os-" + o.id, prIme(i)))}
     ${vr.length ? `<div class="pr-th" aria-hidden="true"><span>Datum</span><span>Znesek</span><span>Opis</span><span>Kategorija</span><span></span></div>` : ""}
     ${vr.map(([v, j]) => { const pp = `proracun.osebe.${i}.vnosi.${j}`;
-      return `<div class="pr-v">${prDatum(`${pp}.d`, min, max)}${inp(`${pp}.z`, "€")}<input type="text" class="name" id="i-${pp}.o" data-p="${pp}.o" data-t="1" value="${esc(v.o || "")}" placeholder="opis" aria-label="Opis">${prKat(`${pp}.k`, v.k)}<button class="x" data-del="${pp}" aria-label="Odstrani strošek">✕</button></div>`; }).join("") || `<p class="mz-empty">Za ${MESECI[+m.slice(5, 7) - 1]} še ni vpisanih stroškov.</p>`}
-    <div class="pr-akc"><button class="mz-pill sm prim" data-add-pr="${i}">${ico("plus")} strošek</button></div>
+      return `<div class="pr-v${prSken && prSken.vid === v.id ? " pr-nov" : ""}" data-vid="${esc(v.id || "")}">${prDatum(`${pp}.d`, min, max)}${inp(`${pp}.z`, "€")}<input type="text" class="name" id="i-${pp}.o" data-p="${pp}.o" data-t="1" value="${esc(v.o || "")}" placeholder="opis" aria-label="Opis">${prKat(`${pp}.k`, v.k)}<button class="x" data-del="${pp}" aria-label="Odstrani strošek">✕</button></div>`; }).join("") || `<p class="mz-empty">Za ${MESECI[+m.slice(5, 7) - 1]} še ni vpisanih stroškov.</p>`}
+    ${prSken && prSken.vid && prSken.oseba === o.id ? `<div class="pr-sken pr-sken-os" aria-live="polite">${prSkenHtml()}</div>` : ""}
+    <div class="pr-akc"><button class="mz-pill sm prim" data-add-pr="${i}">${ico("plus")} strošek</button><button class="mz-pill sm" data-pr-sken="${i}">${ico("cam")} Skeniraj račun</button></div>
     <details class="pr-uvoz"${msg ? " open" : ""}><summary>Uvozi iz Google Sheeta</summary>
       <p class="mz-note">V Google Sheetu označi vrstice v stolpcih Date, Amount, Description in Category, jih kopiraj in prilepi sem. Vrstica gre v mesec svojega datuma, vrstica brez datuma pa v ${mesIme(m)}. Nove kategorije se dodajo same, že vpisane vrstice se ne podvojijo.</p>
       <textarea id="pr-uvoz-${i}" rows="4" placeholder="8.11.2026&#9;18,30&#9;Lidl&#9;Trgovina" aria-label="Vrstice iz Google Sheeta"></textarea>
@@ -3508,24 +3736,16 @@ function prNastavitve() {
   pr.osebe.forEach((o) => o.vnosi.forEach((v) => (rab[v.k] = (rab[v.k] || 0) + 1)));
   return `<details class="mz-card w3 pr-o5 pr-nast"${prNastOdprto ? " open" : ""}><summary>${mzHead("grid", "Kategorije, osebe in delitev")}</summary>
   <div class="pr-ng"><div><h4 class="pr-h">Kategorije</h4>
-    ${pr.kategorije.map((k, i) => `<div class="pr-k"><input type="text" class="name" id="i-proracun.kategorije.${i}.ime" data-p="proracun.kategorije.${i}.ime" data-t="1" value="${esc(k.ime)}" aria-label="Ime kategorije"><span class="mz-note">${rab[k.id] ? stroskov(rab[k.id]) : "ni stroškov"}</span><button class="del" data-del-kat="${i}">Odstrani</button></div>`).join("")}
+    ${prPodvojene("nast")}
+    ${pr.kategorije.map((k, i) => `<div class="pr-k pr-kz"><input type="text" class="name" id="i-proracun.kategorije.${i}.ime" data-p="proracun.kategorije.${i}.ime" data-t="1" value="${esc(k.ime)}" aria-label="Ime kategorije"><span class="mz-note">${rab[k.id] ? stroskov(rab[k.id]) : "ni stroškov"}</span>${pr.kategorije.length > 1 ? `<select class="pr-zdr" data-pr-zdruzi="${i}" aria-label="Združi kategorijo ${esc(k.ime || "Brez imena")} v drugo kategorijo"><option value="">Združi v …</option>${pr.kategorije.filter((c) => c.id !== k.id).map((c) => `<option value="${esc(c.id)}">${esc(c.ime || "Brez imena")}</option>`).join("")}</select>` : "<span></span>"}<button class="del" data-del-kat="${i}">Odstrani</button></div>`).join("")}
     <button class="mz-pill sm" data-add-kat="1">${ico("plus")} kategorija</button>
-    <p class="mz-note">Novo kategorijo dodaš tudi pri vnosu stroška. Ime spremeniš kar tukaj, velja za vse mesece. Ko kategorijo odstraniš, njeni stroški ostanejo pod »Brez kategorije«.</p></div>
+    <p class="mz-note">Novo kategorijo dodaš tudi pri vnosu stroška. Ime spremeniš kar tukaj, velja za vse mesece. <b>Združi v …</b> prestavi vse stroške kategorije (v vseh mesecih) v drugo kategorijo in to odstrani. Ko kategorijo odstraniš, njeni stroški ostanejo pod »Brez kategorije«.</p></div>
   <div><h4 class="pr-h">Osebe</h4>
     ${pr.osebe.map((o, i) => `<div class="pr-k"><input type="text" class="name" id="i-proracun.osebe.${i}.ime" data-p="proracun.osebe.${i}.ime" data-t="1" value="${esc(o.ime)}" placeholder="${esc(prIme(i))}" aria-label="Ime osebe ${i + 1}"><i class="pr-dot" style="background:${prBarva(i)}"></i>${N > 1 ? `<button class="del" data-del-pr-oseba="${i}">Odstrani</button>` : "<span></span>"}</div>`).join("")}
     ${N < 2 ? `<button class="mz-pill sm" data-add-pr-oseba="1">${ico("plus")} oseba</button>` : ""}
     ${N === 2 ? mzF(`Delež skupnih stroškov · ${esc(prIme(0))}`, "proracun.delez", "%", "50", `${esc(prIme(1))} nosi preostanek`) : ""}
     <div class="mz-f"><span>Prištej obrok kredita<small>iz Odplačevanja kredita, ni del poravnave</small></span><div class="seg">${[["1", "da"], ["0", "ne"]].map(([v, t]) => `<button class="${(pr.kredit ? "1" : "0") === v ? "on" : ""}" data-seg="proracun.kredit" data-v="${v}">${t}</button>`).join("")}</div></div>
-    <p class="mz-note">Prazno ime prevzame ime iz Odplačevanja kredita.</p>
-    <h4 class="pr-h">Widget na telefonu</h4>${prWidget()}</div></div></details>`;
-}
-// stanje widgeta: povzetek bere brez prijave, zato vidi samo vsote meseca
-function prWidget() {
-  const n = (Array.isArray(S.proracun.widgeti) ? S.proracun.widgeti : []).length, msg = wMsg ? `<p class="mz-note pr-msg" role="status">${esc(wMsg)}</p>` : "";
-  if (!cloudOn || !user) return `<p class="mz-note">Widget bere povzetek iz oblaka, zato deluje samo s prijavo.</p>${msg}`;
-  if (!n) return `<p class="mz-note">${widgetCaka() ? "Povezavo widgeta potrdiš na vrhu te strani." : "Ni povezanega widgeta. Povežeš ga s povezavo iz widgeta."}</p>${widgetCaka() ? "" : msg}`;
-  return `<p class="mz-note">${n > 1 ? `Povezanih widgetov: ${n}.` : "Widget je povezan."} Vidi samo vsote meseca, kdo komu nakaže, obrok kredita in zadnjih 12 mesecev, brez posameznih stroškov.</p>
-    <button class="del" data-odklopi-widget="1">Odklopi widget</button>${msg}`;
+    <p class="mz-note">Prazno ime prevzame ime iz Odplačevanja kredita.</p></div></div></details>`;
 }
 // uvožene vrstice doda osebi; vrstica z istim mesecem, datumom, zneskom in opisom, ki je že vpisana, se ne podvoji; nove kategorije se dodajo same
 function prDodajVrstice(o, vr) {
@@ -3534,7 +3754,7 @@ function prDodajVrstice(o, vr) {
   let podv = 0;
   vr.forEach((x) => { const row = { m: x.m, d: x.d, z: x.z, o: x.o }, kk = kljuc(row);
     if (ze.get(kk) > 0) { ze.set(kk, ze.get(kk) - 1); podv++; return; }
-    let k = x.kat ? pr.kategorije.find((c) => c.ime.trim().toLowerCase() === x.kat.trim().toLowerCase()) : null;
+    let k = x.kat ? pr.kategorije.find((c) => C.katKljuc(c.ime) === C.katKljuc(x.kat)) : null;
     if (!k && x.kat) { k = { id: "k" + novId().slice(1), ime: x.kat.trim() }; pr.kategorije.push(k); }
     const id = novId(); o.vnosi.push({ id, ...row, k: k ? k.id : "" }); ids.push(id); poM[row.m] = (poM[row.m] || 0) + 1; });
   return { poM, podv, ids };
@@ -3565,20 +3785,102 @@ function prZgodovina() {
     <div id="pr-zg-pred">${prZgPred(prZgTxt)}</div>
     <div class="pr-akc"><button class="mz-pill sm prim" data-pr-zg-uvozi="1">Uvozi</button>${prZgZadnji ? `<button class="mz-pill sm" data-pr-zg-razveljavi="1">Razveljavi zadnji uvoz</button>` : ""}</div>${prZgMsg ? `<p class="mz-note pr-msg" role="status">${esc(prZgMsg)}</p>` : ""}</details>`;
 }
-// nov strošek osebe i v izbranem mesecu: datum danes (ali 1. v mesecu), kategorija kot pri zadnjem strošku, kazalec v znesek
+// nov strošek osebe i v izbranem mesecu: datum zadnjega izbranega datuma (ali zadnjega stroška osebe, sicer danes ali 1. v mesecu),
+// kategorija kot pri zadnjem strošku, kazalec v znesek
+const prVMesecu = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d.slice(0, 7) === prMesec;
 function prDodaj(i) {
   initProracun(); const o = S.proracun.osebe[i]; if (!o) return;
   const d = danesYmd(), prej = o.vnosi.filter((v) => v.m === prMesec).slice(-1)[0];
-  o.vnosi.push({ id: novId(), m: prMesec, d: d.slice(0, 7) === prMesec ? d : `${prMesec}-01`, z: null, o: "", k: prej ? prej.k : "" });
+  const dat = prVMesecu(prZadnjiD) ? prZadnjiD : prej && prVMesecu(prej.d) ? prej.d : d.slice(0, 7) === prMesec ? d : `${prMesec}-01`;
+  o.vnosi.push({ id: novId(), m: prMesec, d: dat, z: null, o: "", k: prej ? prej.k : "" }); prOdkrij("os-" + o.id);
   tool(cur); save(); const f = document.getElementById(`i-proracun.osebe.${i}.vnosi.${o.vnosi.length - 1}.z`); if (f) { f.focus(); f.scrollIntoView({ block: "center" }); }
 }
+// vsi vnosi izbranega meseca (vseh oseb) z enim gumbom; zadnje brisanje lahko razveljaviš
+function prBrisi() {
+  const pr = S.proracun, m = prMesec, n = pr.osebe.reduce((s, o) => s + o.vnosi.filter((v) => v.m === m).length, 0);
+  const raz = prBrisano && prBrisano.m === m ? `<span class="mz-note pr-msg" role="status">${esc(prBrisano.t)}</span><button class="mz-pill sm" data-pr-brisi-razveljavi="1">Razveljavi brisanje</button>` : "";
+  if (!n && !raz) return "";
+  return `<div class="pr-brisi pr-o2">${n ? `<button class="del" data-pr-brisi-mesec="${m}">Izbriši vse vnose v ${MESECI_M[+m.slice(5, 7) - 1]} ${m.slice(0, 4)} (${stroskov(n)})</button>` : ""}${raz}</div>`;
+}
+// stanje branja računa s kamere (nad stroški): napredek, prebrani znesek in druge številke z računa
+function prSkenHtml() {
+  if (!prSken || !prSken.t) return "";
+  const kand = !prSken.tece && prSken.kand && prSken.kand.length ? `<span class="pr-kand">Druge številke na računu: ${prSken.kand.map((z) => `<button class="mz-chip sm" data-pr-sken-z="${z}">${eur(z, 2)}</button>`).join("")}</span>` : "";
+  return `<span id="pr-sken-st" class="pr-sken-st${prSken.napaka ? " napaka" : ""}" role="status">${esc(prSken.t)}</span>${kand}${prSken.tece ? "" : `<button class="x" data-pr-sken-zapri="1" aria-label="Skrij sporočilo">✕</button>`}`;
+}
+/* račun s kamere: besedilo prebere brskalnik sam (Tesseract.js, slovenščina). Slika ne zapusti naprave;
+   z jsdelivr.net se ob prvi uporabi naložijo samo bralnik in jezikovni model (brskalnik ju shrani za naslednjič). */
+const TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/", TESS_CORE = "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0", TESS_LANG = "https://cdn.jsdelivr.net/npm/@tesseract.js-data/slv/4.0.0_best_int";
+let prSken = null, tessLib = null; // prSken = { oseba, t, napaka, tece, kand, vid }
+const prSkenIn = Object.assign(document.createElement("input"), { type: "file", accept: "image/*" });
+prSkenIn.setAttribute("capture", "environment"); prSkenIn.setAttribute("aria-hidden", "true"); prSkenIn.tabIndex = -1;
+prSkenIn.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none"; // ne display:none: Safari na iPhonu sicer morda ne odpre kamere
+document.body.appendChild(prSkenIn); // zunaj #app: ponoven izris strani ga ne uniči
+function prSkenStanje(t, napaka, tece) {
+  prSken = { ...(prSken || {}), t, napaka: !!napaka, tece: !!tece, kand: [], vid: null }; // napredek in napake: nad stroški, kjer si kliknil
+  document.querySelectorAll(".pr-sken-os").forEach((e) => e.remove());
+  const el = document.getElementById("pr-sken"); if (el) el.innerHTML = prSkenHtml();
+}
+const naloziSkripto = (src) => new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error("bralnik računov se ni naložil")); document.head.appendChild(sc); });
+// slika za OCR: pomanjšana (največ 2400 px), orientacijo iz fotoaparata upošteva brskalnik
+async function prSlikaZaOcr(f) {
+  const url = URL.createObjectURL(f);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+// vrstice in višine besed iz izpisa Tesseracta (bloki > odstavki > vrstice > besede)
+function ocrVrstice(data) {
+  const out = [], vis = (b) => (b && isFinite(b.y1 - b.y0) ? b.y1 - b.y0 : 0);
+  ((data && data.blocks) || []).forEach((b) => (b.paragraphs || []).forEach((p) => (p.lines || []).forEach((l) => {
+    const w = (l.words || []).map((x) => ({ t: String(x.text || ""), h: vis(x.bbox) }));
+    out.push({ t: String(l.text || w.map((x) => x.t).join(" ")).trim(), h: vis(l.bbox), w });
+  })));
+  if (!out.length && data && data.text) String(data.text).split("\n").forEach((t) => out.push({ t, h: 0, w: [] }));
+  return out;
+}
+async function prBeriRacun(f, osebaId) {
+  prSkenStanje("Nalagam bralnik računov …", false, true);
+  try {
+    if (!window.Tesseract) await (tessLib = tessLib || naloziSkripto(TESS + "tesseract.min.js").catch((e) => { tessLib = null; throw e; }));
+    const slika = await prSlikaZaOcr(f);
+    const w = await Tesseract.createWorker("slv", 1, { workerPath: TESS + "worker.min.js", corePath: TESS_CORE, langPath: TESS_LANG,
+      logger: (m) => { if (!m || typeof m.progress !== "number") return; const pct = Math.round(m.progress * 100);
+        prSkenStanje(m.status === "recognizing text" ? `Berem račun … ${pct} %` : `Nalagam bralnik računov … ${pct} %`, false, true); } });
+    let data;
+    try { ({ data } = await w.recognize(slika, {}, { text: true, blocks: true })); } finally { Promise.resolve().then(() => w.terminate()).catch(() => {}); }
+    initProracun(); // med branjem je lahko prišla sprememba iz oblaka: osebo poiščemo znova
+    const pr = S.proracun, o = pr.osebe.find((x) => x.id === osebaId);
+    if (!o) { prSkenStanje("Te osebe ni več v proračunu, strošek ni dodan.", true); return; }
+    const zg = [].concat(...pr.osebe.map((x) => x.vnosi.map((v) => ({ o: v.o, k: v.k }))));
+    const r = C.racunIzOcr(ocrVrstice(data), zg, pr.kategorije), d = danesYmd(), id = novId();
+    o.vnosi.push({ id, m: d.slice(0, 7), d, z: r.znesek, o: r.opis, k: r.k });
+    prMesec = d.slice(0, 7); prOdkrij("os-" + o.id);
+    prSken = { oseba: osebaId, vid: id, kand: r.kandidati, tece: false, napaka: r.znesek == null,
+      t: r.znesek == null ? `Zneska na računu nisem prepoznal. Nova vrstica je dodana pri osebi ${prIme(pr.osebe.indexOf(o))}: vpiši znesek.`
+        : `Prebral sem ${eur(r.znesek, 2)}${r.opis ? ` (${r.opis})` : ""} pri osebi ${prIme(pr.osebe.indexOf(o))}. Preveri znesek${r.k ? "" : ", izberi kategorijo"}${r.opis ? "" : " in vpiši opis"}.` };
+    save();
+    if (cur !== "proracun") return;
+    tool(cur);
+    const row = document.querySelector(`.pr-v[data-vid="${id}"]`); if (row) row.scrollIntoView({ block: "center" });
+  } catch (e) {
+    prSkenStanje(`Računa ni bilo mogoče prebrati${e && e.message ? ` (${e.message})` : ""}. Preveri povezavo z internetom in poskusi znova ali vpiši strošek ročno.`, true);
+  }
+}
+prSkenIn.addEventListener("change", () => {
+  const f = prSkenIn.files && prSkenIn.files[0], id = prSken && prSken.oseba; prSkenIn.value = "";
+  if (f && id) prBeriRacun(f, id);
+});
 R.proracun = { page() {
   initProracun();
-  const hitro = `<div class="pr-hitro pr-o0"><span>Nov strošek:</span>${S.proracun.osebe.map((o, i) => `<button class="mz-pill sm prim" data-add-pr="${i}">${ico("plus")} ${esc(prIme(i))}</button>`).join("")}</div>`;
-  const wc = widgetCaka(), potrdi = cloudOn && user && wc && !widgetIds(S.proracun).includes(wc) ? `<section class="mz-card w3 pr-wpot">${mzHead("wallet", "Poveži widget na telefonu?")}
-    <p class="mz-sub">Widget bo brez prijave videl imeni oseb, porabo tega meseca po osebah, kdo komu nakaže, obrok kredita in vsote zadnjih 12 mesecev. Posameznih stroškov, opisov in kategorij ne vidi. Poveži ga samo, če si to povezavo odprl iz svojega widgeta.</p>
-    <div class="pr-akc"><button class="mz-pill sm prim" data-povezi-widget="1">Poveži widget</button><button class="mz-pill sm" data-preklici-widget="1">Prekliči</button></div>${wMsg ? `<p class="mz-note pr-msg" role="status">${esc(wMsg)}</p>` : ""}</section>` : "";
-  return `<div class="mz-grid mzs pr-grid">${potrdi}${hitro}<div id="res" class="mz-con" aria-live="polite">${this.res()}</div>${prOsebe()}${prZgodovina()}${prNastavitve()}</div>`;
+  const os = S.proracun.osebe;
+  const hitro = `<div class="pr-hitro pr-o0"><span>Nov strošek:</span>${os.map((o, i) => `<button class="mz-pill sm prim" data-add-pr="${i}">${ico("plus")} ${esc(prIme(i))}</button>`).join("")}
+    <span class="pr-sk-l">Skeniraj račun:</span>${os.map((o, i) => `<button class="mz-pill sm" data-pr-sken="${i}" aria-label="Skeniraj račun: ${esc(prIme(i))}">${ico("cam")} ${esc(prIme(i))}</button>`).join("")}
+    <div class="pr-sken" id="pr-sken" aria-live="polite">${prSken && !prSken.vid ? prSkenHtml() : ""}</div></div>`;
+  return `<div class="mz-grid mzs pr-grid">${hitro}<div id="res" class="mz-con" aria-live="polite">${this.res()}</div>${prOsebe()}${prBrisi()}${prZgodovina()}${prNastavitve()}</div>`;
 }, res() {
   initProracun();
   const ob = prObroki(), r = C.proracun(S.proracun, prMesec, ob.m);
@@ -3596,13 +3898,14 @@ R.proracun = { page() {
     ${r.osebe.map((o, i) => kpi("", "user", esc(prIme(i)), eur(o.skupaj, 2), `delež ${eur(o.del, 2)}`)).join("")}
     ${dva ? kpi("", "scale", "Poravnava", Math.abs(s) < 0.5 ? "Poravnano" : eur(Math.abs(s), 2), Math.abs(s) < 0.5 ? "" : `${esc(prIme(s > 0 ? 0 : 1))} nakaže, ${esc(prIme(s > 0 ? 1 : 0))} prejme`) : ""}
     ${r.obrok ? kpi("", "bank", "Z obrokom kredita", eur(r.zObrokom), `obrok ${eur(r.obrok, 2)}`) : ""}</div>`;
-  const vr = r.kategorije.concat(r.brez.skupaj ? [r.brez] : []);
+  const vr = r.kategorije.concat(r.brez.skupaj ? [r.brez] : []).filter((k) => k.po.some((v) => Math.abs(v) >= 0.005));
   const tab = `<div class="card"><div class="ct">Po kategorijah</div><table class="pt"><thead><tr><th>Kategorija</th>${pr.osebe.map((o, i) => `<th class="n">${esc(prIme(i))}</th>`).join("")}<th class="n">Skupaj</th>${dva ? `<th class="n">Razlika</th>` : ""}</tr></thead><tbody>
     <tr><td><b>Skupaj</b></td>${r.osebe.map((o) => `<td class="n"><b>${eur(o.skupaj, 2)}</b></td>`).join("")}<td class="n"><b>${eur(r.skupaj, 2)}</b></td>${dva ? `<td class="n"><b>${sg(s)}</b></td>` : ""}</tr>
     ${vr.map((k) => `<tr><td>${esc(k.ime || "Brez imena")}</td>${k.po.map((v) => `<td class="n">${eur(v, 2)}</td>`).join("")}<td class="n">${eur(k.skupaj, 2)}</td>${dva ? `<td class="n">${sg(k.razlika)}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
   const sez = pr.osebe.map((o, i) => { const vn = o.vnosi.filter((v) => v.m === prMesec && v.z !== null && v.z !== "" && isFinite(+v.z) && +v.z !== 0);
     return `<div class="card"><div class="ct">${esc(prIme(i))} · ${stroskov(vn.length)}</div>${vn.length ? `<table class="pt"><thead><tr><th>Datum</th><th class="n">Znesek</th><th>Opis</th><th>Kategorija</th></tr></thead><tbody>${vn.map((v) => `<tr><td>${v.d ? fmtD(v.d) : "–"}</td><td class="n">${eur(+v.z, 2)}</td><td>${esc(v.o || "")}</td><td>${esc(prKatIme(v.k))}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Ni stroškov.</p>`}</div>`; }).join("");
-  return `<div class="dash">${kp}${tab}${sez}</div>`;
+  // osebi druga ob drugi (ovoj ni kartica, zato ju packDoc ne prerazporedi), kategorije čez vso širino pod njima
+  return `<div class="dash">${kp}<div class="pr-a4os" style="grid-template-columns:repeat(${Math.max(1, N)},minmax(0,1fr))">${sez}</div>${tab}</div>`;
 } };
 /* ---------- domov ---------- */
 function headline(id) {
@@ -3743,14 +4046,17 @@ addEventListener("resize", () => { fitForm(); if (cur !== "domov") { refreshPlai
 let cur = "domov";
 function route(ostani) {
   const H = document.documentElement; H.dataset.skin = "mz"; delete H.dataset.side; // ogrodje s stranskim menijem ga spet nastavi
-  if (preberiPovabilo() && user && prof) { const p = povabilo(); if (p && p.sid !== prof.space) { vabiloCaka = p; vabiloMsg = ""; } else brezPovabila(); }
-  preberiWidget(); // povezava widgeta ali gumb »nov strošek«, ko je HUB že odprt
+  if (preberiPovabilo() && user && prof && kU) { const p = povabilo(); if (p && p.sid !== prof.space) { vabiloCaka = p; vabiloMsg = ""; } else { if (p && p.k) shraniKljucHuba(p.sid, p.k).then(() => { if (sync.zaklep) odpriProstor(p.sid); }, () => {}); brezPovabila(); } }
+  if (preberiKljuc() && user && prof && kU) uporabiKljucPovezave(true);
   risiRacun();
   if (app.style) app.style.zoom = "";
   if (cloudOn) {
     if (!authZnan && (!gost || povabilo())) { cur = "nalagam"; nalagamView("Nalagam …"); return; }
     if (!user && (!gost || povabilo())) { cur = "login"; loginView(); return; }
+    if (user && kodaCaka) { cur = "koda"; kodaView(); return; }
+    if (user && kodaNova) { cur = "novakoda"; novaKodaView(); return; }
     if (user && vabiloCaka) { cur = "vabilo"; vabiloView(); return; }
+    if (user && sync.zaklep) { cur = "zaklep"; zaklepView(); return; }
     if (user && !sync.ready) { cur = "nalagam"; nalagamView("Nalagam tvoje številke …"); return; }
   }
   const h = (location.hash || "").slice(1);
@@ -3763,7 +4069,6 @@ function route(ostani) {
   if (app.style) app.style.zoom = "";
   doc ? docView(doc) : cur === "domov" ? home() : tool(cur);
   if (!ostani) window.scrollTo(0, 0);
-  if (cur === "proracun" && prNovCaka !== null) { const i = prNovCaka; prNovCaka = null; prMesec = danesYmd().slice(0, 7); prDodaj(i); } // gumb widgeta: nov strošek te osebe
 }
 const BLANK = { "odplacilo.izredna": { datum: "", znesek: null }, "odplacilo.lastnaPlacila": { datum: "", znesek: null, kdo: "", opis: "" }, "odplacilo.osebe.#.izredna": { datum: "", znesek: null }, "ponudbe.ponudbe": { ime: "", fiksna: null, fiksnoM: 120, dobaM: 360, euribor: 3, pribitek: null, odobritev: null, cenitev: null, vodenje: null, paket: null, paketov: 1, premija: null, premijaM: null, predcasno: null }, "kredit.ponudbe": { ime: "", om: null, doba: 30, vodenje: null, paket: null, cenitev: null, odobritev: 0 }, "kredit.placniki": { ime: "", neto: null, malica: null, prevoz: null, regres: null }, "kredit.stroski": { ime: "", znesek: null }, "produkti.produkti": { ime: "", cena: null, znizanje: null, ze: null, vzamem: "auto" } };
 // polja s pikami za tisočice (129.200): med urejanjem navadno število, da vmesni vnos (npr. 129.20) ne postane 129,2 €; pike spet ob izhodu
@@ -3776,18 +4081,25 @@ app.addEventListener("input", (e) => {
   if (!p) return;
   if (el.dataset.kat && el.value === "__nova") { // nova kategorija kar ob vnosu stroška
     const ime = (prompt("Ime nove kategorije") || "").trim();
-    if (ime) { const K = S.proracun.kategorije; let k = K.find((c) => c.ime.trim().toLowerCase() === ime.toLowerCase()); if (!k) { k = { id: "k" + novId().slice(1), ime }; K.push(k); } setP(p, k.id); tool(cur); save(); }
+    if (ime) { const K = S.proracun.kategorije; let k = K.find((c) => C.katKljuc(c.ime) === C.katKljuc(ime)); if (!k) { k = { id: "k" + novId().slice(1), ime }; K.push(k); } setP(p, k.id); tool(cur); save(); }
     else el.value = getP(p) || "";
     return;
   }
   if (el.dataset.t || el.dataset.dt) setP(p, el.value);
   else if (el.dataset.b) setP(p, el.value === "1");
   else { const x = parse(el.value); el.classList.toggle("err", Number.isNaN(x)); if (Number.isNaN(x)) return; setP(p, x == null ? null : x / (+el.dataset.s || 1)); }
+  if (el.dataset.dt && el.value && /^proracun\.osebe\.\d+\.vnosi\.\d+\.d$/.test(p)) prZadnjiD = el.value; // naslednja nova vrstica prevzame ta datum
   refresh(cur); save();
 });
 app.addEventListener("change", (e) => {
   const el = e.target;
   if (el.dataset.izb != null) { S.kredit.izbrana = +el.dataset.izb; refresh(cur); save(); }
+  if (el.dataset.prZdruzi != null && el.value) { initProracun(); const pr = S.proracun, k = pr.kategorije[+el.dataset.prZdruzi], c = pr.kategorije.find((x) => x.id === el.value);
+    if (!k || !c) { el.value = ""; return; }
+    const ik = k.ime || "Brez imena", ic = c.ime || "Brez imena", n = pr.osebe.reduce((a, o) => a + o.vnosi.filter((v) => v.k === k.id).length, 0);
+    if (!confirm(`Združim kategorijo »${ik}« v »${ic}«?${n ? ` Njeni stroški (${stroskov(n)}, v vseh mesecih) dobijo kategorijo »${ic}«.` : ""} Kategorija »${ik}« se odstrani.`)) { el.value = ""; return; }
+    const x = C.zdruziKategorije(pr, [k.id], c.id); prNastOdprto = true;
+    prKatMsg = { kje: "nast", t: `✔ Kategorija »${ik}« je združena v »${ic}«. Premaknjenih stroškov: ${x}.` }; tool(cur); save(); return; }
   if (el.dataset.b) { setP(el.dataset.p, el.value === "1"); refresh(cur); save(); }
 });
 app.addEventListener("click", (e) => {
@@ -3805,12 +4117,37 @@ app.addEventListener("click", (e) => {
   if (b.dataset.odjava || b.dataset.prijava) { racunGumb(b); return; }
   if (b.dataset.pry) { prMesec = `${+prMesec.slice(0, 4) + +b.dataset.pry}${prMesec.slice(4)}`; prUvozMsg = null; tool(cur); return; }
   if (b.dataset.addPr != null) { prDodaj(+b.dataset.addPr); return; }
-  if (b.dataset.poveziWidget) { b.disabled = true; poveziWidget().catch(() => { b.disabled = false; }); return; }
-  if (b.dataset.prekliciWidget) { brezWidgeta(); wMsg = ""; tool(cur); return; }
-  if (b.dataset.odklopiWidget) { if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Res odklopim? Widget ne bo več kazal proračuna"; return; }
-    const ids = (S.proracun.widgeti || []).slice(); S.proracun.widgeti = []; prNastOdprto = true; save();
-    ids.forEach((id) => { delete wZadnji[id]; if (cloud) cloud.brisiWidget(id).catch(() => {}); });
-    wMsg = "Widget je odklopljen, njegov povzetek je izbrisan iz oblaka."; tool(cur); return; }
+  if (b.dataset.prSken != null) { initProracun(); const o = S.proracun.osebe[+b.dataset.prSken]; if (!o || (prSken && prSken.tece)) return; // en račun naenkrat
+    prSken = { ...(prSken || {}), oseba: o.id }; prSkenIn.value = ""; prSkenIn.click(); return; } // klik takoj (iPhone odpre kamero samo ob dotiku)
+  if (b.dataset.prSkenZ != null) { const z = +b.dataset.prSkenZ, id = prSken && prSken.vid; let vn = null;
+    S.proracun.osebe.forEach((o) => o.vnosi.forEach((v) => { if (v.id === id) vn = v; }));
+    if (!vn || !isFinite(z)) return;
+    const prej = +vn.z; vn.z = z; prSken.kand = prSken.kand.filter((x) => x !== z).concat(isFinite(prej) && prej > 0 ? [prej] : []);
+    prSken.napaka = false; prSken.t = `Znesek je zdaj ${eur(z, 2)}. Preveri še kategorijo in opis.`; tool(cur); save(); return; }
+  if (b.dataset.prSkenZapri) { prSken = null; document.querySelectorAll(".pr-sken").forEach((e) => (e.innerHTML = "")); document.querySelectorAll(".pr-v.pr-nov").forEach((r) => r.classList.remove("pr-nov")); return; }
+  if (b.dataset.prSkrij) { const k = b.dataset.prSkrij, sk = prPog.skrij || (prPog.skrij = {}); if (sk[k]) delete sk[k]; else sk[k] = 1; prPogShrani();
+    const sec = b.closest(".mz-card"), ime = (b.getAttribute("aria-label") || "").replace(/^(Pokaži|Skrij): /, "");
+    if (sec) sec.classList.toggle("pr-zl", prSkrit(k));
+    b.textContent = prSkrit(k) ? "Pokaži" : "Skrij"; b.setAttribute("aria-expanded", String(!prSkrit(k))); b.setAttribute("aria-label", `${prSkrit(k) ? "Pokaži" : "Skrij"}: ${ime}`); return; }
+  if (b.dataset.prStolpec) { initProracun(); const k = b.dataset.prStolpec, pr = S.proracun;
+    if (k === "prazne") { if (prPog.prazne) delete prPog.prazne; else prPog.prazne = 1; }
+    else { const st = prPog.stolpci || (prPog.stolpci = {});
+      if (prStolpec(k)) { const vidni = pr.osebe.filter((o) => prStolpec("o-" + o.id)).length + (prStolpec("sk") ? 1 : 0) + (pr.osebe.length === 2 && prStolpec("raz") ? 1 : 0);
+        if (vidni <= 1) return; st[k] = 0; } // vsaj en stolpec s številkami ostane
+      else delete st[k]; }
+    prPogShrani(); refresh(cur); const nb = app.querySelector(`[data-pr-stolpec="${k}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
+  if (b.dataset.prZdruziEnake) { initProracun(); const x = C.zdruziEnake(S.proracun), kje = b.dataset.prZdruziEnake;
+    prKatMsg = { kje, t: x.skupin ? `✔ Enake kategorije so združene. Premaknjenih stroškov: ${x.stroskov}.` : "Ni kategorij z enakim imenom." };
+    if (kje === "nast") prNastOdprto = true; tool(cur); save(); return; }
+  if (b.dataset.prBrisiMesec) { initProracun(); const m = b.dataset.prBrisiMesec, pr = S.proracun, kdaj = `${MESECI_M[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`, n = pr.osebe.reduce((a, o) => a + o.vnosi.filter((v) => v.m === m).length, 0);
+    if (!n) return;
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.classList.add("sure"); b.textContent = `Res izbrišem vse vnose v ${kdaj} (${stroskov(n)})${sync.shared ? ", tudi za ostale člane" : ""}? Klikni še enkrat`; return; }
+    const po = []; let k = 0;
+    pr.osebe.forEach((o) => { const st = o.vnosi.filter((v) => v.m === m); if (st.length) { po.push([o.id, st]); k += st.length; o.vnosi = o.vnosi.filter((v) => v.m !== m); } });
+    prBrisano = { m, po, t: `Izbrisano: ${stroskov(k)} v ${kdaj}.` }; tool(cur); save(); return; }
+  if (b.dataset.prBrisiRazveljavi) { initProracun(); const z = prBrisano; if (!z) return;
+    z.po.forEach(([id, st]) => { const o = S.proracun.osebe.find((x) => x.id === id); if (!o) return; const ima = new Set(o.vnosi.map((v) => v.id)); st.forEach((v) => { if (!ima.has(v.id)) o.vnosi.push(v); }); });
+    prBrisano = null; prMesec = z.m; tool(cur); save(); return; }
   if (b.dataset.prZgUvozi) { initProracun(); const pr = S.proracun, u = C.uvozZgodovine(prZgTxt), B = u.bloki.filter((x) => x.vrstice.length);
     prZgOdprto = true;
     if (!B.length) { prZgMsg = "Ni česa uvoziti. Prilepi list meseca skupaj z vrstico z naslovi."; tool(cur); return; }
@@ -3870,7 +4207,7 @@ app.addEventListener("click", (e) => {
   if (b.dataset.reset) { if (b.dataset.potrdi && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Res ponastavim? Klikni še enkrat"; return; } S[b.dataset.reset] = clone(DEF[b.dataset.reset]); tool(cur); save(); }
   if (b.id === "reset") { if (b.dataset.sure) { const pr = S.proracun; S = clone(DEF); if (pr) S.proracun = pr; home(); save(); } else { b.dataset.sure = "1"; b.textContent = (sync.shared ? "Res ponastavim vse, tudi za ostale člane?" : "Res ponastavim vse?") + " Stroški v proračunu ostanejo. Klikni še enkrat"; } }
 });
-app.addEventListener("toggle", (e) => { if (e.target.classList && e.target.classList.contains("pr-nast")) prNastOdprto = e.target.open; }, true);
+app.addEventListener("toggle", (e) => { const c = e.target.classList; if (!c || !c.contains("pr-nast")) return; if (c.contains("pr-zg")) prZgOdprto = e.target.open; else prNastOdprto = e.target.open; }, true);
 window.addEventListener("hashchange", () => { obvestilo = ""; route(); });
 if (cloudOn) {
   HubCloud.zacni(CFG).then((c) => { cloud = c; c.obUporabniku(obUporabniku); }).catch(() => { if (authZnan) return; cloudOn = false; cloudPadel = true; authZnan = true; route(); });

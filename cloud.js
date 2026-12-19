@@ -1,9 +1,10 @@
 /* Stanovanjski HUB: prijava (Google, e-pošta) in skupni HUB v oblaku (Firebase).
    Nastavitve so v firebase-config.js. Dokler so prazne, se tu ne naloži nič in HUB dela samo v brskalniku.
-   Podatki: users/{uid} = { space, own }   spaces/{id} = { owner, members, names, invite, d, o, t, by }
-   d.<orodje> = številke orodja (JSON), o.<id> = en kreditojemalec pri odplačevanju (JSON).
-   widgets/{id} = { space, j, t }: kratek povzetek proračuna za widget na telefonu (samo vsote meseca, brez posameznih stroškov).
-   zasebno/{uid} = { j, t }: stanje na računih (JSON); bere in piše ga samo ta uporabnik, člani skupnega HUB-a ne.
+   Številke so šifrirane v brskalniku (sifra.js), zato jih skrbnik strani v Firebase ne vidi.
+   Podatki: users/{uid} = { space, own, kc, ks }: kc = preveritev obnovitvene kode, ks.<HUB> = ključ HUB-a, šifriran z osebnim ključem.
+   spaces/{id} = { owner, members, names, invite, x, t, by }: x.d.<orodje> = številke orodja, x.o.<id> = en kreditojemalec (šifrirano).
+   Starejši nešifrirani HUB-i imajo d in o namesto x; ob prvem odprtju z novo različico se zašifrirajo.
+   zasebno/{uid} = { x, t }: stanje na računih, šifrirano z osebnim ključem; bere in piše ga samo ta uporabnik (starejši zapis: j).
    Kdo sme brati in pisati, določajo pravila v firestore.rules. */
 (function (root) {
   "use strict";
@@ -31,28 +32,44 @@
         odjava: () => au.signOut(auth),
         // profil ali null, če ga še ni; napaka pri branju (npr. brez povezave) se ne skrije
         profil: async (uid) => { const s = await fs.getDoc(profil(uid)); return s.exists() ? s.data() : null; },
-        nastaviProfil: (uid, p) => fs.setDoc(profil(uid), { space: p.space, own: p.own, t: Date.now() }),
-        // prvi HUB novega uporabnika in njegov profil v enem zapisu
-        ustvari: async (uid, ime, polja) => {
-          const ref = fs.doc(fs.collection(db, "spaces")), b = fs.writeBatch(db);
-          b.set(ref, { owner: uid, members: [uid], names: { [uid]: ime || "" }, invite: zeton(), d: polja.d, o: polja.o, t: Date.now(), by: uid });
-          b.set(profil(uid), { space: ref.id, own: ref.id, t: Date.now() });
+        nastaviProfil: (uid, p) => fs.updateDoc(profil(uid), { space: p.space, own: p.own, t: Date.now() }), // ključi (kc, ks) ostanejo
+        // prva obnovitvena koda za račun iz različice brez šifriranja: samo, če je še ni (dva zavihka hkrati ne naredita dveh kod)
+        prvaKoda: (uid, kc) => fs.runTransaction(db, async (tx) => {
+          const s = await tx.get(profil(uid));
+          if (!s.exists() || s.data().kc) return false;
+          tx.update(profil(uid), { kc, ks: {}, t: Date.now() });
+          return true;
+        }),
+        // ključ enega HUB-a (zavit z osebnim ključem); ostali ključi v profilu ostanejo
+        shraniKljuc: (uid, sid, zavit) => fs.updateDoc(profil(uid), { ["ks." + sid]: zavit, t: Date.now() }),
+        brisiKljuc: (uid, sid) => fs.updateDoc(profil(uid), { ["ks." + sid]: fs.deleteField(), t: Date.now() }),
+        // nov HUB in profil v enem zapisu (prvi vpis ali nov začetek brez kode).
+        // priprava(id) vrne šifrirane številke in ključe: { x, kc, ks }
+        ustvari: async (uid, ime, priprava) => {
+          const ref = fs.doc(fs.collection(db, "spaces")), b = fs.writeBatch(db), p = await priprava(ref.id);
+          b.set(ref, { owner: uid, members: [uid], names: { [uid]: ime || "" }, invite: zeton(), x: p.x, t: Date.now(), by: uid });
+          b.set(profil(uid), { space: ref.id, own: ref.id, kc: p.kc, ks: p.ks, t: Date.now() });
           await b.commit();
           return ref.id;
         },
         beri: async (id) => { const s = await fs.getDoc(prostor(id)); return s.exists() ? s.data() : null; },
         spremljaj: (id, naPodatke, naNapako) => fs.onSnapshot(prostor(id), (s) => naPodatke(s.exists() ? s.data() : null), naNapako),
         zapisi: (id, uid, spremembe, brisi) => { const u = { ...spremembe, t: Date.now(), by: uid }; (brisi || []).forEach((f) => (u[f] = fs.deleteField())); return fs.updateDoc(prostor(id), u); },
+        // starejši nešifriran HUB zašifriramo v transakciji: če ga je medtem zašifriral drug član (ima x), ne naredimo nič in vrnemo false
+        preseli: (id, uid, gradi) => fs.runTransaction(db, async (tx) => {
+          const s = await tx.get(prostor(id));
+          if (!s.exists() || s.data().x) return false;
+          const u = await gradi(s.data());
+          tx.update(prostor(id), { ...u, d: fs.deleteField(), o: fs.deleteField(), t: Date.now(), by: uid });
+          return true;
+        }),
         pridruzi: (id, uid, zet, ime) => fs.updateDoc(prostor(id), { members: fs.arrayUnion(uid), ["names." + uid]: ime || "", join: { uid, token: zet } }),
         novoPovabilo: (id) => { const z = zeton(); return fs.updateDoc(prostor(id), { invite: z }).then(() => z); },
         izstopi: (id, uid) => fs.updateDoc(prostor(id), { members: fs.arrayRemove(uid), ["names." + uid]: fs.deleteField() }),
         odstraniClana: (id, uid) => fs.updateDoc(prostor(id), { members: fs.arrayRemove(uid), ["names." + uid]: fs.deleteField(), invite: zeton() }),
-        // widget na telefonu: povzetek proračuna zapišejo in izbrišejo samo člani HUB-a, bere ga widget z dolgim naključnim id
-        widget: (wid, id, j) => fs.setDoc(fs.doc(db, "widgets", wid), { space: id, j, t: Date.now() }),
-        brisiWidget: (wid) => fs.deleteDoc(fs.doc(db, "widgets", wid)),
         // stanje na računih: zasebni zapis prijavljenega uporabnika (ni v skupnem HUB-u)
         zasebno: (uid, naPodatke, naNapako) => fs.onSnapshot(fs.doc(db, "zasebno", uid), (s) => naPodatke(s.exists() ? s.data() : null), naNapako),
-        shraniZasebno: (uid, j) => fs.setDoc(fs.doc(db, "zasebno", uid), { j, t: Date.now() }),
+        shraniZasebno: (uid, x) => fs.setDoc(fs.doc(db, "zasebno", uid), { x, t: Date.now() }), // x je šifriran
       };
     });
     return zagon;

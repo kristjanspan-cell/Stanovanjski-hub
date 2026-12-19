@@ -8,7 +8,7 @@ V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za
 
 | Orodje | Kaj izračuna |
 |---|---|
-| **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, grafa po kategorijah in zadnjih 12 mesecev, poraba skupaj z obrokom kredita. Kategorije lahko dodajaš in preimenuješ, vrstice prilepiš tudi iz Google Sheeta. |
+| **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, grafa po kategorijah in zadnjih 12 mesecev, poraba skupaj z obrokom kredita. Kategorije lahko dodajaš, preimenuješ in združuješ (tudi vse z enakim imenom z enim klikom), vrstice prilepiš tudi iz Google Sheeta. Strošek dodaš tudi s **Skeniraj račun**: kamera na telefonu, brskalnik prebere znesek (največjo številko oziroma vrstico »ZA PLAČILO«), datum je današnji, opis in kategorijo ugane iz dosedanjih stroškov ali znane trgovine. Nova vrstica prevzame zadnji izbrani datum. Vsak razdelek lahko skriješ, v tabeli kategorij izbereš stolpce in prazne kategorije (izbira velja za ta brskalnik), vse vnose meseca izbrišeš z enim gumbom (z razveljavitvijo). Pogled A4: osebi druga ob drugi, kategorije pod njima. |
 | **Stanje na računih** (zasebno) | Stanje na računih po datumih: skupaj in sprememba od prejšnjega vpisa, razdelitev po kategorijah (privzeto prihranki, delnice, kripto; dodaš lahko svoje), najvišje in najnižje stanje v tekočem letu, graf gibanja in tabela po mesecih z rastjo proti lanskemu letu. Celotno tabelo prilepiš iz Excela. Vidi ga samo prijavljena oseba v svojem HUB-u. |
 | **Kalkulator kredita** | Obrok z vodenjem in paketom, gotovina ob nakupu, kreditna sposobnost in koliko ostane od plače. |
 | **Ponudbe bank** | Tri ponudbe drug ob drugi: gotovina, mesečno in skupaj preplačano. |
@@ -69,6 +69,7 @@ Dokler je `firebase-config.js` prazen, HUB dela samo v brskalniku, brez prijave.
 - prijavo z Googlom ali z e-pošto in geslom,
 - shranjevanje v oblak, zato so iste številke na vseh napravah,
 - skupni HUB: člana povabiš s povezavo, vsak se prijavi s svojim računom in oba urejata iste številke,
+- šifriranje v brskalniku: v Firebase gredo številke nečitljive, zato jih skrbnik strani ne vidi (glej **Šifriranje** spodaj),
 - gumb **Brez prijave** za tiste, ki računa nočejo (številke ostanejo v brskalniku).
 
 ### Nastavitev Firebase (enkrat, približno 15 minut, brezplačni paket Spark)
@@ -81,7 +82,19 @@ Dokler je `firebase-config.js` prazen, HUB dela samo v brskalniku, brez prijave.
 6. **Firestore → Rules**: izbriši besedilo v urejevalniku pravil, prilepi celotno vsebino datoteke `firestore.rules` (odpri jo v urejevalniku besedila in kopiraj) in klikni **Publish**. Pravila se prilepijo kot besedilo, datoteke se ne nalaga.
 7. Naloži spremenjeni `firebase-config.js` na GitHub. Če je Vercel povezan z GitHubom, stran posodobi sam.
 
-Vrednosti v `firebase-config.js` niso skrivnost: vsak brskalnik jih mora prebrati, da se lahko prijavi. Podatke varujejo pravila v `firestore.rules` in seznam dovoljenih domen.
+Vrednosti v `firebase-config.js` niso skrivnost: vsak brskalnik jih mora prebrati, da se lahko prijavi. Podatke varujejo šifriranje (`sifra.js`), pravila v `firestore.rules` in seznam dovoljenih domen.
+
+**Ob posodobitvi na različico s šifriranjem** najprej v Firebase objavi nova pravila iz `firestore.rules` (korak 6), šele nato naloži nove datoteke na GitHub. Brez novih pravil se šifrirane številke ne shranijo.
+
+### Šifriranje
+
+- Številke se šifrirajo v brskalniku (AES-GCM, vgrajeni WebCrypto), preden gredo v Firebase. V Firestore so samo nečitljivi nizi `e1.…`.
+- Ob prvi prijavi vsak uporabnik dobi **obnovitveno kodo** (24 znakov, npr. `ABCD-EFGH-…`). Iz nje nastane osebni ključ, s katerim so šifrirani stanje na računih in ključi HUB-ov. Koda ostane v tem brskalniku in je v **Nastavitvah**. Na novi napravi jo uporabnik vpiše enkrat.
+- **Brez kode šifriranih številk ne more obnoviti nihče**, tudi skrbnik strani ne. Uporabnik brez kode lahko začne znova s praznim HUB-om (**Nimam kode**).
+- Vsak HUB ima svoj ključ. Člani ga dobijo v povezavi za povabilo za znakom `#`, ki ga brskalnik ne pošlje nobenemu strežniku. Član, ki se je pridružil še pred šifriranjem, dobi ključ s **povezavo s ključem** (Skupni HUB).
+- Obstoječi nešifrirani HUB-i in stanje na računih se zašifrirajo ob prvem odprtju z novo različico. Ko je HUB šifriran, pravila ne dovolijo več nešifriranih zapisov, zato starejša različica strani iz predpomnilnika ne more pisati čez šifrirane številke.
+- Skrbnik strani v Firebase še vedno vidi: e-naslove in imena iz prijave, imena članov HUB-a, kdo je v katerem HUB-u in kdaj so se številke spremenile. Številk ne vidi.
+- Šifriranje varuje pred branjem podatkov v Firebase. Ne varuje pred spremembo kode strani: kdor nadzoruje stran (GitHub, Vercel), bi lahko objavil kodo, ki ključe pošlje drugam. Zato je dobro, da je repozitorij javen in ga lahko kdorkoli pregleda.
 
 ### Skupni HUB
 
@@ -93,24 +106,14 @@ Povabljeni član vidi samo **Mesečni proračun** in **Odplačevanje kredita**. 
 
 Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako orodje in vsak kreditojemalec se shranjujeta posebej, zato se vpisi dveh ljudi ob istem času ne prepišejo. Če dva hkrati spremenita isto polje, obvelja zadnja sprememba.
 
-### Widget na telefonu (neobvezno)
-
-Widget za domači zaslon (na primer widget aplikacije Claude na iPhonu) lahko kaže mesečni proračun brez prijave. HUB mu ob vsaki spremembi zapiše kratek povzetek v `widgets/<id>`: porabo meseca po osebah, kdo komu nakaže, obrok kredita in vsote zadnjih 12 mesecev. Posameznih stroškov, opisov in kategorij v povzetku ni.
-
-1. V Firebase objavi pravila iz `firestore.rules` (vsebujejo pravilo za `widgets`).
-2. Prijavljen odpri `https://<tvoja-stran>/#widget=<id>`, kjer je `<id>` dolg naključen niz (20 do 40 malih črk in števk), ki ga pozna widget. HUB pokaže, kaj bo widget videl, in poveže ga šele, ko klikneš **Poveži widget**. Povezave, ki je nisi dobil od svojega widgeta, ne potrdi.
-3. Widget bere `https://firestore.googleapis.com/v1/projects/<projectId>/databases/(default)/documents/widgets/<id>` (polje `j` je povzetek v JSON).
-
-Povzetek lahko prebere vsak, ki pozna id, zato ga ne deli. Widget odklopiš v Mesečnem proračunu pod **Kategorije, osebe in delitev**: povzetek se izbriše iz oblaka. Gumb v widgetu lahko odpre `#proracun/nov/0` (ali `/1`): HUB doda nov strošek prve (ali druge) osebe.
-
 ## Številke in zasebnost
 
 - Začetne številke v `defaults.js` so izmišljeni primeri. V HUB-u jih zamenjaj s svojimi.
 - **Brez prijave** se številke shranijo samo v tvojem brskalniku (`localStorage`).
-- **S prijavo** so številke shranjene v Googlovi storitvi Firebase (Cloud Firestore). Dostop imajo člani tvojega HUB-a in lastnik Firebase projekta (skrbnik strani), ki v Firebase vidi tudi e-naslove uporabnikov.
-- **Stanje na računih** se s prijavo shrani v tvoj zasebni zapis (`zasebno/<uid>`), ki ga ne vidijo člani skupnega HUB-a. Brez prijave ostane v tem brskalniku. Ob posodobitvi HUB-a v Firebase znova objavi `firestore.rules`, sicer se stanje ne shrani.
-- **Z widgetom** je povzetek proračuna (vsote, imena oseb, poravnava, obrok kredita) berljiv vsakomur, ki pozna id widgeta. Brez widgeta tega zapisa ni.
-- Pisave se naložijo z Google Fonts. Knjižnice Firebase se naložijo z `gstatic.com`, samo ko je prijava nastavljena.
+- **S prijavo** so številke shranjene v Googlovi storitvi Firebase (Cloud Firestore), šifrirane v brskalniku. Berejo jih samo člani tvojega HUB-a. Skrbnik strani (lastnik Firebase projekta) številk ne vidi, vidi pa e-naslove uporabnikov.
+- **Stanje na računih** se s prijavo shrani šifrirano v tvoj zasebni zapis (`zasebno/<uid>`), ki ga ne vidijo člani skupnega HUB-a. Brez prijave ostane v tem brskalniku. Ob posodobitvi HUB-a v Firebase znova objavi `firestore.rules`, sicer se stanje ne shrani.
+- **Skeniraj račun**: sliko računa prebere brskalnik sam (Tesseract.js); slika in besedilo ne zapustita naprave. Ob prvi uporabi se z `cdn.jsdelivr.net` naložita bralnik (Tesseract.js 7.0.0) in slovenski jezikovni model (skupaj nekaj MB), brskalnik ju shrani za naslednjič.
+- Pisave se naložijo z Google Fonts. Knjižnice Firebase se naložijo z `gstatic.com`, samo ko je prijava nastavljena. Knjižnici za PDF se naložita s `cdnjs.cloudflare.com`, ko shraniš PDF.
 
 ## Datoteke
 
@@ -120,11 +123,13 @@ Povzetek lahko prebere vsak, ki pozna id, zato ga ne deli. Widget odklopiš v Me
 | `calc.js` | Izračuni: čiste funkcije brez DOM-a, formule prenesene iz Excel zvezkov |
 | `defaults.js` | Začetne številke (primeri) |
 | `firebase-config.js` | Nastavitve Firebase (prazno = brez prijave) |
+| `sifra.js` | Šifriranje v brskalniku: obnovitvena koda, ključi HUB-ov, AES-GCM |
 | `cloud.js` | Prijava in shranjevanje v Firebase |
 | `firestore.rules` | Varnostna pravila za Cloud Firestore |
 | `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
-| `test_proracun.js` | Testi mesečnega proračuna, uvoza iz Google Sheeta in povzetka za widget (`node test_proracun.js`) |
+| `test_proracun.js` | Testi mesečnega proračuna, uvoza iz Google Sheeta, združevanja kategorij in branja računa (`node test_proracun.js`) |
 | `test_stanje.js` | Testi stanja na računih in uvoza iz Excela (`node test_stanje.js`) |
+| `test_sifra.js` | Testi šifriranja in obnovitvene kode (`node test_sifra.js`) |
 
 ## Omejitve
 

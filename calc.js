@@ -499,21 +499,80 @@
       prejsnji: { mesec: pm, skupaj: prej }, sprememba: prej > 0 ? (skupaj - prej) / prej : null,
       meseci, povprecje: zVnosi.length ? zVnosi.reduce((s, x) => s + x.skupaj, 0) / zVnosi.length : 0 };
   }
-  // kratek povzetek meseca za widget na telefonu. Widget ga bere brez prijave, zato samo vsote: brez posameznih stroskov, opisov in kategorij.
-  // obroki = { "LLLL-MM": obrok kredita s stroski banke }, obrokiPo = { "LLLL-MM": [del obroka vsake osebe] }, imena = imena oseb, kot jih kaze HUB
-  function widgetPovzetek(v, mesec, obroki, obrokiPo, imena, cas) {
-    obroki = obroki || {}; obrokiPo = obrokiPo || {};
-    const r = proracun(v, mesec, obroki), n = r.osebe.length, dva = n === 2, nm = mesecPremik(mesec, 1);
-    const c2 = (x) => Math.round((+x || 0) * 100) / 100, deli = (m) => (Array.isArray(obrokiPo[m]) && obrokiPo[m].length === n ? obrokiPo[m].map(c2) : []);
-    return {
-      v: 1, m: mesec, t: cas || 0,
-      n: r.osebe.map((_, i) => String((imena || [])[i] || "").trim().slice(0, 40) || `Oseba ${i + 1}`),
-      s: r.osebe.map((o) => c2(o.skupaj)),
-      sal: dva ? c2(r.osebe[0].saldo) : null, // > 0: prva oseba nakaze drugi
-      ps: c2(r.prejsnji.skupaj), psal: dva ? c2(proracun(v, r.prejsnji.mesec, obroki).osebe[0].saldo) : null,
-      ob: c2(r.obrok), obPo: deli(mesec), obN: c2(obroki[nm]), obNPo: deli(nm), // naslednji mesec: widget ga pokaze ob prehodu meseca
-      avg: c2(r.povprecje), h: r.meseci.map((x) => c2(x.skupaj)),
-    };
+  // ime kategorije za primerjavo: velike in male crke, presledki in nevidni znaki (npr. iz Google Sheeta) ne stejejo
+  function katKljuc(s) {
+    return String(s === null || s === undefined ? "" : s).normalize("NFC").replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  // kategorije z enakim imenom: [[id prve, id druge, ...], ...]; prva (najstarejsa) ostane. Kategorije brez imena se ne zdruzujejo.
+  function podvojeneKategorije(kat) {
+    const g = new Map();
+    (kat || []).forEach((k) => { const kl = katKljuc(k && k.ime); if (!kl) return; if (!g.has(kl)) g.set(kl, []); g.get(kl).push(k.id); });
+    return [...g.values()].filter((x) => x.length > 1);
+  }
+  // kategorije iz seznama iz gredo v kategorijo cilj: vsi stroski vseh oseb in vseh mesecev dobijo cilj, kategorije iz se odstranijo.
+  // Spremeni v (proracun) in vrne stevilo premaknjenih stroskov.
+  function zdruziKategorije(v, iz, cilj) {
+    const kat = (v && v.kategorije) || [], s = new Set((iz || []).filter((id) => id !== cilj));
+    if (!s.size || !kat.some((k) => k.id === cilj)) return 0;
+    let n = 0;
+    (v.osebe || []).forEach((o) => ((o && o.vnosi) || []).forEach((x) => { if (x && s.has(x.k)) { x.k = cilj; n++; } }));
+    v.kategorije = kat.filter((k) => !s.has(k.id));
+    return n;
+  }
+  // vse enako poimenovane kategorije v prvo s tem imenom; vrne { skupin, stroskov }
+  function zdruziEnake(v) {
+    const g = podvojeneKategorije(v && v.kategorije); let n = 0;
+    g.forEach(([prva, ...ostale]) => (n += zdruziKategorije(v, ostale, prva)));
+    return { skupin: g.length, stroskov: n };
+  }
+  // racun s kamere. vrstice iz OCR: [{ t: "ZA PLAČILO EUR 23,45", h: visina vrstice, w: [{ t: "23,45", h: visina besede }] }]
+  // zgodovina = [{ o: opis, k: id kategorije }] (dosedanji stroski), kategorije = [{ id, ime }]
+  // Vrne { znesek, kandidati, opis, k }: znesek je najvecja (najvisja) stevilka na racunu, prednost imajo vrstice SKUPAJ / ZA PLAČILO;
+  // gotovina, vracilo, DDV, popusti in datumi ne stejejo. Opis in kategorija iz dosedanjih stroskov, sicer iz znanih trgovin.
+  const brezStresic = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  const RAC_KW = /SKUPAJ|ZA PLACILO|ZA PLACATI|ZNESEK|TOTAL|SUMA|KARTICA|PLACILO/;
+  const RAC_NE = /GOTOVINA|PREJETO|VRACILO|DDV|OSNOVA|STOPNJA|POPUST|PRIHRAN|TOCK|BON\b|\d\s?%/;
+  const TRGOVCI = [["Lidl", /\bLIDL\b/, "trg"], ["Hofer", /\bHOFER\b/, "trg"], ["Interspar", /\bINTERSPAR\b/, "trg"], ["Spar", /\bSPAR\b/, "trg"], ["Mercator", /\bMERCATOR\b/, "trg"],
+    ["Tuš", /\bTUS\b|ENGROTUS/, "trg"], ["Eurospin", /\bEUROSPIN\b/, "trg"], ["Jager", /\bJAGER\b/, "trg"], ["Kaufland", /\bKAUFLAND\b/, "trg"], ["dm", /DROGERIE/, "trg"], ["Müller", /\bMULLER\b/, "trg"],
+    ["Petrol", /\bPETROL\b/, "gas"], ["OMV", /\bOMV\b/, "gas"], ["MOL", /\bMOL\b/, "gas"], ["Shell", /\bSHELL\b/, "gas"],
+    ["Elektro", /\bELEKTRO\b/, "bil"], ["Telekom", /\bTELEKOM\b/, "bil"], ["Telemach", /\bTELEMACH\b/, "bil"], ["Komunala", /\bKOMUNAL/, "bil"], ["Energetika", /\bENERGETIKA\b/, "bil"]];
+  const SKUPINE = { trg: ["trgovina", "hrana", "zivila", "market", "nakupi", "groceries"], gas: ["gas", "gorivo", "bencin", "nafta"], bil: ["bills", "racuni", "poloznice"] };
+  function racunIzOcr(vrstice, zgodovina, kategorije) {
+    const V = (vrstice || []).filter((x) => x && typeof x.t === "string");
+    const vis = [].concat(...V.map((x) => (x.w && x.w.length ? x.w.map((w) => +w.h || 0) : [+x.h || 0]))).filter((h) => h > 0).sort((a, b) => a - b);
+    const hMed = vis.length ? vis[Math.floor(vis.length / 2)] : 1;
+    const kand = [];
+    V.forEach((x, li) => {
+      const T = brezStresic(x.t);
+      if (RAC_NE.test(T)) return;
+      const t = x.t.replace(/\b\d{1,2}\s?[./-]\s?\d{1,2}\s?[./-]\s?\d{2,4}\b/g, " ").replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, " "); // datumi in ure niso zneski
+      const re = /(^|[^\d.,\-−])(\d{1,3}(?:\.\d{3})+|\d{1,5})\s?[.,]\s?(\d{2})(?!\d)/g; let m;
+      const hw = x.w && x.w.length ? Math.max(0, ...x.w.filter((w) => /\d/.test(w.t || "")).map((w) => +w.h || 0)) : 0;
+      while ((m = re.exec(t))) {
+        const z = +(m[2].replace(/\./g, "") + "." + m[3]);
+        if (z > 0 && z < 100000) kand.push({ z, h: hw || +x.h || hMed, kw: RAC_KW.test(T), li });
+      }
+    });
+    if (!kand.length) return { znesek: null, kandidati: [], ...racunOpis(V, zgodovina, kategorije) };
+    const mx = Math.max(...kand.map((c) => c.z));
+    kand.forEach((c) => (c.s = Math.min(3, c.h / (hMed || 1)) + (c.kw ? 0.5 : 0) + (c.z === mx ? 0.3 : 0)));
+    kand.sort((a, b) => b.s - a.s || b.z - a.z);
+    const kandidati = [...new Set(kand.map((c) => c.z))];
+    return { znesek: kandidati[0], kandidati: kandidati.slice(1, 5), ...racunOpis(V, zgodovina, kategorije) };
+  }
+  // trgovec in kategorija: najprej opis dosedanjega stroska, ki je na racunu (najdaljsi), nato znana trgovina
+  function racunOpis(V, zgodovina, kategorije) {
+    const T = " " + brezStresic(V.map((x) => x.t).join(" ")).replace(/[^A-Z0-9]+/g, " ") + " ", K = kategorije || [], ima = (id) => K.some((k) => k.id === id);
+    const najK = (opis) => { const n = {}; (zgodovina || []).forEach((x) => { if (x && x.k && ima(x.k) && katKljuc(x.o) === katKljuc(opis)) n[x.k] = (n[x.k] || 0) + 1; });
+      const s = Object.keys(n).sort((a, b) => n[b] - n[a]); return s[0] || ""; };
+    let opis = "";
+    (zgodovina || []).forEach((x) => { const o = String((x && x.o) || "").trim(), b = brezStresic(o).replace(/[^A-Z0-9]+/g, " ").trim();
+      if (b.length >= 3 && T.includes(" " + b + " ") && o.length > opis.length) opis = o; });
+    if (opis) return { opis, k: najK(opis) };
+    const tr = TRGOVCI.find(([, re]) => re.test(T));
+    if (!tr) return { opis: "", k: "" };
+    const k = najK(tr[0]) || ((K.find((c) => SKUPINE[tr[2]].includes(brezStresic(c.ime).toLowerCase().trim())) || {}).id || "");
+    return { opis: tr[0], k };
   }
   // znesek, kot ga kopira Google Sheet: "$1,234.56", "1.234,56 €", "18,3", "-5"
   function znesekIz(s) {
@@ -680,7 +739,7 @@
     return { racuni, vnosi, napaka: "" };
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, widgetPovzetek, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);
