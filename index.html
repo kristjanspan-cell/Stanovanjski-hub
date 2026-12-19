@@ -2,15 +2,23 @@
 <html lang="sl" data-skin="mz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0b0a">
 <script>/* barvna shema iz nastavitev (ta brskalnik) in iOS: brez samodejne povečave ob tapu v polje (prsti še vedno povečajo) */
 (function(){var H=document.documentElement,t="oglje";try{t=localStorage.getItem("hub-tema")||"oglje"}catch(e){}
 if(t==="auto")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"papir":"oglje";
 if(!/^(oglje|polnoc|papir|jasno)$/.test(t))t="oglje";H.setAttribute("data-tema",t);
 var c={oglje:"#0c0b0a",polnoc:"#090d16",papir:"#f6f2ed",jasno:"#f3f6fb"}[t],m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c);
-if(/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var v=document.querySelector('meta[name="viewport"]');if(v)v.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1")}})();</script>
+if(/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var v=document.querySelector('meta[name="viewport"]');if(v)v.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover")}})();</script>
 <title>Stanovanjski HUB</title>
+<link rel="icon" href="favicon.svg?v=19" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=19" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=19">
+<link rel="manifest" href="manifest.webmanifest?v=19">
+<meta name="apple-mobile-web-app-title" content="HUB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&family=Outfit:wght@300..700&family=Archivo:wdth,wght@75..100,600..800&display=swap" rel="stylesheet">
 <style>
@@ -1304,7 +1312,7 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 .pr-hitro .mz-pill{margin:0}
 .pr-hitro .mz-pill i{display:inline-block;width:9px;height:9px;border-radius:50%}
 .pr-hitro .pr-sk-l{margin-left:10px}
-.pr-sken{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pr-sken{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .pr-sken:empty{display:none}
 .pr-sken-st{font-size:14px;color:var(--ink)}
 .pr-sken-st.napaka{font-weight:600}
@@ -1597,16 +1605,74 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
   .mz-pod::-webkit-scrollbar{display:none}
   .mz-pod a{flex:none;white-space:nowrap}
 }
+/* TELEFON: spodnja vrstica kot v aplikacijah (meni in + za nov strošek), zgoraj samo logotip; na računalniku je ni */
+.mz-spodaj{display:contents}
+.mz-tbar,.mz-list,.mz-bd{display:none}
+@media(max-width:900px){
+  html[data-skin=mz] .band{padding-top:calc(14px + env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .mz-shell{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+  .mz-side>.mz-nav,.mz-side>.mz-pod{display:none!important}
+  .mz-side{padding:10px 12px;gap:0}
+  .mz-top{padding:0}
+  .mz-acct{margin:0;padding:0;border:0;background:none}
+  .mz-acct>.who,.mz-acct>a,.mz-acct>button.link,.mz-acct>.gost{display:none}
+  .mz-acct>*{margin-top:8px}
+  .pr-hitro{display:none}
+  .mz-tbar{position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:4px;height:66px;padding:6px;border-radius:33px;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+    border:1px solid rgba(var(--fx),.12);box-shadow:0 14px 40px -12px rgba(0,0,0,.55)}
+  .mz-tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:54px;min-width:0;padding:0;border:0;border-radius:27px;background:none;
+    color:var(--mz-t2);text-decoration:none;font:500 11.5px/1.1 Outfit,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mz-tb .ic{display:grid;place-items:center}
+  .mz-tb svg{width:22px;height:22px}
+  .mz-tb>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mz-tb.on{background:rgba(var(--fx),.1);color:var(--ink)}
+  .mz-tb.on svg{color:var(--acc)}
+  .mz-tb-plus{justify-self:center;display:grid;place-items:center;width:58px;height:46px;padding:0;border:0;border-radius:16px;background:var(--mark);color:var(--mz-on);
+    box-shadow:0 8px 22px -8px rgba(var(--axg),.9);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+  .mz-tb-plus svg{width:26px;height:26px;stroke-width:2.6;transition:transform .2s}
+  .mz-tb-plus.odprt svg{transform:rotate(45deg)}
+  .mz-tb-plus:active{transform:scale(.94)}
+  .mz-bd{display:block;position:fixed;z-index:58;inset:0;width:100%;height:100%;padding:0;border:0;background:rgba(0,0,0,.45);cursor:default}
+  .mz-list{display:block;position:fixed;z-index:59;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 140px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow:auto;padding:14px 14px 12px;border-radius:24px;
+    background:var(--mz-card);border:1px solid var(--mz-bd);box-shadow:0 20px 50px -14px rgba(0,0,0,.6);color:var(--ink)}
+  .mz-list-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .mz-list-h b{font:600 18px Outfit,system-ui,sans-serif}
+  .mz-list-h span{flex:1;font-size:14px;color:var(--mz-t3)}
+  .mz-list-h .x{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;color:var(--mz-t2);font-size:13px}
+  .mz-list-os{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+  .mz-list-os>span{display:flex;align-items:center;gap:8px;font:600 16px Outfit,system-ui,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mz-list-os .mz-pill{margin:0;min-height:42px}
+  .mz-list .mz-note{margin:8px 0 0}
+  .mz-list-g{margin:4px 0 6px;font:500 12.5px Outfit,system-ui,sans-serif;color:var(--mz-t3);text-transform:uppercase;letter-spacing:.06em}
+  .mz-list-l{display:flex;flex-direction:column;gap:2px;margin:0 0 8px}
+  .mz-list-l a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px 0 6px;border-radius:14px;text-decoration:none;font:500 15.5px Outfit,system-ui,sans-serif;color:var(--ink)}
+  .mz-list-l a.on{background:rgba(var(--ax),.12)}
+  .mz-list-l .ic{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(var(--fx),.05);border:1px solid rgba(var(--fx),.08)}
+  .mz-list-a{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 6px 2px;border-top:1px solid var(--line);font-size:14px;color:var(--mz-t2)}
+  .mz-list-a .who{font-weight:600;color:var(--ink)}
+  .mz-list-a a{color:var(--ink)}
+  .mz-list-a button.link{min-height:36px;padding:0;border:0;background:none;color:var(--acc);font:500 14px Outfit,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+  html:has(:is(input:not([type=file]):not([type=date]):not([type=checkbox]):not([type=radio]):not([type=button]),textarea):focus) .mz-tbar{display:none} /* tipkovnica: vrstica ne prekrije polja (izbirniki in datumi je ne skrijejo) */
+}
+@media(max-width:560px){
+  #mz-kick{display:none} /* opis orodja; stanje shranjevanja ostane */
+  .mz-head{margin:2px 0 12px}
+  .mz-acts{gap:8px}
+  .mz-acts .mz-pill{min-height:36px;padding:0 13px;font-size:14px}
+}
 </style>
 </head>
 <body>
 <div class="acctbar" id="acctbar" hidden><div class="wrap" id="acct"></div></div>
 <div class="band"><div class="wrap" id="app"><h1>Stanovanjski HUB</h1><p class="lead">Nalagam izračune …</p></div></div>
-<script src="defaults.js?v=18"></script>
-<script src="calc.js?v=18"></script>
-<script src="firebase-config.js?v=18"></script>
-<script src="sifra.js?v=18"></script>
-<script src="cloud.js?v=18"></script>
+<script src="defaults.js?v=19"></script>
+<script src="calc.js?v=19"></script>
+<script src="firebase-config.js?v=19"></script>
+<script src="sifra.js?v=19"></script>
+<script src="cloud.js?v=19"></script>
 <script>
 {
 const C = window.Calc, DEF = window.HUB_DEFAULTS, app = document.getElementById("app");
@@ -2470,7 +2536,7 @@ function racunVsebina() {
   const obv = obvestilo ? `<span class="obv" role="status">${esc(obvestilo)}</span>` : "";
   if (user) { const n = ((sync.doc && sync.doc.members) || []).length;
     return `${obv}<span class="who">${esc(imeOd(user))}</span><a href="#skupno">${n > 1 ? `Skupni HUB · ${n} ${clanov(n)}` : "Povabi v skupni HUB"}</a><button class="link" data-odjava="1">Odjava</button>`; }
-  return `${obv}<span>Brez prijave: številke so samo v tem brskalniku.</span><button class="link" data-prijava="1">Prijava</button>`;
+  return `${obv}<span class="gost">Brez prijave: številke so samo v tem brskalniku.</span><button class="link" data-prijava="1">Prijava</button>`;
 }
 function risiRacun() {
   const h = racunVsebina(), bar = document.getElementById("acctbar"), el = document.getElementById("acct"), m = document.getElementById("mz-acct");
@@ -3171,8 +3237,40 @@ function mzMeni() {
   return `<aside class="mz-side"><div class="mz-top"><a class="mz-logo" href="#domov"><span class="mz-mark">${ico("home")}</span><span><b>Stanovanjski</b><small>HUB</small></span></a><a class="mz-set${nast ? " on" : ""}" href="#nastavitve" aria-label="Nastavitve" title="Nastavitve"${nast ? ' aria-current="page"' : ""}>${ico("gear")}</a></div>
   <nav class="mz-nav" aria-label="Orodja">${glavni.map(link).join("")}${skupina}</nav>${clan ? "" : `<div class="mz-pod" id="mz-kredit" role="group" aria-label="Orodja za kredit"${odprt ? "" : " hidden"}>${KREDIT.map(link).join("")}</div>`}
   <nav class="mz-nav mz-dno" aria-label="Nastavitve"><a class="mz-nset${nast ? " on" : ""}" href="#nastavitve"${nast ? ' aria-current="page"' : ""}><span class="ic">${ico("gear")}</span><span>Nastavitve</span></a></nav>
-  <div class="mz-acct" id="mz-acct">${racunVsebina()}</div></aside>`;
+  <div class="mz-acct" id="mz-acct">${racunVsebina()}</div><div id="mz-spodaj" class="mz-spodaj">${mzSpodajHtml()}</div></aside>`;
 }
+// telefon: spodnja vrstica kot v aplikacijah (meni levo in desno, v sredini + za nov strošek); na računalniku je skrita
+let mzList = null; // odprt spodnji list: "nov" (nov strošek) ali "vec" (ostali meni)
+function mzSpodajHtml() {
+  const akt = String(cur).replace(/-a4$/, ""), clan = jeClan(), T = (id) => TOOLS.find((t) => t.id === id) || {};
+  const tab = (id, ic, ime) => `<a href="#${id}" class="mz-tb${id === akt ? " on" : ""}"${id === akt ? ' aria-current="page"' : ""}><span class="ic">${ico(ic)}</span><span>${ime}</span></a>`;
+  const tretji = stanjeVidno() ? ["stanje", "lock", "Stanje"] : orodjeVidno("odplacilo") ? ["odplacilo", T("odplacilo").ic || "bank", "Kredit"] : null;
+  const vecOn = !["domov", "proracun", tretji && tretji[0]].includes(akt);
+  const gumb = (k, cls, vsebina, ime) => `<button class="${cls}${mzList === k ? " odprt" : ""}" data-mz-list="${k}" aria-haspopup="dialog" aria-expanded="${mzList === k}" aria-label="${ime}">${vsebina}</button>`;
+  const bar = `<nav class="mz-tbar" aria-label="Glavni meni">${tab("domov", "grid", "Domov")}${tab("proracun", "wallet", "Proračun")}
+    ${gumb("nov", "mz-tb-plus", ico("plus"), "Nov strošek")}${tretji ? tab(...tretji) : "<span></span>"}
+    ${gumb("vec", `mz-tb${vecOn ? " on" : ""}`, `<span class="ic">${ico("list")}</span><span>Več</span>`, "Več")}</nav>`;
+  if (!mzList) return bar;
+  let list;
+  if (mzList === "nov") {
+    initProracun();
+    list = `<div class="mz-list-h"><b>Nov strošek</b><span>${esc(mesIme(prMesec))}</span><button class="x" data-mz-list-zapri="1" aria-label="Zapri">✕</button></div>
+      ${S.proracun.osebe.map((o, i) => `<div class="mz-list-os"><span><i class="pr-dot" style="background:${prBarva(i)}"></i>${esc(prIme(i))}</span><button class="mz-pill sm prim" data-add-pr="${i}">${ico("plus")} Vpiši</button><button class="mz-pill sm" data-pr-sken="${i}">${ico("cam")} Skeniraj</button></div>`).join("")}
+      <p class="mz-note">Skeniran račun dobi današnji datum.</p>`;
+  } else {
+    const link = (id, ic, ime) => `<a href="#${id}"${id === akt ? ' class="on" aria-current="page"' : ""}><span class="ic">${ico(ic)}</span><span>${esc(ime)}</span></a>`;
+    const kredit = clan ? [] : KREDIT.filter((id) => !(tretji && tretji[0] === id)).map((id) => link(id, T(id).ic, MZ_IME[id] || T(id).ime || id));
+    const acct = racunVsebina();
+    list = `<div class="mz-list-h"><b>Več</b><span></span><button class="x" data-mz-list-zapri="1" aria-label="Zapri">✕</button></div>
+      ${kredit.length ? `<div class="mz-list-g">Kredit in nakup stanovanja</div><div class="mz-list-l">${kredit.join("")}</div>` : ""}
+      <div class="mz-list-l">${user ? link("skupno", "user", "Skupni HUB") : ""}${link("nastavitve", "gear", "Nastavitve")}</div>
+      ${acct ? `<div class="mz-list-a">${acct}</div>` : ""}`;
+  }
+  return `<button class="mz-bd" data-mz-list-zapri="1" aria-label="Zapri" tabindex="-1"></button><div class="mz-list" role="dialog" aria-label="${mzList === "nov" ? "Nov strošek" : "Več"}">${list}</div>${bar}`;
+}
+const mzSpodajRisi = () => { const el = document.getElementById("mz-spodaj"); if (el) el.innerHTML = mzSpodajHtml(); };
+// dodajanje iz spodnjega lista: najprej odpri proračun (tudi iz pogleda A4)
+function prVProracun() { mzList = null; if (location.hash !== "#proracun") { history.pushState(null, "", "#proracun"); route(); } else mzSpodajRisi(); }
 // ogrodje vsake strani: stranski meni, glava z gumbi, zavihki in vsebina (vnosna polja nikoli v #res)
 function mzShell(o) {
   const H = document.documentElement; H.dataset.skin = "mz"; H.dataset.side = "1";
@@ -3879,8 +3977,9 @@ R.proracun = { page() {
   const os = S.proracun.osebe;
   const hitro = `<div class="pr-hitro pr-o0"><span>Nov strošek:</span>${os.map((o, i) => `<button class="mz-pill sm prim" data-add-pr="${i}">${ico("plus")} ${esc(prIme(i))}</button>`).join("")}
     <span class="pr-sk-l">Skeniraj račun:</span>${os.map((o, i) => `<button class="mz-pill sm" data-pr-sken="${i}" aria-label="Skeniraj račun: ${esc(prIme(i))}">${ico("cam")} ${esc(prIme(i))}</button>`).join("")}
-    <div class="pr-sken" id="pr-sken" aria-live="polite">${prSken && !prSken.vid ? prSkenHtml() : ""}</div></div>`;
-  return `<div class="mz-grid mzs pr-grid">${hitro}<div id="res" class="mz-con" aria-live="polite">${this.res()}</div>${prOsebe()}${prBrisi()}${prZgodovina()}${prNastavitve()}</div>`;
+</div>`;
+  const sken = `<div class="pr-sken pr-o0" id="pr-sken" aria-live="polite">${prSken && !prSken.vid ? prSkenHtml() : ""}</div>`;
+  return `<div class="mz-grid mzs pr-grid">${hitro}${sken}<div id="res" class="mz-con" aria-live="polite">${this.res()}</div>${prOsebe()}${prBrisi()}${prZgodovina()}${prNastavitve()}</div>`;
 }, res() {
   initProracun();
   const ob = prObroki(), r = C.proracun(S.proracun, prMesec, ob.m);
@@ -4045,6 +4144,7 @@ function refreshPlain() { const r = R[cur], res = document.getElementById("res")
 addEventListener("resize", () => { fitForm(); if (cur !== "domov") { refreshPlain(); evenRes(); } mzForm(); });
 let cur = "domov";
 function route(ostani) {
+  if (!ostani) mzList = null;
   const H = document.documentElement; H.dataset.skin = "mz"; delete H.dataset.side; // ogrodje s stranskim menijem ga spet nastavi
   if (preberiPovabilo() && user && prof && kU) { const p = povabilo(); if (p && p.sid !== prof.space) { vabiloCaka = p; vabiloMsg = ""; } else { if (p && p.k) shraniKljucHuba(p.sid, p.k).then(() => { if (sync.zaklep) odpriProstor(p.sid); }, () => {}); brezPovabila(); } }
   if (preberiKljuc() && user && prof && kU) uporabiKljucPovezave(true);
@@ -4116,9 +4216,13 @@ app.addEventListener("click", (e) => {
   if (b.dataset.mztab) { mzTabs[cur] = b.dataset.mztab; tool(cur); return; }
   if (b.dataset.odjava || b.dataset.prijava) { racunGumb(b); return; }
   if (b.dataset.pry) { prMesec = `${+prMesec.slice(0, 4) + +b.dataset.pry}${prMesec.slice(4)}`; prUvozMsg = null; tool(cur); return; }
-  if (b.dataset.addPr != null) { prDodaj(+b.dataset.addPr); return; }
+  if (b.dataset.mzList) { mzList = mzList === b.dataset.mzList ? null : b.dataset.mzList; mzSpodajRisi();
+    const f = document.querySelector(".mz-list button:not(.x), .mz-list a"); if (mzList && f) f.focus({ preventScroll: true }); return; }
+  if (b.dataset.mzListZapri) { mzList = null; mzSpodajRisi(); return; }
+  if (b.dataset.addPr != null) { const i = +b.dataset.addPr; if (b.closest(".mz-list")) prVProracun(); prDodaj(i); return; }
   if (b.dataset.prSken != null) { initProracun(); const o = S.proracun.osebe[+b.dataset.prSken]; if (!o || (prSken && prSken.tece)) return; // en račun naenkrat
-    prSken = { ...(prSken || {}), oseba: o.id }; prSkenIn.value = ""; prSkenIn.click(); return; } // klik takoj (iPhone odpre kamero samo ob dotiku)
+    prSken = { ...(prSken || {}), oseba: o.id }; prSkenIn.value = ""; prSkenIn.click(); // klik takoj (iPhone odpre kamero samo ob dotiku)
+    if (b.closest(".mz-list")) prVProracun(); return; }
   if (b.dataset.prSkenZ != null) { const z = +b.dataset.prSkenZ, id = prSken && prSken.vid; let vn = null;
     S.proracun.osebe.forEach((o) => o.vnosi.forEach((v) => { if (v.id === id) vn = v; }));
     if (!vn || !isFinite(z)) return;

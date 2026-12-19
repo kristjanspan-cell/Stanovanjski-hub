@@ -4,6 +4,8 @@ Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v brskalniku: brez
 
 ## Orodja
 
+Na telefonu je meni spodaj kot v aplikacijah: Domov, Proračun, **+** (nov strošek ali skeniran račun za izbrano osebo), Stanje in Več (orodja za kredit, skupni HUB, nastavitve, odjava). HUB lahko dodaš na začetni zaslon (Safari: Deli > Dodaj na začetni zaslon); takrat se odpre brez vrstice brskalnika. Aplikacija na začetnem zaslonu ima na iPhonu svojo shrambo: prvič se v njej prijaviš znova in vpišeš obnovitveno kodo.
+
 V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za kredit so zbrana pod **Kredit**: skupina se odpre ob kliku, na strani orodja za kredit je odprta sama. Na domači strani so v eni kartici.
 
 | Orodje | Kaj izračuna |
@@ -126,6 +128,9 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 | `sifra.js` | Šifriranje v brskalniku: obnovitvena koda, ključi HUB-ov, AES-GCM |
 | `cloud.js` | Prijava in shranjevanje v Firebase |
 | `firestore.rules` | Varnostna pravila za Cloud Firestore |
+| `favicon.svg` | Ikona v zavihku brskalnika |
+| `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | Ikone za začetni zaslon telefona (iPhone, Android) |
+| `manifest.webmanifest` | Ime, ikone in barve, ko HUB dodaš na začetni zaslon |
 | `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
 | `test_proracun.js` | Testi mesečnega proračuna, uvoza iz Google Sheeta, združevanja kategorij in branja računa (`node test_proracun.js`) |
 | `test_stanje.js` | Testi stanja na računih in uvoza iz Excela (`node test_stanje.js`) |
