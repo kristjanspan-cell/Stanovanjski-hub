@@ -1,4 +1,4 @@
-/* Stanovanjski HUB: šifriranje v brskalniku (AES-GCM, WebCrypto, brez knjižnic).
+/* TheLoftly (prej Stanovanjski HUB): šifriranje v brskalniku (AES-GCM, WebCrypto, brez knjižnic).
    Številke gredo v Firebase samo šifrirane. Ključa skrbnik strani nima, zato številk ne vidi.
    - Obnovitvena koda (24 znakov, 120 bitov naključja): iz nje nastane osebni ključ (HKDF-SHA256).
      Z njim so šifrirani stanje na računih in ključi HUB-ov, v katerih je uporabnik.

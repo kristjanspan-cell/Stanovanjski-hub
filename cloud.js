@@ -1,4 +1,4 @@
-/* Stanovanjski HUB: prijava (Google, e-pošta) in skupni HUB v oblaku (Firebase).
+/* TheLoftly (prej Stanovanjski HUB): prijava (Google, e-pošta) in skupni HUB v oblaku (Firebase).
    Nastavitve so v firebase-config.js. Dokler so prazne, se tu ne naloži nič in HUB dela samo v brskalniku.
    Številke so šifrirane v brskalniku (sifra.js), zato jih skrbnik strani v Firebase ne vidi.
    Podatki: users/{uid} = { space, own, kc, ks }: kc = preveritev obnovitvene kode, ks.<HUB> = ključ HUB-a, šifriran z osebnim ključem.

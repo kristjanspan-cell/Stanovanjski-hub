@@ -10,12 +10,13 @@ if(t==="auto")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").m
 if(!/^(oglje|polnoc|papir|jasno)$/.test(t))t="oglje";H.setAttribute("data-tema",t);
 var c={oglje:"#0c0b0a",polnoc:"#090d16",papir:"#f6f2ed",jasno:"#f3f6fb"}[t],m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c);
 if(/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var v=document.querySelector('meta[name="viewport"]');if(v)v.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover")}})();</script>
-<title>Stanovanjski HUB</title>
-<link rel="icon" href="favicon.svg?v=19" type="image/svg+xml">
-<link rel="icon" href="icon-192.png?v=19" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=19">
-<link rel="manifest" href="manifest.webmanifest?v=19">
-<meta name="apple-mobile-web-app-title" content="HUB">
+<title>TheLoftly</title>
+<link rel="icon" href="favicon.ico?v=20" sizes="32x32">
+<link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=20" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20">
+<link rel="manifest" href="manifest.webmanifest?v=20">
+<meta name="apple-mobile-web-app-title" content="TheLoftly">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -923,6 +924,7 @@ html[data-skin=mz] .note{color:var(--mz-t2)}
 .mz-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--mark);color:var(--mz-on);box-shadow:0 8px 22px -8px rgba(var(--axg),.85)}
 .mz-mark svg{width:20px;height:20px}
 .mz-logo b{display:block;font:600 17px/1.05 Outfit,system-ui,sans-serif}
+.mz-logo b em{font-style:normal;color:var(--acc)}
 .mz-logo small{display:block;font:600 12.5px/1.2 Outfit,system-ui,sans-serif;color:var(--acc);letter-spacing:.16em}
 .mz-nav{display:flex;flex-direction:column;gap:3px}
 .mz-nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px 0 7px;border-radius:14px;text-decoration:none;font:500 15px Outfit,system-ui,sans-serif;color:var(--mz-t2)}
@@ -1607,10 +1609,14 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 }
 /* TELEFON: spodnja vrstica kot v aplikacijah (meni in + za nov strošek), zgoraj samo logotip; na računalniku je ni */
 .mz-spodaj{display:contents}
-.mz-tbar,.mz-list,.mz-bd{display:none}
+.mz-tbar,.mz-list,.mz-bd,.mz-tfade{display:none}
 @media(max-width:900px){
   html[data-skin=mz] .band{padding-top:calc(14px + env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
-  .mz-shell{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+  :root{--tb-dno:max(8px,calc(env(safe-area-inset-bottom) - 14px))} /* vrstica nizko, tik nad črto za domov (kot v novejših aplikacijah) */
+  .mz-shell{padding-bottom:calc(var(--tb-dno) + 92px)}
+  .mz-tfade{display:block;position:fixed;z-index:57;left:0;right:0;bottom:0;height:calc(var(--tb-dno) + 92px);pointer-events:none;
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 70%,transparent) 35%,color-mix(in srgb,var(--bg) 96%,transparent) 72%);
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 35%);mask-image:linear-gradient(to bottom,transparent,#000 35%)} /* vsebina pod menijem je zamegljena */
   .mz-side>.mz-nav,.mz-side>.mz-pod{display:none!important}
   .mz-side{padding:10px 12px;gap:0}
   .mz-top{padding:0}
@@ -1618,7 +1624,7 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
   .mz-acct>.who,.mz-acct>a,.mz-acct>button.link,.mz-acct>.gost{display:none}
   .mz-acct>*{margin-top:8px}
   .pr-hitro{display:none}
-  .mz-tbar{position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+  .mz-tbar{position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:var(--tb-dno);
     display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:4px;height:66px;padding:6px;border-radius:33px;
     background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
     border:1px solid rgba(var(--fx),.12);box-shadow:0 14px 40px -12px rgba(0,0,0,.55)}
@@ -1635,7 +1641,7 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
   .mz-tb-plus.odprt svg{transform:rotate(45deg)}
   .mz-tb-plus:active{transform:scale(.94)}
   .mz-bd{display:block;position:fixed;z-index:58;inset:0;width:100%;height:100%;padding:0;border:0;background:rgba(0,0,0,.45);cursor:default}
-  .mz-list{display:block;position:fixed;z-index:59;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));
+  .mz-list{display:block;position:fixed;z-index:59;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(var(--tb-dno) + 74px);
     max-height:calc(100dvh - 140px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow:auto;padding:14px 14px 12px;border-radius:24px;
     background:var(--mz-card);border:1px solid var(--mz-bd);box-shadow:0 20px 50px -14px rgba(0,0,0,.6);color:var(--ink)}
   .mz-list-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}
@@ -1655,7 +1661,7 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
   .mz-list-a .who{font-weight:600;color:var(--ink)}
   .mz-list-a a{color:var(--ink)}
   .mz-list-a button.link{min-height:36px;padding:0;border:0;background:none;color:var(--acc);font:500 14px Outfit,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
-  html:has(:is(input:not([type=file]):not([type=date]):not([type=checkbox]):not([type=radio]):not([type=button]),textarea):focus) .mz-tbar{display:none} /* tipkovnica: vrstica ne prekrije polja (izbirniki in datumi je ne skrijejo) */
+  html:has(:is(input:not([type=file]):not([type=date]):not([type=checkbox]):not([type=radio]):not([type=button]),textarea):focus) :is(.mz-tbar,.mz-tfade){display:none} /* tipkovnica: vrstica ne prekrije polja (izbirniki in datumi je ne skrijejo) */
 }
 @media(max-width:560px){
   #mz-kick{display:none} /* opis orodja; stanje shranjevanja ostane */
@@ -1667,12 +1673,12 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 </head>
 <body>
 <div class="acctbar" id="acctbar" hidden><div class="wrap" id="acct"></div></div>
-<div class="band"><div class="wrap" id="app"><h1>Stanovanjski HUB</h1><p class="lead">Nalagam izračune …</p></div></div>
-<script src="defaults.js?v=19"></script>
-<script src="calc.js?v=19"></script>
-<script src="firebase-config.js?v=19"></script>
-<script src="sifra.js?v=19"></script>
-<script src="cloud.js?v=19"></script>
+<div class="band"><div class="wrap" id="app"><h1>TheLoftly</h1><p class="lead">Nalagam izračune …</p></div></div>
+<script src="defaults.js?v=20"></script>
+<script src="calc.js?v=20"></script>
+<script src="firebase-config.js?v=20"></script>
+<script src="sifra.js?v=20"></script>
+<script src="cloud.js?v=20"></script>
 <script>
 {
 const C = window.Calc, DEF = window.HUB_DEFAULTS, app = document.getElementById("app");
@@ -2112,7 +2118,7 @@ const GLOGO = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true
 function loginView() {
   const m = loginMode, p = povabilo();
   app.innerHTML = `<div class="login">
-  <h1>Stanovanjski <span class="hub">HUB</span></h1>
+  <h1>The<span class="hub">Loftly</span></h1>
   <p class="lead">Vsi izračuni za nakup stanovanja na enem mestu. Prijavi se, da se tvoje številke shranijo v tvoj račun in jih vidiš na vseh napravah.</p>
   ${p ? `<p class="invite">To je povabilo v skupni HUB. Prijavi se ali ustvari račun, nato potrdi pridružitev.</p>` : ""}
   <div class="lbox">
@@ -2132,12 +2138,12 @@ function loginView() {
   </div>`;
 }
 function nalagamView(t) {
-  app.innerHTML = `<div class="login"><h1>Stanovanjski <span class="hub">HUB</span></h1><p class="lead">${esc(cloudNapaka ? "Številk ni bilo mogoče naložiti." : t)}</p>
+  app.innerHTML = `<div class="login"><h1>The<span class="hub">Loftly</span></h1><p class="lead">${esc(cloudNapaka ? "Številk ni bilo mogoče naložiti." : t)}</p>
   ${cloudNapaka ? `<p class="msg">${esc(cloudNapaka)}</p><div class="row"><button class="primary" data-poskusi="1">Poskusi znova</button>${user ? `<button data-odjava="1">Odjava</button>` : `<button data-login="gost">Brez prijave</button>`}</div>` : ""}</div>`;
 }
 // obnovitvena koda: vpis na novi napravi
 function kodaView() {
-  app.innerHTML = `<div class="login"><h1>Stanovanjski <span class="hub">HUB</span></h1>
+  app.innerHTML = `<div class="login"><h1>The<span class="hub">Loftly</span></h1>
   <p class="lead">Tvoje številke so šifrirane. Na tej napravi jih odkleneš z obnovitveno kodo, ki si jo shranil ob prvi prijavi.</p>
   <div class="lbox"><form id="kform" novalidate>
     <label for="k-koda">Obnovitvena koda <small>(24 znakov, npr. ABCD-EFGH-…)</small></label>
@@ -2170,13 +2176,13 @@ function zaklepView() {
   <div class="row">${svoj ? `<button class="primary" data-v-svoj-hub="1">Odpri moj HUB</button>` : ""}<button data-odjava="1">Odjava</button></div></div>`;
 }
 function prenesiKodo() {
-  const t = `Stanovanjski HUB: obnovitvena koda\n\n${kodaZdaj}\n\nRačun: ${(user && user.email) || ""}\nS kodo odkleneš svoje šifrirane številke na novi napravi. Ne deli je z nikomer.\n`;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = "stanovanjski-hub-koda.txt";
+  const t = `TheLoftly: obnovitvena koda\n\n${kodaZdaj}\n\nRačun: ${(user && user.email) || ""}\nS kodo odkleneš svoje šifrirane številke na novi napravi. Ne deli je z nikomer.\n`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = "theloftly-obnovitvena-koda.txt";
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function vabiloView() {
   app.innerHTML = `<div class="login"><h1>Skupni <span class="hub">HUB</span></h1>
-  <p class="lead">To je povabilo v skupni Stanovanjski HUB. Ko se pridružiš, vsi člani vidijo in urejajo iste številke, vsak s svojim računom.</p>
+  <p class="lead">To je povabilo v skupni HUB v aplikaciji TheLoftly. Ko se pridružiš, vsi člani vidijo in urejajo iste številke, vsak s svojim računom.</p>
   <p class="note">Tvoje dosedanje številke ostanejo v tvojem HUB-u. Vanj se vrneš, če kdaj izstopiš iz skupnega.</p>
   <div class="row"><button class="primary" data-pridruzi="1">Pridruži se</button><button data-pridruzi="0">Ne zdaj</button></div>
   <p class="msg">${esc(vabiloMsg)}</p></div>`;
@@ -3234,7 +3240,7 @@ function mzMeni() {
   const vKreditu = KREDIT.includes(akt), odprt = kreditOdprt || vKreditu;
   const skupina = clan ? "" : `<button class="mz-grp${vKreditu ? " on" : ""}" aria-expanded="${odprt}" aria-controls="mz-kredit" data-mz-grp="1"><span class="ic">${ico("bank")}</span><span>Kredit</span><span class="mz-chev">${ico("chev")}</span></button>`;
   const nast = akt === "nastavitve"; // na telefonu zobnik v vrstici z logotipom, na računalniku pod menijem
-  return `<aside class="mz-side"><div class="mz-top"><a class="mz-logo" href="#domov"><span class="mz-mark">${ico("home")}</span><span><b>Stanovanjski</b><small>HUB</small></span></a><a class="mz-set${nast ? " on" : ""}" href="#nastavitve" aria-label="Nastavitve" title="Nastavitve"${nast ? ' aria-current="page"' : ""}>${ico("gear")}</a></div>
+  return `<aside class="mz-side"><div class="mz-top"><a class="mz-logo" href="#domov"><span class="mz-mark">${ico("loft")}</span><span><b>The<em>Loftly</em></b></span></a><a class="mz-set${nast ? " on" : ""}" href="#nastavitve" aria-label="Nastavitve" title="Nastavitve"${nast ? ' aria-current="page"' : ""}>${ico("gear")}</a></div>
   <nav class="mz-nav" aria-label="Orodja">${glavni.map(link).join("")}${skupina}</nav>${clan ? "" : `<div class="mz-pod" id="mz-kredit" role="group" aria-label="Orodja za kredit"${odprt ? "" : " hidden"}>${KREDIT.map(link).join("")}</div>`}
   <nav class="mz-nav mz-dno" aria-label="Nastavitve"><a class="mz-nset${nast ? " on" : ""}" href="#nastavitve"${nast ? ' aria-current="page"' : ""}><span class="ic">${ico("gear")}</span><span>Nastavitve</span></a></nav>
   <div class="mz-acct" id="mz-acct">${racunVsebina()}</div><div id="mz-spodaj" class="mz-spodaj">${mzSpodajHtml()}</div></aside>`;
@@ -3247,9 +3253,10 @@ function mzSpodajHtml() {
   const tretji = stanjeVidno() ? ["stanje", "lock", "Stanje"] : orodjeVidno("odplacilo") ? ["odplacilo", T("odplacilo").ic || "bank", "Kredit"] : null;
   const vecOn = !["domov", "proracun", tretji && tretji[0]].includes(akt);
   const gumb = (k, cls, vsebina, ime) => `<button class="${cls}${mzList === k ? " odprt" : ""}" data-mz-list="${k}" aria-haspopup="dialog" aria-expanded="${mzList === k}" aria-label="${ime}">${vsebina}</button>`;
-  const bar = `<nav class="mz-tbar" aria-label="Glavni meni">${tab("domov", "grid", "Domov")}${tab("proracun", "wallet", "Proračun")}
+  let bar = `<nav class="mz-tbar" aria-label="Glavni meni">${tab("domov", "grid", "Domov")}${tab("proracun", "wallet", "Proračun")}
     ${gumb("nov", "mz-tb-plus", ico("plus"), "Nov strošek")}${tretji ? tab(...tretji) : "<span></span>"}
     ${gumb("vec", `mz-tb${vecOn ? " on" : ""}`, `<span class="ic">${ico("list")}</span><span>Več</span>`, "Več")}</nav>`;
+  bar = `<div class="mz-tfade" aria-hidden="true"></div>` + bar;
   if (!mzList) return bar;
   let list;
   if (mzList === "nov") {
@@ -3472,6 +3479,7 @@ Object.assign(ICO, {
   check: '<path d="M5 12.5l4.2 4.2L19 7"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
+  loft: '<path d="M3 11.2L12 4l9 7.2"/><path d="M8.6 10.2v9.4h8"/><rect x="13.4" y="11.4" width="3.4" height="3.4" rx=".6" fill="currentColor" stroke="none"/>',
   cam: '<path d="M4 8.5A2.5 2.5 0 016.5 6h1.8l1.5-2h4.4l1.5 2h1.8A2.5 2.5 0 0120 8.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.6"/>',
 });
 const ico = (k) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
@@ -3523,7 +3531,7 @@ R["kredit-a4"] = { form() {
   ${r.offers.map((o, i) => o.mes == null ? "" : `<div class="ob${k.izbrana === i ? " on" : ""}"><span class="on1">${esc(o.ime)}<small>${num(o.om, 2)} % · ${o.doba} let</small></span><span class="obar"><i style="width:${(o.mes / maxM) * 100}%"></i></span><b class="${Math.abs(o.mes - minM) < 0.5 ? "best" : ""}">${Math.abs(o.mes - minM) < 0.5 ? "✔\uFE0E " : ""}${eur(o.mes)}</b><span class="tot${Math.abs(o.vrnes - minV) < 0.5 ? " best" : ""}">${Math.abs(o.vrnes - minV) < 0.5 ? "✔\uFE0E " : ""}skupaj ${eur(o.vrnes)}</span></div>`).join("")}</div>
   <div class="card"><div class="ct">Obrok glede na obrestno mero in dobo · kredit ${eur(r.loan)}</div>
   <table class="heat"><thead><tr><th></th>${g.dobe.map((d) => d == null ? "" : `<th>${d} let</th>`).join("")}</tr></thead><tbody>${g.mere.map((m, i) => i < 1 || i > 3 || m == null ? "" : `<tr><th>${m == null ? "–" : num(m * 100, 2) + " %"}</th>${g.obroki[i].map((o, j) => g.dobe[j] == null ? "" : `<td${o == null ? "" : ` style="background:${heat(o)}"`} class="${i === 2 && j === 2 ? "cur" : ""}">${eur(o)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-  <div class="a4f">Stanovanjski HUB · ${danes()} · informativni izračun, velja ponudba banke. Največji obrok = manj od polovice prihodka in prihodka brez 845 € na plačnika ter zneskov za vzdrževane, minus drugi obroki.</div>`;
+  <div class="a4f">TheLoftly · ${danes()} · informativni izračun, velja ponudba banke. Največji obrok = manj od polovice prihodka in prihodka brez 845 € na plačnika ter zneskov za vzdrževane, minus drugi obroki.</div>`;
 } };
 let pdfLibs = null;
 function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("knjižnica za PDF se ni naložila, preveri povezavo z internetom")); document.head.appendChild(s); }); }
@@ -3606,9 +3614,9 @@ let vTisku = false; // med izrisom A4/PDF: grafi v ozki obliki
 function docHtml(id) {
   const t = TOOLS.find((x) => x.id === id), r = R[id];
   vTisku = true; let res; try { res = noIds(r.result()); } finally { vTisku = false; }
-  return `<div class="pdfdoc cmp"><div class="a4top"><div><b>${esc(t.ime)}</b><span>Stanovanjski HUB · ${esc(t.kaj)}</span></div><span class="dd">${danes()}</span></div>
+  return `<div class="pdfdoc cmp"><div class="a4top"><div><b>${esc(t.ime)}</b><span>TheLoftly · ${esc(t.kaj)}</span></div><span class="dd">${danes()}</span></div>
     <div class="pdfsec"><div class="pdft">Podatki</div>${PDFIN[id]()}</div><div class="pdfsec"><div class="pdft">Izračun</div>${res}${r.after ? noIds(r.after()) : ""}</div>
-    <div class="pdff">Stanovanjski HUB · ${danes()} · ${id === "proracun" ? "pregled stroškov gospodinjstva" : "informativni izračun, velja ponudba banke"}.</div></div>`;
+    <div class="pdff">TheLoftly · ${danes()} · ${id === "proracun" ? "pregled stroškov gospodinjstva" : "informativni izračun, velja ponudba banke"}.</div></div>`;
 }
 // <details> open up as plain blocks on paper; the full 360-row plan is left out
 function flatDetails(root) {
@@ -4034,7 +4042,7 @@ function home() {
   const ime = user ? String(imeOd(user)).trim().split(/\s+/)[0] : "", dan = new Date().toLocaleDateString("sl-SI", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const vod = TOOLS.find((t) => t.id === "proracun"), clan = jeClan();
   const kje = user ? (sync.shared ? "Spremembe takoj vidijo vsi člani skupnega HUB-a." : "Spremembe se shranijo v tvoj račun.") : db && uid ? "Spremembe se shranijo samo zate." : "Spremembe se shranijo samo v tem brskalniku.";
-  mzShell({ kick: `<span>Stanovanjski HUB · ${esc(dan)}</span>`, naslov: `${poz}${ime ? ", " + esc(ime) : ""}`,
+  mzShell({ kick: `<span>TheLoftly · ${esc(dan)}</span>`, naslov: `${poz}${ime ? ", " + esc(ime) : ""}`,
     // spredaj mesečni proračun in (zasebno) stanje na računih; orodja za kredit zbrana v eni kartici. Povabljeni član: proračun in odplačevanje.
     vsebina: `<div class="mz-grid mz-home mzs"><h2 class="mz-sec">Vsak mesec</h2>${tile(vod, "w2 hot")}${clan ? tile(TOOLS.find((t) => t.id === "odplacilo"), "") : stanjeTile()}
   ${clan ? "" : `<h2 class="mz-sec">Kredit</h2>${kreditKartica()}`}</div>

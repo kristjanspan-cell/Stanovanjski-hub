@@ -1,10 +1,10 @@
-# Stanovanjski HUB
+# TheLoftly
 
-Pripomoček za nakup stanovanja in stanovanjski kredit. Teče v brskalniku: brez namestitve in brez strežnika. Prijava in skupni HUB sta neobvezna (Firebase).
+(prej Stanovanjski HUB) Skupni mesečni proračun za dva, stanje na računih ter pripomočki za nakup stanovanja in stanovanjski kredit. Teče v brskalniku: brez namestitve in brez strežnika. Prijava in skupni HUB sta neobvezna (Firebase).
 
 ## Orodja
 
-Na telefonu je meni spodaj kot v aplikacijah: Domov, Proračun, **+** (nov strošek ali skeniran račun za izbrano osebo), Stanje in Več (orodja za kredit, skupni HUB, nastavitve, odjava). HUB lahko dodaš na začetni zaslon (Safari: Deli > Dodaj na začetni zaslon); takrat se odpre brez vrstice brskalnika. Aplikacija na začetnem zaslonu ima na iPhonu svojo shrambo: prvič se v njej prijaviš znova in vpišeš obnovitveno kodo.
+Na telefonu je meni spodaj kot v aplikacijah: Domov, Proračun, **+** (nov strošek ali skeniran račun za izbrano osebo), Stanje in Več (orodja za kredit, skupni HUB, nastavitve, odjava). TheLoftly lahko dodaš na začetni zaslon (Safari: Deli > Dodaj na začetni zaslon); takrat se odpre brez vrstice brskalnika. Aplikacija na začetnem zaslonu ima na iPhonu svojo shrambo: prvič se v njej prijaviš znova in vpišeš obnovitveno kodo.
 
 V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za kredit so zbrana pod **Kredit**: skupina se odpre ob kliku, na strani orodja za kredit je odprta sama. Na domači strani so v eni kartici.
 
@@ -128,7 +128,7 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 | `sifra.js` | Šifriranje v brskalniku: obnovitvena koda, ključi HUB-ov, AES-GCM |
 | `cloud.js` | Prijava in shranjevanje v Firebase |
 | `firestore.rules` | Varnostna pravila za Cloud Firestore |
-| `favicon.svg` | Ikona v zavihku brskalnika |
+| `favicon.svg`, `favicon.ico` | Ikona v zavihku brskalnika (streha, L in okence podstrešja) |
 | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | Ikone za začetni zaslon telefona (iPhone, Android) |
 | `manifest.webmanifest` | Ime, ikone in barve, ko HUB dodaš na začetni zaslon |
 | `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
@@ -142,3 +142,5 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 - Ko se številke shranijo, jih oblak takoj vrne. HUB tega ne riše znova, polje, v katerem pišeš, pa ostane na istem mestu, tudi ko se kartica nad njim zviša. Prej je stran na telefonu ob vnosu skočila.
 - Gumb **Shrani v PDF** pripravi PDF v brskalniku in ga shrani med prenose. Potrebuje internetno povezavo, ker ob prvem kliku naloži knjižnici html2canvas in jsPDF (cdnjs.cloudflare.com).
 - Izračuni so informativni. Dejanske pogoje kredita vedno preveri pri banki.
+
+Notranje oznake (`stanovanjski-hub` v šifriranju in ključ shrambe v brskalniku) ostanejo enake kot pred preimenovanjem: z drugačnimi uporabniki ne bi več odprli svojih podatkov.

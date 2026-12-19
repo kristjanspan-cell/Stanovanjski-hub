@@ -1,4 +1,4 @@
-/* Izracuni za Stanovanjski HUB. Prenos formul iz Excel zvezkov (Stanovanje_in_kredit, stanje 4. 12. 2026).
+/* Izracuni za TheLoftly (prej Stanovanjski HUB). Prenos formul iz Excel zvezkov (Stanovanje_in_kredit, stanje 4. 12. 2026).
    Ciste funkcije: brez DOM. Testi: node hub/test_calc.js */
 (function (root) {
   "use strict";

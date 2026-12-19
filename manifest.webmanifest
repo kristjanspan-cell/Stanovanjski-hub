@@ -1,7 +1,7 @@
 {
-  "name": "Stanovanjski HUB",
-  "short_name": "HUB",
-  "description": "Mesečni proračun, stanje na računih in kredit za stanovanje.",
+  "name": "TheLoftly",
+  "short_name": "TheLoftly",
+  "description": "Skupni mesečni proračun, stanje na računih in kredit za vajin dom.",
   "lang": "sl",
   "start_url": "./",
   "scope": "./",
