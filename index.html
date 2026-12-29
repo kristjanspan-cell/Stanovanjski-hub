@@ -1289,7 +1289,8 @@ button.mz-chip{min-height:34px;padding:3px 12px;border:1px solid rgba(var(--fx),
 .mz-fakti b{font-family:var(--fig);font-stretch:88%;font-weight:700;font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink)}
 .mz-fakti span{font-size:13.5px;color:var(--mz-t2)}
 .mz-tile .pr-svg{max-height:none;margin-top:16px}
-.st-mini{display:block;margin-top:auto;padding-top:16px}
+.st-mini{margin-top:auto;padding-top:16px}
+.st-mini .st-svg{margin-top:8px}
 .mz-foot{max-width:1260px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:13.5px;color:var(--mz-t2)}
 
 /* prijava, nalaganje, povabilo, skupni HUB */
@@ -2603,28 +2604,32 @@ function stRes(r) {
     <div class="r"><span>Razlika</span><b>${eur(Math.abs(r.razpon))}</b></div></div></section>`;
   return k1 + k2 + k3 + `<section class="mz-card w3">${mzHead("trend", "Gibanje sredstev", `<span class="mz-chip sm">${r.vnosi.length} ${vpisov(r.vnosi.length)}</span>`)}${stTrend(r)}</section>` + stMeseci(r);
 }
-// črtni graf vsote po datumih (čas je enakomerno razporejen); najvišje in najnižje stanje vseh vpisov sta označena
-function stTrend(r) {
-  const V = r.vnosi;
+// črtni graf vsote po datumih (čas je enakomerno razporejen); najvišje in najnižje stanje sta označena; mini = zadnjih 12 vpisov (domača stran)
+function stTrend(r, mini) {
+  const V = mini ? r.vnosi.slice(-12) : r.vnosi;
   if (V.length < 2) return `<p class="mz-empty">Graf se pokaže po drugem vpisu.</p>`;
   let vNaj = V[0], vMin = V[0]; V.forEach((v) => { if (v.skupaj > vNaj.skupaj) vNaj = v; if (v.skupaj < vMin.skupaj) vMin = v; });
-  const ozek = prTelefon(), W = ozek ? 340 : 720, H = ozek ? 210 : 250, L = ozek ? 34 : 52, Rp = ozek ? 10 : 16, T = 20, B = 28, f1 = (x) => x.toFixed(1); // telefon: ožja risba, oznake ostanejo berljive
+  const ozek = prTelefon(), sir = window.innerWidth - (window.innerWidth > 900 ? 300 : 28), siroka = !mini || (sir > 640 && sir <= 980), // mini je širok samo na tablici (kartica čez vso širino)
+    W = mini && !siroka ? Math.max(250, Math.min(340, sir - 40)) : ozek ? 340 : 720, H = mini ? 200 : ozek ? 210 : 250, L = ozek || !siroka ? 34 : 52, Rp = ozek || !siroka ? 10 : 16, T = 20, B = 28, f1 = (x) => x.toFixed(1); // telefon: ožja risba, oznake ostanejo berljive
   const t = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), t0 = t(V[0].d), sp = Math.max(864e5, t(V[V.length - 1].d) - t0);
   const lo0 = vMin.skupaj, hi0 = vNaj.skupaj, raz = Math.max(1, hi0 - lo0);
-  const mag = Math.pow(10, Math.floor(Math.log10(raz / 4))), korak = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((k) => raz / k <= 5) || 10 * mag;
+  const mag = Math.pow(10, Math.floor(Math.log10(raz / 4))), korak = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((k) => raz / k <= (mini ? 3 : 5)) || 10 * mag;
   let lo = Math.floor(lo0 / korak) * korak, hi = Math.ceil(hi0 / korak) * korak; if (hi === lo) hi = lo + korak;
-  const x = (d) => L + ((t(d) - t0) / sp) * (W - L - Rp), y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B);
-  const k = (v) => (Math.abs(v) >= 1000 ? `${num(v / 1000, v % 1000 ? 1 : 0)}k` : num(v, 0));
+  const zadnji = V[V.length - 1], oznaci = (v) => !mini || v.id !== zadnji.id; // na domači strani je zadnje stanje že velika številka nad grafom
+  const pod = vMin.id !== vNaj.id && oznaci(vMin) && ((lo0 - lo) / (hi - lo)) * (H - T - B) < 22 ? 20 : 0; // prostor za oznako ▼, da ne pade na datume
+  const x = (d) => L + ((t(d) - t0) / sp) * (W - L - Rp), y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B - pod);
+  const k = (v) => (Math.abs(v) >= 1000 ? `${num(v / 1000, v % 1000 ? (v % 100 ? 2 : 1) : 0)}k` : num(v, 0));
   let mreza = "";
   for (let v = lo; v <= hi + korak / 2; v += korak) mreza += `<line x1="${L}" x2="${W - Rp}" y1="${f1(y(v))}" y2="${f1(y(v))}" stroke="var(--line)"/><text x="${L - 8}" y="${f1(y(v) + 4)}" text-anchor="end" class="st-ax">${k(v)}</text>`;
   const d0 = new Date(t0), mes = []; for (let m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); m.getTime() <= t0 + sp; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) mes.push(m);
-  const vsak = [1, 2, 3, 4, 6, 12].find((n) => mes.length / n <= (ozek ? 5 : 8)) || 12;
-  const os = mes.filter((m) => m.getUTCMonth() % vsak === 0).map((m) => { const xx = L + ((m.getTime() - t0) / sp) * (W - L - Rp); return `<line x1="${f1(xx)}" x2="${f1(xx)}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--line)"/><text x="${f1(xx)}" y="${H - 8}" text-anchor="middle" class="st-ax">${m.getUTCMonth() === 0 ? m.getUTCFullYear() : MESECI_K[m.getUTCMonth()]}</text>`; }).join("");
+  const vsak = [1, 2, 3, 4, 6, 12].find((n) => mes.length / n <= (mini && !siroka ? 6 : ozek ? 5 : 8)) || 12, naOsi = mes.filter((m) => m.getUTCMonth() % vsak === 0);
+  // kratko obdobje brez dveh oznak mesecev: na osi sta prvi in zadnji datum
+  const os = naOsi.length < 2 ? [[V[0], "start"], [V[V.length - 1], "end"]].map(([v, a]) => `<text x="${f1(x(v.d))}" y="${H - 8}" text-anchor="${a}" class="st-ax">${fmtD(v.d)}</text>`).join("") : naOsi.map((m) => { const xx = L + ((m.getTime() - t0) / sp) * (W - L - Rp); return `<line x1="${f1(xx)}" x2="${f1(xx)}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--line)"/><text x="${f1(xx)}" y="${H - 8}" text-anchor="middle" class="st-ax">${m.getUTCMonth() === 0 ? m.getUTCFullYear() : MESECI_K[m.getUTCMonth()]}</text>`; }).join("");
   const pot = V.map((v, i) => `${i ? "L" : "M"}${f1(x(v.d))} ${f1(y(v.skupaj))}`).join(" ");
-  const tocke = V.map((v) => `<circle cx="${f1(x(v.d))}" cy="${f1(y(v.skupaj))}" r="${ozek ? 2.6 : 3.2}" fill="var(--acc)" stroke="var(--soft)" stroke-width="1.5"><title>${fmtD(v.d)}: ${eur(v.skupaj)}</title></circle>`).join("");
+  const tocke = V.map((v) => `<circle cx="${f1(x(v.d))}" cy="${f1(y(v.skupaj))}" r="${ozek || mini ? 2.6 : 3.2}" fill="var(--acc)" stroke="var(--soft)" stroke-width="1.5"><title>${fmtD(v.d)}: ${eur(v.skupaj)}</title></circle>`).join("");
   const oznaka = (v, nad, txt) => `<circle cx="${f1(x(v.d))}" cy="${f1(y(v.skupaj))}" r="5.5" fill="none" stroke="var(--ink)" stroke-width="1.6"/><text x="${f1(Math.min(W - Rp - 34, Math.max(L + 36, x(v.d))))}" y="${f1(y(v.skupaj) + (nad ? -11 : 19))}" text-anchor="middle" class="st-lb">${txt} ${eur(v.skupaj)}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="st-svg" role="img" aria-label="Gibanje sredstev: od ${eur(V[0].skupaj)} (${fmtD(V[0].d)}) do ${eur(V[V.length - 1].skupaj)} (${fmtD(V[V.length - 1].d)}), najvišje ${eur(vNaj.skupaj)}, najnižje ${eur(vMin.skupaj)}">
-    ${mreza}${os}<path d="${pot} L${f1(x(V[V.length - 1].d))} ${H - B} L${f1(x(V[0].d))} ${H - B} Z" fill="var(--acc)" opacity=".1"/><path d="${pot}" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${tocke}${oznaka(vNaj, true, "▲")}${vMin.id !== vNaj.id ? oznaka(vMin, false, "▼") : ""}</svg>`;
+    ${mreza}${os}<path d="${pot} L${f1(x(V[V.length - 1].d))} ${H - B} L${f1(x(V[0].d))} ${H - B} Z" fill="var(--acc)" opacity=".1"/><path d="${pot}" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${tocke}${mini ? `<circle cx="${f1(x(zadnji.d))}" cy="${f1(y(zadnji.skupaj))}" r="4.5" fill="var(--acc)" stroke="var(--soft)" stroke-width="2"/>` : ""}${oznaci(vNaj) ? oznaka(vNaj, true, "▲") : ""}${vMin.id !== vNaj.id && oznaci(vMin) ? oznaka(vMin, false, "▼") : ""}</svg>`;
 }
 // po mesecih kot v Excelu, a v širino: stolpci so meseci, vrstice leta, rast in indeks proti istemu mesecu leto prej
 function stMeseci(r) {
@@ -4399,13 +4404,10 @@ function stanjeTile() {
     : `<p class="mz-sub">Še ni vpisov. Vpiši prvo stanje ali prilepi vrstice iz svojega Excela.</p>`;
   return `<section class="mz-card mz-tile st-tile">${mzHead("lock", mzPov("stanje", "Stanje na računih"), `<span class="mz-chip sm">vidiš samo ti</span>`)}${body}</section>`;
 }
-// majhen potek zadnjih 12 vpisov (brez osi; številke so v orodju)
+// potek zadnjih 12 vpisov: isti graf kot v orodju, manjši, z zneski in meseci na oseh
 function stMini(r) {
-  const V = r.vnosi.slice(-12); if (V.length < 3) return "";
-  const sir = window.innerWidth - (window.innerWidth > 900 ? 300 : 28), W = sir > 640 && sir <= 980 ? 720 : 320, H = W > 320 ? 110 : 84, a = Math.min( // tablica: kartica čez vso širino
-    ...V.map((x) => x.skupaj)), b = Math.max(...V.map((x) => x.skupaj)), t = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), t0 = t(V[0].d), sp = Math.max(864e5, t(V[V.length - 1].d) - t0);
-  const x = (d) => 5 + ((t(d) - t0) / sp) * (W - 10), y = (q) => (b === a ? H / 2 : 8 + ((b - q) / (b - a)) * (H - 16)), pot = V.map((q, i) => `${i ? "L" : "M"}${x(q.d).toFixed(1)} ${y(q.skupaj).toFixed(1)}`).join(" "), z = V[V.length - 1];
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="st-mini" role="img" aria-label="Zadnjih ${V.length} ${vpisov(V.length)}: od ${eur(V[0].skupaj)} do ${eur(z.skupaj)}"><path d="${pot} L${x(z.d).toFixed(1)} ${H} L${x(V[0].d).toFixed(1)} ${H} Z" fill="var(--acc)" opacity=".1"/><path d="${pot}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(z.d).toFixed(1)}" cy="${y(z.skupaj).toFixed(1)}" r="4" fill="var(--acc)" stroke="var(--soft)" stroke-width="2"/></svg>`;
+  const n = Math.min(12, r.vnosi.length); if (n < 3) return "";
+  return `<div class="st-mini"><div class="mz-cap">${n < 5 ? "Zadnji" : "Zadnjih"} ${n} ${vpisov(n)}</div>${stTrend(r, true)}</div>`;
 }
 // vsa orodja za kredit v eni kartici: odplačevanje z glavno številko, ostala kot vrstice z izidom desno
 function kreditKartica() {
