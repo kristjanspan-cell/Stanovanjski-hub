@@ -93,6 +93,8 @@ Vrednosti v `firebase-config.js` niso skrivnost: vsak brskalnik jih mora prebrat
 - Številke se šifrirajo v brskalniku (AES-GCM, vgrajeni WebCrypto), preden gredo v Firebase. V Firestore so samo nečitljivi nizi `e1.…`.
 - Ob prvi prijavi vsak uporabnik dobi **obnovitveno kodo** (24 znakov, npr. `ABCD-EFGH-…`). Iz nje nastane osebni ključ, s katerim so šifrirani stanje na računih in ključi HUB-ov. Koda ostane v tem brskalniku in je v **Nastavitvah**. Na novi napravi jo uporabnik vpiše enkrat.
 - **Brez kode šifriranih številk ne more obnoviti nihče**, tudi skrbnik strani ne. Uporabnik brez kode lahko začne znova s praznim HUB-om (**Nimam kode**).
+- **Zamenjava kode** (Nastavitve, **Zamenjaj kodo**): nova koda se najprej pokaže, da jo shraniš, in velja šele po potrditvi. Številke ostanejo iste. Preveritev kode, ključi HUB-ov in stanje na računih se zamenjajo v eni transakciji: če zapis ne uspe, velja dosedanja koda. Druge naprave nato zahtevajo novo kodo, drugim članom HUB-a pa se nič ne spremeni.
+- Ob zamenjavi kode ostane ključ HUB-a isti. Kdor je imel hkrati staro kodo in dostop do tvojega računa, je ta ključ že lahko videl, zato v tem primeru zamenjaj tudi geslo računa.
 - Vsak HUB ima svoj ključ. Člani ga dobijo v povezavi za povabilo za znakom `#`, ki ga brskalnik ne pošlje nobenemu strežniku. Član, ki se je pridružil še pred šifriranjem, dobi ključ s **povezavo s ključem** (Skupni HUB).
 - Obstoječi nešifrirani HUB-i in stanje na računih se zašifrirajo ob prvem odprtju z novo različico. Ko je HUB šifriran, pravila ne dovolijo več nešifriranih zapisov, zato starejša različica strani iz predpomnilnika ne more pisati čez šifrirane številke.
 - Skrbnik strani v Firebase še vedno vidi: e-naslove in imena iz prijave, imena članov HUB-a, kdo je v katerem HUB-u in kdaj so se številke spremenile. Številk ne vidi.
@@ -135,7 +137,7 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 | `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
 | `test_proracun.js` | Testi mesečnega proračuna, uvoza iz Google Sheeta, združevanja kategorij in branja računa (`node test_proracun.js`) |
 | `test_stanje.js` | Testi stanja na računih in uvoza iz Excela (`node test_stanje.js`) |
-| `test_sifra.js` | Testi šifriranja in obnovitvene kode (`node test_sifra.js`) |
+| `test_sifra.js` | Testi šifriranja, obnovitvene kode in njene zamenjave (`node test_sifra.js`) |
 
 ## Omejitve
 

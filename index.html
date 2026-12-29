@@ -725,6 +725,10 @@ button.link{min-height:32px;padding:0;border:0;background:none;color:var(--acc);
 .members li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .members small{color:var(--mute);font-weight:600;font-size:12.5px;margin-left:8px}
 .inv{display:flex;gap:8px}
+.koda-p{position:relative;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px}
+.koda-p b{flex:1 1 200px;font:600 17px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.04em;-webkit-user-select:all;user-select:all}
+.koda-p span{white-space:nowrap}
+.koda-p input[type=text]{position:absolute;left:0;bottom:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .inv input[type=text]{flex:1;padding-right:10px;font-weight:500;font-size:14px;background:var(--soft);border-color:var(--line)}
 
 /* ODPLAČEVANJE KREDITA
@@ -1780,12 +1784,12 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 <body>
 <div class="acctbar" id="acctbar" hidden><div class="wrap" id="acct"></div></div>
 <div class="band"><div class="wrap" id="app"><h1>TheLoftly</h1><p class="lead">Nalagam izračune …</p></div></div>
-<script src="defaults.js?v=22"></script>
-<script src="calc.js?v=22"></script>
-<script src="racun.js?v=22"></script>
-<script src="firebase-config.js?v=22"></script>
-<script src="sifra.js?v=22"></script>
-<script src="cloud.js?v=22"></script>
+<script src="defaults.js?v=23"></script>
+<script src="calc.js?v=23"></script>
+<script src="racun.js?v=23"></script>
+<script src="firebase-config.js?v=23"></script>
+<script src="sifra.js?v=23"></script>
+<script src="cloud.js?v=23"></script>
 <script>
 {
 const C = window.Calc, DEF = window.HUB_DEFAULTS, app = document.getElementById("app");
@@ -1884,9 +1888,38 @@ const GOST = "hub-gost", POV = "hub-povabilo";
    kU = osebni ključ iz obnovitvene kode (v tem brskalniku je shranjena koda), sync.kljuc = ključ odprtega HUB-a.
    Brez pravega ključa HUB ostane zaklenjen: nič se ne riše iz privzetih številk in nič se ne zapiše v oblak. */
 const Sf = window.HubSifra, KODA = "hub-koda:", KPOV = "hub-kljuc-povezava";
+/* zamenjava kode: KODA_NOVA = koda, ki se pravkar uveljavlja (če se stran zapre sredi zapisa, se ob odprtju ve, katera velja),
+   KODA_PREJ = prejšnja koda: z njo odpremo le zapis, ki ga je še s staro kodo shranila druga naprava, in ga takoj prešifriramo. */
+const KODA_NOVA = "hub-koda-nova:", KODA_PREJ = "hub-koda-prej:";
+let kPrej = null, kodaMenjaj = "", kodaMenjajSt = "", kodaMenjajMsg = "", menjava = null, profUnsub = null;
+let kljucVrsta = Promise.resolve(), kljucCaka = 0;
+// vse, kar se šifrira z osebnim ključem, se zapisuje eno za drugim: med zamenjavo kode noben zapis ne gre v oblak s starim ključem
+const sKljucem = (f) => { kljucCaka++; const r = kljucVrsta.then(f); kljucVrsta = r.then(() => {}, () => {}).then(() => { kljucCaka--; }); return r; };
 let kU = null, kodaZdaj = "", kodaCaka = false, kodaNova = false, kodaMsg = "", kodaPrikazi = false;
-const kodaIzBrskalnika = (uid) => { try { return localStorage.getItem(KODA + uid) || ""; } catch (e) { return ""; } };
 const kodaVBrskalnik = (uid, k) => { try { localStorage.setItem(KODA + uid, k); } catch (e) {} };
+const kodaIz = (k) => { try { return Sf.normaliziraj(localStorage.getItem(k) || ""); } catch (e) { return ""; } };
+// koda iz tega brskalnika, ki odpre profil (kc): shranjena ali tista iz prekinjene zamenjave; null, če nobena
+async function najdiKodo(uid, kc) {
+  for (const s of [kodaIz(KODA + uid), kodaIz(KODA_NOVA + uid)]) if (s) { const k = await Sf.kljucIzKode(s); if (await Sf.kodaPrava(k, kc)) return { koda: Sf.lepaKoda(s), k }; }
+  return null;
+}
+// veljavna koda gre v brskalnik; dosedanja ostane kot prejšnja
+async function sprejmiKodo(uid, koda, k) {
+  const s = Sf.normaliziraj(koda), prej = kodaIz(KODA + uid);
+  try {
+    if (prej && prej !== s) localStorage.setItem(KODA_PREJ + uid, Sf.lepaKoda(prej));
+    localStorage.setItem(KODA + uid, Sf.lepaKoda(s));
+    if (kodaIz(KODA_NOVA + uid) === s) localStorage.removeItem(KODA_NOVA + uid);
+  } catch (e) {}
+  if (!user || user.uid !== uid) return;
+  kU = k; kodaZdaj = Sf.lepaKoda(s); await naloziPrejsnjo(uid);
+}
+async function naloziPrejsnjo(uid) { const s = kodaIz(KODA_PREJ + uid); kPrej = s && s !== Sf.normaliziraj(kodaZdaj) ? await Sf.kljucIzKode(s) : null; }
+// zapis z osebnim ključem; star = odprla ga je šele prejšnja koda (treba ga je prešifrirati)
+async function odpriOsebno(z) {
+  try { return { t: await Sf.odsifriraj(kU, z), star: false }; }
+  catch (e) { if (!kPrej) throw e; return { t: await Sf.odsifriraj(kPrej, z), star: true }; }
+}
 try { gost = localStorage.getItem(GOST) === "1"; } catch (e) {}
 const imeOd = (u) => (u && (u.ime || imeNovega || (u.email || "").split("@")[0])) || "";
 const clanov = (n) => (n === 1 ? "član" : n === 2 ? "člana" : n <= 4 ? "člani" : "članov");
@@ -1964,7 +1997,7 @@ function ustaviSpremljanje() {
 function kljucZa(id) {
   const z = prof && prof.ks && prof.ks[id];
   if (!z || !kU) return Promise.resolve(null);
-  return Sf.odsifriraj(kU, z).then((raw) => Sf.kljucHuba(raw).then((k) => ({ k, raw }))).catch(() => null);
+  return odpriOsebno(z).then(({ t: raw, star }) => Sf.kljucHuba(raw).then((k) => { if (star) shraniKljucHuba(id, raw).catch(() => {}); return { k, raw }; })).catch(() => null);
 }
 // posnetek iz oblaka -> nešifrirana polja d in o (kot prej); brez pravega ključa zaklep in nič
 async function odpriDoc(st, doc) {
@@ -2125,6 +2158,7 @@ async function obUporabniku(u) {
   if (!u) {
     const bil = !!user; user = null; prof = null; vabiloCaka = null; ustaviSpremljanje(); zUstavi();
     kU = null; kodaZdaj = ""; kodaCaka = false; kodaNova = false; kodaMsg = ""; kodaPrikazi = false;
+    kPrej = null; kodaMenjaj = ""; kodaMenjajSt = ""; kodaMenjajMsg = ""; ustaviProfil();
     if (!bil && gost && !povabilo()) { risiRacun(); return; } // gost že dela v HUB-u: ne rišemo znova
     S = gostovoStanje(); if (bil) { loginMode = "prijava"; loginMsg = ""; } route(); return;
   }
@@ -2138,8 +2172,9 @@ async function obUporabniku(u) {
     } else if (!prof.kc && await prvaKoda(u)) { // račun iz različice brez šifriranja: nova koda, številke se zašifrirajo ob odprtju
     } else { // obstoječ račun: koda iz tega brskalnika ali vpis kode
       if (!prof.kc) prof = await cloud.profil(u.uid); // kodo je medtem ustvaril drug zavihek ali naprava
-      const koda = kodaIzBrskalnika(u.uid), k = Sf.normaliziraj(koda) ? await Sf.kljucIzKode(koda) : null;
-      if (k && (await Sf.kodaPrava(k, prof.kc))) { kU = k; kodaZdaj = Sf.lepaKoda(koda); }
+      const n = await najdiKodo(u.uid, prof.kc);
+      if (user !== u) return;
+      if (n) await sprejmiKodo(u.uid, n.koda, n.k);
       else { if (user === u) { kodaCaka = true; kodaMsg = ""; route(); } return; }
     }
     if (user !== u) return;
@@ -2166,6 +2201,9 @@ async function novHub(u, f) {
 }
 // osebni ključ je znan: zasebno stanje, ključi iz povezav, nato HUB
 async function poKljucu(u) {
+  await naloziPrejsnjo(u.uid);
+  if (user !== u) return;
+  spremljajProfil(u);
   zZacni(u.uid); // stanje na računih: zasebni zapis tega uporabnika
   await uporabiKljucPovezave(false);
   if (user !== u) return;
@@ -2174,11 +2212,11 @@ async function poKljucu(u) {
   else if (p) { vabiloCaka = p; vabiloMsg = ""; route(); return; }
   odpriProstor(prof.space);
 }
-async function shraniKljucHuba(sid, raw) {
+const shraniKljucHuba = (sid, raw) => sKljucem(async () => {
   if (!Sf.jeKljucHuba(raw) || !kU || !user) return;
   const z = await Sf.sifriraj(kU, raw);
   await cloud.shraniKljuc(user.uid, sid, z); prof.ks = { ...(prof.ks || {}), [sid]: z };
-}
+});
 async function brisiKljucHuba(sid) {
   if (!prof.ks || !prof.ks[sid]) return;
   try { await cloud.brisiKljuc(user.uid, sid); const ks = { ...prof.ks }; delete ks[sid]; prof.ks = ks; } catch (e) {}
@@ -2195,11 +2233,78 @@ async function vpisiKodo(vnos) {
   const s = Sf.normaliziraj(vnos), u = user;
   if (!s) { kodaMsg = "Koda ima 24 znakov (6 skupin po 4). Preveri, ali si jo prepisal v celoti."; route(); return; }
   const k = await Sf.kljucIzKode(s);
+  if (!(await Sf.kodaPrava(k, prof.kc))) { try { const p = await cloud.profilZares(u.uid); if (p && p.kc && user === u) prof = p; } catch (e) {} } // koda je bila lahko medtem zamenjana
+  if (user !== u) return;
   if (!(await Sf.kodaPrava(k, prof.kc))) { kodaMsg = "Ta koda ne odpre tvojih številk. Preveri jo in poskusi znova."; route(); return; }
   if (user !== u) return;
-  kU = k; kodaZdaj = Sf.lepaKoda(s); kodaVBrskalnik(u.uid, kodaZdaj); kodaCaka = false; kodaMsg = "";
+  await sprejmiKodo(u.uid, s, k); kodaCaka = false; kodaMsg = "";
   obvestilo = "Koda je prava. Številke so odklenjene na tej napravi.";
   try { await poKljucu(u); } catch (e) { cloudNapaka = "Povezava z oblakom ni uspela" + (e && e.code ? ` (${e.code})` : "") + "."; route(); }
+}
+/* zamenjava obnovitvene kode (Nastavitve): nova koda se najprej pokaže, velja šele po potrditvi.
+   V oblaku se preveritev, ključi HUB-ov in stanje na računih zamenjajo v eni transakciji; ob napaki velja stara koda. */
+function menjajNastavi(st, msg) { kodaMenjajSt = st; kodaMenjajMsg = msg || ""; if (cur === "nastavitve") risiZnova(); }
+async function zamenjajKodo() {
+  const u = user, nova = kodaMenjaj, star = kU;
+  if (!u || !cloud || !star || !nova || menjava) return;
+  if (navigator.onLine === false) { menjajNastavi("", "Ni internetne povezave. Koda ni zamenjana, velja dosedanja."); return; }
+  let konec; menjava = new Promise((r) => { konec = r; });
+  menjajNastavi("dela", "Zamenjujem kodo … Ne zapiraj strani.");
+  let st = "", msg = "";
+  try {
+    if (kljucCaka) { // zadnji vpisi morajo biti prej shranjeni
+      const t = await Promise.race([kljucVrsta.then(() => 0), new Promise((r) => setTimeout(() => r(1), 10000))]);
+      if (t) throw Object.assign(new Error("caka"), { code: "caka" });
+    }
+    await sKljucem(async () => {
+      if (user !== u) throw Object.assign(new Error("odjava"), { code: "odjava" });
+      const k = await Sf.kljucIzKode(nova); let r;
+      try { localStorage.setItem(KODA_NOVA + u.uid, nova); } catch (e) {}
+      try { r = await cloud.menjajKodo(u.uid, (p, z) => Sf.prezavij(star, k, p, z, p ? [p.space, p.own] : [])); }
+      catch (e) { // odgovor se je lahko izgubil po zapisu: kaj velja, pove strežnik
+        let p; try { p = await cloud.profilZares(u.uid); } catch (e2) { throw Object.assign(new Error("neznano"), { code: "neznano" }); }
+        if (!p || !p.kc || !(await Sf.kodaPrava(k, p.kc))) throw e;
+        r = p;
+      }
+      if (user === u) prof = { ...prof, kc: r.kc, ks: r.ks };
+      await sprejmiKodo(u.uid, nova, k);
+    });
+    kodaMenjaj = ""; kodaPrikazi = false;
+    msg = "✔ Koda je zamenjana. Dosedanja ne velja več. Na drugih napravah vpiši novo.";
+  } catch (e) {
+    const c = (e && e.code) || "";
+    if (c === "neznano") { st = "neznano"; msg = "Povezava se je prekinila, zato še ni znano, katera koda velja. Shrani obe in osveži stran, ko bo povezava delala."; }
+    else msg = "Koda ni zamenjana, velja dosedanja. " + (c === "caka" ? "Zadnje spremembe se še shranjujejo. Poskusi čez trenutek."
+      : c === "druga-koda" ? "Medtem je bila zamenjana na drugi napravi. Osveži stran."
+      : c === "zaklenjeno" ? "Dela šifriranih podatkov s to kodo ni mogoče odpreti, zato zamenjava ne bi bila varna."
+      : `Zapis v oblak ni uspel${c ? ` (${c})` : ""}. Poskusi znova.`);
+  }
+  menjava = null; konec();
+  if (user === u) menjajNastavi(st, msg);
+}
+// profil spremljamo, da naprava s staro kodo takoj izve za zamenjavo in ne shranjuje več s starim ključem
+function ustaviProfil() { if (profUnsub) { try { profUnsub(); } catch (e) {} profUnsub = null; } }
+function spremljajProfil(u) {
+  ustaviProfil(); let vrsta = Promise.resolve();
+  profUnsub = cloud.spremljajProfil(u.uid, (d) => { vrsta = vrsta.then(async () => {
+    if (menjava) await menjava;
+    const velja = () => user === u && prof && kU;
+    if (!velja() || !d || !d.kc || d.kc === prof.kc) return;
+    const p = await cloud.profilZares(u.uid); // posnetek je lahko starejši od naše zamenjave
+    if (!velja() || !p || !p.kc || p.kc === prof.kc) return;
+    if (await Sf.kodaPrava(kU, p.kc)) { prof = { ...prof, kc: p.kc, ks: p.ks || {} }; return; }
+    const n = await najdiKodo(u.uid, p.kc);
+    if (!velja()) return;
+    kodaMenjaj = ""; kodaMenjajSt = ""; kodaMenjajMsg = ""; kodaPrikazi = false; prof = { ...prof, kc: p.kc, ks: p.ks || {} };
+    if (n) { // zamenjal jo je drug zavihek istega brskalnika
+      await sprejmiKodo(u.uid, n.koda, n.k); if (user !== u) return;
+      zZacni(u.uid); if (sync.zaklep && sync.sid) odpriProstor(sync.sid); else if (cur === "nastavitve") risiZnova();
+      return;
+    }
+    kU = null; kPrej = null; kodaZdaj = ""; kodaNova = false; kodaCaka = true;
+    kodaMsg = "Obnovitvena koda je bila zamenjana na drugi napravi. Vpiši novo.";
+    ustaviProfil(); ustaviSpremljanje(); zUstavi(); route();
+  }).catch(() => {}); }, () => {});
 }
 // brez kode: nov prazen HUB in nova koda; stare šifrirane številke ostanejo neberljive
 async function zacniZnova() {
@@ -2284,12 +2389,14 @@ function kodaView() {
   <div class="row" style="margin-top:12px"><button data-odjava="1">Odjava</button></div>
   </div>`;
 }
+// koda v celoti: na ozkem telefonu se prelomi med skupinami (v vnosnem polju je bil konec odrezan); skrito polje je za kopiranje
+const kodaPolje = (k, id, glavni) => `<div class="koda-p"><b>${esc(k).split("-").map((x, i, a) => `<span>${x}${i < a.length - 1 ? "-" : ""}</span>`).join("<wbr>")}</b><input type="text" readonly tabindex="-1" aria-hidden="true" value="${esc(k)}" id="${id}"><button${glavni ? ' class="primary"' : ""} data-kopiraj="${id}">Kopiraj</button></div>`;
 // nova obnovitvena koda: pokaže se enkrat, ob prvi prijavi
 function novaKodaView() {
   app.innerHTML = `<div class="login"><h1>Shrani obnovitveno <span class="hub">kodo</span></h1>
   <p class="lead">Tvoje številke so šifrirane v tem brskalniku. Ključ imaš samo ti, zato jih skrbnik strani ne vidi.</p>
   <div class="lbox">
-    <div class="inv"><input type="text" readonly value="${esc(kodaZdaj)}" id="kodalink" aria-label="Obnovitvena koda" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em"><button class="primary" data-kopiraj="kodalink">Kopiraj</button></div>
+    ${kodaPolje(kodaZdaj, "kodalink", true)}
     <p class="note">Kodo boš potreboval na novi napravi ali v drugem brskalniku. Shrani jo v upravitelja gesel ali si jo zapiši. <b>Brez kode tvojih številk ne more obnoviti nihče</b>, tudi skrbnik strani ne.</p>
     <div class="row"><button data-koda-prenesi="1">Prenesi kot datoteko</button><button class="primary" data-koda-ok="1">Kodo sem shranil</button></div>
     <p class="note">Kodo najdeš tudi v Nastavitvah.</p>
@@ -2303,9 +2410,9 @@ function zaklepView() {
   <p class="note">Prosi drugega člana, naj v Skupni HUB kopira <b>povezavo s ključem</b> in ti jo pošlje. Ko jo odpreš, se HUB odklene.</p>
   <div class="row">${svoj ? `<button class="primary" data-v-svoj-hub="1">Odpri moj HUB</button>` : ""}<button data-odjava="1">Odjava</button></div></div>`;
 }
-function prenesiKodo() {
-  const t = `TheLoftly: obnovitvena koda\n\n${kodaZdaj}\n\nRačun: ${(user && user.email) || ""}\nS kodo odkleneš svoje šifrirane številke na novi napravi. Ne deli je z nikomer.\n`;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = "theloftly-obnovitvena-koda.txt";
+function prenesiKodo(nova) {
+  const t = `TheLoftly: obnovitvena koda\n\n${nova || kodaZdaj}\n\nRačun: ${(user && user.email) || ""}\nS kodo odkleneš svoje šifrirane številke na novi napravi. Ne deli je z nikomer.\n`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = nova ? "theloftly-nova-obnovitvena-koda.txt" : "theloftly-obnovitvena-koda.txt";
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function vabiloView() {
@@ -2369,8 +2476,13 @@ function nastavitveView() {
   </section>
   ${cloudOn && user && kodaZdaj ? `<section class="mz-card w3">${mzHead("lock", "Šifriranje in obnovitvena koda")}
     <p class="mz-sub">Številke so šifrirane v tem brskalniku. Ključ imaš samo ti (in člani tvojega HUB-a), zato jih skrbnik strani ne vidi; vidi le e-naslov in ime. Na novi napravi jih odkleneš z obnovitveno kodo.</p>
-    ${kodaPrikazi ? `<div class="inv"><input type="text" readonly value="${esc(kodaZdaj)}" id="kodalink" aria-label="Obnovitvena koda" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em"><button data-kopiraj="kodalink">Kopiraj</button></div>` : ""}
-    <div class="row" style="margin-top:10px"><button data-koda-pokazi="1">${kodaPrikazi ? "Skrij kodo" : "Pokaži obnovitveno kodo"}</button>${kodaPrikazi ? `<button data-koda-prenesi="1">Prenesi kot datoteko</button>` : ""}</div>
+    ${kodaPrikazi ? `${kodaPolje(kodaZdaj, "kodalink")}` : ""}
+    <div class="row" style="margin-top:10px"><button data-koda-pokazi="1">${kodaPrikazi ? "Skrij kodo" : "Pokaži obnovitveno kodo"}</button>${kodaPrikazi ? `<button data-koda-prenesi="1">Prenesi kot datoteko</button>` : ""}${kodaMenjaj ? "" : `<button data-koda-menjaj="1">Zamenjaj kodo</button>`}</div>
+    ${kodaMenjaj ? `<div id="koda-menjava" style="margin-top:16px"><p class="mz-sub"><b>Nova koda.</b> Shrani jo v upravitelja gesel ali si jo zapiši. Dokler zamenjave ne potrdiš, velja dosedanja.</p>
+    ${kodaPolje(kodaMenjaj, "kodanova")}
+    <div class="row" style="margin-top:10px"><button data-koda-prenesi="nova">Prenesi kot datoteko</button>${kodaMenjajSt === "neznano" ? `<button class="primary" data-koda-osvezi="1">Osveži stran</button>` : `<button data-koda-menjaj="0"${kodaMenjajSt ? " disabled" : ""}>Prekliči</button><button class="primary" data-koda-menjaj="2"${kodaMenjajSt ? " disabled" : ""}>Nova koda je shranjena, zamenjaj</button>`}</div>
+    <p class="mz-note">Tvoje številke ostanejo. Druge naprave bodo zahtevale novo kodo. Drugim članom HUB-a se nič ne spremeni.</p></div>` : ""}
+    <p class="mz-sub" id="koda-msg" role="status" style="margin-top:10px">${esc(kodaMenjajMsg)}</p>
     <p class="mz-note">Brez kode šifriranih številk ne more obnoviti nihče. Ne deli je z nikomer.</p>
   </section>` : ""}</div>` });
 }
@@ -2415,14 +2527,16 @@ function zZacni(uid) {
   let vrsta = Promise.resolve();
   zSt.unsub = cloud.zasebno(uid, (d) => { vrsta = vrsta.then(async () => { // posnetke dešifriramo v vrstnem redu
     if (zSt.uid !== uid) return;
+    if (menjava) await menjava; // med zamenjavo kode počakamo na nov ključ
+    if (zSt.uid !== uid) return;
     let j = "", star = false;
     if (d && typeof d.x === "string") {
-      try { j = await Sf.odsifriraj(kU, d.x); }
+      try { const o = await odpriOsebno(d.x); j = o.t; star = o.star; }
       catch (e) { if (zSt.uid === uid) { zSt.zaklenjeno = true; zSt.napaka = "Stanja na računih ni bilo mogoče odšifrirati."; zSt.nalozeno = true; if (cur === "stanje" || cur === "domov") risiZnova(); } return; }
     } else if (d && typeof d.j === "string") { j = d.j; star = true; } // starejši nešifriran zapis
     if (zSt.uid !== uid) return;
     zNaPodatke(j);
-    if (star && j) { try { zSt.zadnji = j; await cloud.shraniZasebno(uid, await Sf.sifriraj(kU, j)); } catch (e) {} } // zašifriramo ga
+    if (star && j && !zSt.caka) { try { zSt.zadnji = j; await sKljucem(async () => { if (zSt.uid === uid && kU) await cloud.shraniZasebno(uid, await Sf.sifriraj(kU, j)); }); } catch (e) {} } // zašifriramo ga (z veljavno kodo)
   }).catch(() => {}); }, (e) => {
     if (zSt.uid !== uid) return;
     zSt.napaka = e && e.code === "permission-denied" ? "pravila" : "Povezava ni uspela" + (e && e.code ? ` (${e.code})` : "") + ".";
@@ -2450,7 +2564,8 @@ function zShrani() {
     if (!cloudOn) { try { localStorage.setItem(ZKEY, j); setSave("Shranjeno v tem brskalniku."); } catch (e) { setSave("Ni shranjeno."); } return; }
     if (!user || !cloud || !kU || zSt.uid !== user.uid || !zSt.nalozeno || zSt.zaklenjeno) return;
     zSt.zadnji = j; setSave("Shranjujem …");
-    try { await cloud.shraniZasebno(user.uid, await Sf.sifriraj(kU, j)); setSave("Shranjeno v tvoj račun, šifrirano. Vidiš samo ti."); }
+    const uid = user.uid;
+    try { await sKljucem(async () => { if (!kU || zSt.uid !== uid) throw Object.assign(new Error("zaklenjeno"), { code: "zaklenjeno" }); await cloud.shraniZasebno(uid, await Sf.sifriraj(kU, j)); }); setSave("Shranjeno v tvoj račun, šifrirano. Vidiš samo ti."); }
     catch (e) { setSave(e && e.code === "permission-denied" ? "Ni shranjeno: v Firebase objavi nova pravila iz firestore.rules." : "Ni shranjeno v oblak" + (e && e.code ? ` (${e.code})` : "") + ". Poskusim ob naslednji spremembi."); }
   }, 500);
 }
@@ -2686,7 +2801,11 @@ function racunKlik(b) {
     cloud.google().catch((e) => { const t = napakaPrijave(e); const el = document.getElementById("lmsg"); loginMsg = t; if (el) { el.textContent = t; el.classList.remove("ok"); } }).finally(() => { b.disabled = false; }); return true; }
   if (d.mode) { const em = (document.getElementById("l-email") || {}).value || ""; loginMode = d.mode; loginMsg = ""; loginOk = false; loginView(); const e2 = document.getElementById("l-email"); if (e2) { e2.value = em; e2.focus(); } return true; }
   if (d.kodaOk) { kodaNova = false; route(); return true; }
-  if (d.kodaPrenesi) { prenesiKodo(); return true; }
+  if (d.kodaPrenesi) { prenesiKodo(d.kodaPrenesi === "nova" ? kodaMenjaj : ""); return true; }
+  if (d.kodaMenjaj) { if (menjava) return true;
+    if (d.kodaMenjaj === "2") { zamenjajKodo(); return true; }
+    kodaMenjaj = d.kodaMenjaj === "1" ? Sf.novaKoda() : ""; menjajNastavi("", ""); return true; }
+  if (d.kodaOsvezi) { location.reload(); return true; }
   if (d.kodaZnova) { if (!d.sure) { d.sure = "1"; b.textContent = "Res začnem znova? Klikni še enkrat"; return true; } b.disabled = true; zacniZnova(); return true; }
   if (d.kodaPokazi) { kodaPrikazi = !kodaPrikazi; risiZnova(); return true; }
   if (d.vSvojHub) { odpriProstor(prof.own); prof.space = prof.own; cloud.nastaviProfil(user.uid, prof).catch(() => {}); return true; }

@@ -69,6 +69,28 @@
   const preveritev = (kljuc) => sifriraj(kljuc, PREVERI);
   const kodaPrava = (kljuc, kc) => odsifriraj(kljuc, kc).then((t) => t === PREVERI, () => false);
 
-  const api = { novaKoda, normaliziraj, lepaKoda, kljucIzKode, novKljucHuba, jeKljucHuba, kljucHuba, jeSifrirano, sifriraj, odsifriraj, preveritev, kodaPrava };
+  // zamenjava kode: ključe HUB-ov in zasebno stanje prešifrira s starega na nov osebni ključ; nič ne zapiše.
+  // p = profil { kc, ks }, z = zasebni zapis ali null, nujni = HUB-i, ki se morajo odkleniti. Vrne { kc, ks, x } ali vrže napako.
+  const napaka = (code) => Object.assign(new Error(code), { code });
+  async function prezavij(star, nov, p, z, nujni) {
+    if (!p || !p.kc || !(await kodaPrava(star, p.kc))) throw napaka("druga-koda"); // kodo je medtem zamenjala druga naprava
+    const zavij = async (t) => { const c = await sifriraj(nov, t); if ((await odsifriraj(nov, c)) !== t) throw napaka("preverjanje"); return c; };
+    const ks = {}; let x = null;
+    for (const [id, v] of Object.entries(p.ks || {})) {
+      let raw;
+      try { raw = await odsifriraj(star, v); }
+      catch (e) { if ((nujni || []).includes(id)) throw napaka("zaklenjeno"); ks[id] = v; continue; } // ključ, ki ga že prej ni bilo mogoče odpreti, ostane, kot je
+      ks[id] = await zavij(raw);
+    }
+    if (z && typeof z.x === "string") {
+      let j; try { j = await odsifriraj(star, z.x); } catch (e) { throw napaka("zaklenjeno"); }
+      x = await zavij(j);
+    } else if (z && typeof z.j === "string") x = await zavij(z.j); // starejši nešifriran zapis
+    const kc = await preveritev(nov);
+    if (!(await kodaPrava(nov, kc))) throw napaka("preverjanje");
+    return { kc, ks, x };
+  }
+
+  const api = { novaKoda, normaliziraj, lepaKoda, kljucIzKode, novKljucHuba, jeKljucHuba, kljucHuba, jeSifrirano, sifriraj, odsifriraj, preveritev, kodaPrava, prezavij };
   if (typeof module === "object" && module.exports) module.exports = api; else root.HubSifra = api;
 })(typeof window !== "undefined" ? window : globalThis);

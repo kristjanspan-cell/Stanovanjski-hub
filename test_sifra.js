@@ -47,6 +47,25 @@ const vrze = async (p) => { try { await p; return false; } catch (e) { return tr
   ok(await vrze(S.odsifriraj(await S.kljucHuba(S.novKljucHuba()), polje)), "drug HUB ne prebere");
   ok(await vrze(S.kljucHuba("x".repeat(42))), "prekratek ključ HUB-a vrže napako");
 
+  // zamenjava obnovitvene kode: vse se prešifrira na novo kodo ali pa vrže napako
+  const kod = async (p) => { try { await p; return ""; } catch (e) { return e.code || "brez kode"; } };
+  const kN = await S.kljucIzKode(S.novaKoda()), raw2 = S.novKljucHuba(), stanje = JSON.stringify({ vnosi: [1, 2], ime: "čšž" });
+  const p = { space: "s1", own: "s1", kc, ks: { s1: await S.sifriraj(kU, raw), s2: await S.sifriraj(kU, raw2) } }, z = { x: await S.sifriraj(kU, stanje) };
+  const kopija = JSON.stringify([p, z]), n = await S.prezavij(kU, kN, p, z, ["s1"]);
+  ok((await S.kodaPrava(kN, n.kc)) && !(await S.kodaPrava(kU, n.kc)), "velja nova koda, stara ne več");
+  ok((await S.odsifriraj(kN, n.ks.s1)) === raw && (await S.odsifriraj(kN, n.ks.s2)) === raw2, "ključi HUB-ov so isti");
+  ok((await vrze(S.odsifriraj(kU, n.ks.s1))) && (await vrze(S.odsifriraj(kU, n.x))), "stara koda ne odpre ničesar novega");
+  ok((await S.odsifriraj(kN, n.x)) === stanje, "stanje na računih je isto");
+  ok(JSON.stringify([p, z]) === kopija, "vhodni zapisi se ne spremenijo");
+  ok((await S.prezavij(kU, kN, p, null, [])).x === null, "brez zasebnega zapisa se ta ne ustvari");
+  ok((await S.odsifriraj(kN, (await S.prezavij(kU, kN, p, { j: stanje }, [])).x)) === stanje, "starejši nešifriran zapis se zašifrira");
+  ok((await kod(S.prezavij(kDrug, kN, p, z, []))) === "druga-koda", "napačna dosedanja koda ne zamenja ničesar");
+  ok((await kod(S.prezavij(kU, kN, null, z, []))) === "druga-koda", "brez profila ni zamenjave");
+  ok((await kod(S.prezavij(kU, kN, p, { x: await S.sifriraj(kDrug, stanje) }, []))) === "zaklenjeno", "neberljivo stanje ustavi zamenjavo");
+  const tuj = { ...p, ks: { ...p.ks, s2: await S.sifriraj(kDrug, raw2) } };
+  ok((await kod(S.prezavij(kU, kN, tuj, z, ["s2"]))) === "zaklenjeno", "neberljiv ključ odprtega HUB-a ustavi zamenjavo");
+  ok((await S.prezavij(kU, kN, tuj, z, ["s1"])).ks.s2 === tuj.ks.s2, "že prej neberljiv ključ drugega HUB-a ostane, kot je");
+
   console.log(napak ? `${napak} napak` : "Vsi testi šifriranja so uspeli.");
   process.exit(napak ? 1 : 0);
 })();

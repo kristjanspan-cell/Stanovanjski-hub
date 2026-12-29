@@ -40,6 +40,17 @@
           tx.update(profil(uid), { kc, ks: {}, t: Date.now() });
           return true;
         }),
+        // profil naravnost s strežnika (ne iz predpomnilnika): po prekinjeni zamenjavi kode pove, katera koda velja
+        profilZares: async (uid) => { const s = await fs.getDocFromServer(profil(uid)); return s.exists() ? s.data() : null; },
+        spremljajProfil: (uid, naPodatke, naNapako) => fs.onSnapshot(profil(uid), (s) => naPodatke(s.exists() ? s.data() : null), naNapako),
+        // zamenjava obnovitvene kode: preveritev, ključi HUB-ov in zasebno stanje v eni transakciji (zapiše se vse ali nič)
+        menjajKodo: (uid, gradi) => fs.runTransaction(db, async (tx) => {
+          const zr = fs.doc(db, "zasebno", uid), p = await tx.get(profil(uid)), z = await tx.get(zr);
+          const n = await gradi(p.exists() ? p.data() : null, z.exists() ? z.data() : null);
+          tx.update(profil(uid), { kc: n.kc, ks: n.ks, t: Date.now() });
+          if (n.x !== null) tx.set(zr, { x: n.x, t: Date.now() });
+          return n;
+        }),
         // ključ enega HUB-a (zavit z osebnim ključem); ostali ključi v profilu ostanejo
         shraniKljuc: (uid, sid, zavit) => fs.updateDoc(profil(uid), { ["ks." + sid]: zavit, t: Date.now() }),
         brisiKljuc: (uid, sid) => fs.updateDoc(profil(uid), { ["ks." + sid]: fs.deleteField(), t: Date.now() }),
