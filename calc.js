@@ -525,54 +525,127 @@
     g.forEach(([prva, ...ostale]) => (n += zdruziKategorije(v, ostale, prva)));
     return { skupin: g.length, stroskov: n };
   }
-  // racun s kamere. vrstice iz OCR: [{ t: "ZA PLAČILO EUR 23,45", h: visina vrstice, w: [{ t: "23,45", h: visina besede }] }]
+  // racun s kamere. besede iz OCR z mestom na sliki: [{ t, x0, y0, x1, y1, c: zanesljivost 0-100 }] (racun.js)
+  // ali ze sestavljene vrstice [{ t: "ZA PLAČILO EUR 23,45", h: visina, w: [{ t, h }] }].
   // zgodovina = [{ o: opis, k: id kategorije }] (dosedanji stroski), kategorije = [{ id, ime }]
-  // Vrne { znesek, kandidati, opis, k }: znesek je najvecja (najvisja) stevilka na racunu, prednost imajo vrstice SKUPAJ / ZA PLAČILO;
-  // gotovina, vracilo, DDV, popusti in datumi ne stejejo. Opis in kategorija iz dosedanjih stroskov, sicer iz znanih trgovin.
+  // Vrne { znesek, zanesljivo, kandidati, opis, k, vrstic, mesto }. Znesek: vrstica SKUPAJ / ZA PLAČILO / ZNESEK (tudi z napako OCR) ali vrstica pod njo,
+  // vecji tisk in ujemanje z ostalim racunom (placilna vrstica, gotovina - vracilo, osnova + DDV, vsota artiklov).
+  // Brez dokazov je znesek prazen, stevilke so v kandidatih: prazno je bolje kot napacno. Trgovec: samo z vrha racuna, sicer prazno.
   const brezStresic = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-  const RAC_KW = /SKUPAJ|ZA PLACILO|ZA PLACATI|ZNESEK|TOTAL|SUMA|KARTICA|PLACILO/;
-  const RAC_NE = /GOTOVINA|PREJETO|VRACILO|DDV|OSNOVA|STOPNJA|POPUST|PRIHRAN|TOCK|BON\b|\d\s?%/;
-  const TRGOVCI = [["Lidl", /\bLIDL\b/, "trg"], ["Hofer", /\bHOFER\b/, "trg"], ["Interspar", /\bINTERSPAR\b/, "trg"], ["Spar", /\bSPAR\b/, "trg"], ["Mercator", /\bMERCATOR\b/, "trg"],
-    ["Tuš", /\bTUS\b|ENGROTUS/, "trg"], ["Eurospin", /\bEUROSPIN\b/, "trg"], ["Jager", /\bJAGER\b/, "trg"], ["Kaufland", /\bKAUFLAND\b/, "trg"], ["dm", /DROGERIE/, "trg"], ["Müller", /\bMULLER\b/, "trg"],
-    ["Petrol", /\bPETROL\b/, "gas"], ["OMV", /\bOMV\b/, "gas"], ["MOL", /\bMOL\b/, "gas"], ["Shell", /\bSHELL\b/, "gas"],
-    ["Elektro", /\bELEKTRO\b/, "bil"], ["Telekom", /\bTELEKOM\b/, "bil"], ["Telemach", /\bTELEMACH\b/, "bil"], ["Komunala", /\bKOMUNAL/, "bil"], ["Energetika", /\bENERGETIKA\b/, "bil"]];
-  const SKUPINE = { trg: ["trgovina", "hrana", "zivila", "market", "nakupi", "groceries"], gas: ["gas", "gorivo", "bencin", "nafta"], bil: ["bills", "racuni", "poloznice"] };
-  function racunIzOcr(vrstice, zgodovina, kategorije) {
-    const V = (vrstice || []).filter((x) => x && typeof x.t === "string");
-    const vis = [].concat(...V.map((x) => (x.w && x.w.length ? x.w.map((w) => +w.h || 0) : [+x.h || 0]))).filter((h) => h > 0).sort((a, b) => a - b);
-    const hMed = vis.length ? vis[Math.floor(vis.length / 2)] : 1;
-    const kand = [];
-    V.forEach((x, li) => {
-      const T = brezStresic(x.t);
-      if (RAC_NE.test(T)) return;
-      const t = x.t.replace(/\b\d{1,2}\s?[./-]\s?\d{1,2}\s?[./-]\s?\d{2,4}\b/g, " ").replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, " "); // datumi in ure niso zneski
-      const re = /(^|[^\d.,\-−])(\d{1,3}(?:\.\d{3})+|\d{1,5})\s?[.,]\s?(\d{2})(?!\d)/g; let m;
-      const hw = x.w && x.w.length ? Math.max(0, ...x.w.filter((w) => /\d/.test(w.t || "")).map((w) => +w.h || 0)) : 0;
-      while ((m = re.exec(t))) {
-        const z = +(m[2].replace(/\./g, "") + "." + m[3]);
-        if (z > 0 && z < 100000) kand.push({ z, h: hw || +x.h || hMed, kw: RAC_KW.test(T), li });
-      }
-    });
-    if (!kand.length) return { znesek: null, kandidati: [], ...racunOpis(V, zgodovina, kategorije) };
-    const mx = Math.max(...kand.map((c) => c.z));
-    kand.forEach((c) => (c.s = Math.min(3, c.h / (hMed || 1)) + (c.kw ? 0.5 : 0) + (c.z === mx ? 0.3 : 0)));
-    kand.sort((a, b) => b.s - a.s || b.z - a.z);
-    const kandidati = [...new Set(kand.map((c) => c.z))];
-    return { znesek: kandidati[0], kandidati: kandidati.slice(1, 5), ...racunOpis(V, zgodovina, kategorije) };
+  // razdalja med besedama (koliko crk je OCR zamenjal), najvec 3
+  function razdalja(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 3;
+    let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+    return Math.min(3, p[b.length]);
   }
-  // trgovec in kategorija: najprej opis dosedanjega stroska, ki je na racunu (najdaljsi), nato znana trgovina
+  const RAC_CRKE = { 0: "O", 1: "I", 3: "E", 4: "A", 5: "S", 6: "G", 8: "B", "|": "I", "!": "I" };
+  const racBesede = (t) => brezStresic(t).replace(/[0134568|!]/g, (c, i, s) => (/[A-Z]/.test(s[i - 1] || "") || /[A-Z]/.test(s[i + 1] || "") ? RAC_CRKE[c] : c)).split(/[^A-Z]+/).filter(Boolean);
+  const imaBesedo = (B, seznam) => B.some((b) => seznam.some((k) => b === k || (k.length >= 5 && b.length >= 4 && razdalja(b, k) <= (k.length >= 8 ? 2 : 1)) || (k.length >= 6 && b.length > k.length && b.startsWith(k))));
+  const RK = {
+    skupaj: ["SKUPAJ", "SKUPNO", "TOTAL", "TOTALE", "SUMA", "UKUPNO", "SUMME", "GESAMT"], znesek: ["ZNESEK", "PLACILO", "PLACATI", "PLACILA", "IZNOS"],
+    placano: ["KARTICA", "KARTICO", "VISA", "MASTERCARD", "MAESTRO", "MASTER", "PLACANO", "FLIK", "VALU", "DINERS", "AMERICAN", "ACTIVA", "PRODAJA"], gotovina: ["GOTOVINA", "GOTOVINO", "PREJETO", "GOTOV"], vracilo: ["VRACILO", "VRNJENO", "VRNITEV", "VRNITI", "DROBIZ", "POVRAT"],
+    ne: ["BREZ", "OSNOVA", "POPUST", "POPUSTA", "POPUSTI", "POPUSTOV", "PRIHRANEK", "PRIHRANILI", "PRIHRANKA", "VMESNI", "VMESNA", "MEDVSOTA", "DELNI", "TOCKE", "TOCK", "PIKE", "PIK", "ARTIKLOV", "IZDELKOV", "KOSOV", "LIMIT", "STANJE", "BON", "KUPON", "KAVCIJA", "NAPITNINA"],
+  };
+  // stevilke z dvema decimalkama v vrstici; datumi, ure, kolicine (kg, l, kos) in odstotki niso zneski
+  function racZneski(t) {
+    const s = String(t || "").replace(/\d{1,2}\s?\.\s?\d{1,2}\s?\.\s?(?:20)?\d{2}(?!\d)|\d{1,2}[/-]\d{1,2}[/-](?:20)?\d{2}(?!\d)|20\d{2}-\d{2}-\d{2}|\d{1,2}:\d{2}(?::\d{2})?/g, " # ");
+    const out = [], re = /(^|[^\d.,A-Za-z])([-−–]\s?)?((?:[\dO]{1,3}(?:[. ][\dO]{3})+)|[\dOIl|S]{1,5})\s?[.,]\s?([\dO]{2})(?![\dO])(\s?(?:kg|kos|gr|g|dag|ml|dl|cl|lit|l|m|cm|x|%|\/)(?![A-Za-z]))?/gi; let m;
+    const st = (x) => x.replace(/O/gi, "0").replace(/[Il|]/gi, "1").replace(/S/gi, "5");
+    while ((m = re.exec(s))) { re.lastIndex = Math.max(m.index + 1, re.lastIndex - (m[5] ? m[5].length : 0)); if (!/\d/.test(m[3] + m[4]) || m[5]) continue;
+      const z = +(st(m[3]).replace(/[. ]/g, "") + "." + st(m[4])); if (z > 0 && z < 100000) out.push({ z: m[2] || /[-−–]\s?$/.test(m[1]) ? -z : z, i: m.index }); }
+    return out;
+  }
+  // besede -> vrstice po visini na sliki (OCR stolpec z zneski pogosto vrne posebej)
+  function racVrstice(B) {
+    const Bs = B.filter((b) => b && b.t && b.y1 > b.y0 && !(b.c < 12 && !/\d/.test(b.t))).map((b) => ({ ...b, m: (b.y0 + b.y1) / 2, h: b.y1 - b.y0 })), hs = Bs.filter((b) => /[A-Za-z0-9]{2}/.test(b.t)).map((b) => b.h).sort((a, b) => a - b), hMed = hs[hs.length >> 1] || 1, V = [];
+    Bs.filter((b) => b.h < hMed * 5).sort((a, b) => a.m - b.m).forEach((b) => { let naj = null, nd = Infinity;
+      for (const v of V.slice(-4)) { const d = Math.abs(v.m - b.m); if (d < nd && d < Math.max(hMed * 0.55, Math.min(v.h, b.h) * 0.5)) { nd = d; naj = v; } }
+      if (naj) { naj.w.push(b); naj.m = naj.w.reduce((s, x) => s + x.m, 0) / naj.w.length; naj.h = Math.max(naj.h, b.h); } else V.push({ w: [b], m: b.m, h: b.h }); });
+    return V.sort((a, b) => a.m - b.m).map((v) => { v.w.sort((a, b) => a.x0 - b.x0); return { t: v.w.map((x) => x.t).join(" "), w: v.w, y0: Math.min(...v.w.map((x) => x.y0)), y1: Math.max(...v.w.map((x) => x.y1)) }; });
+  }
+  const sred = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+  function racunIzOcr(vhod, zgodovina, kategorije) {
+    const V = ((vhod || []).some((x) => x && isFinite(x.y0) && !x.w) ? racVrstice(vhod) : (vhod || []).filter((x) => x && typeof x.t === "string").map((x) => ({ ...x, w: x.w || [] }))).map((v) => {
+      const B = racBesede(v.t), zn = racZneski(v.t), st = v.w.filter((w) => /\d/.test(w.t) && +w.h), z = (k) => imaBesedo(B, RK[k]);
+      const skupaj = z("skupaj"), znesek = z("znesek"), ne = z("ne"), ddv = B.includes("DDV") || B.includes("PDV"), zddv = /\b[ZS]\s*[DP]DV|VKLJ\w*\s*[DP]DV|[DP]DV\s*VKLJ/.test(brezStresic(v.t));
+      return { ...v, B, zn, h: st.length ? Math.max(...st.map((w) => +w.h)) : +v.h || 0, skupaj, znesek, ne, ddv: ddv && !zddv, placano: z("placano"), gotovina: z("gotovina"), vracilo: z("vracilo"),
+        kljuc: (skupaj || znesek) && !ne && !(ddv && !zddv) };
+    });
+    const opisK = racunOpis(V, zgodovina, kategorije), prazno = { znesek: null, zanesljivo: false, trdno: false, tocke: [], kandidati: [], ...opisK, vrstic: V.length, mesto: null };
+    const hMed = sred([].concat(...V.map((v) => (v.w.length ? v.w.filter((w) => /[A-Za-z0-9]{2}/.test(w.t)).map((w) => +w.h) : [v.h]))).filter((h) => h > 0)) || 1;
+    const K = new Map(), dodaj = (z, tock, v, dokaz) => { const k = z.toFixed(2); if (!(z > 0)) return; const c = K.get(k) || { z, s: 0, kljuc: 0, dok: new Set(), h: 0, v: null, n: 0 }; c.s += tock; if (dokaz) c.dok.add(dokaz); if (v && (!c.v || v.h > c.h * 1.12)) { c.v = v; } if (v) c.h = Math.max(c.h, v.h); K.set(k, c); return c; };
+    // vsaka stevilka: velikost tiska in ponovitve
+    V.forEach((v) => { if (v.ne || v.gotovina || v.vracilo || (v.ddv && !v.kljuc)) return; v.zn.filter((q) => q.z > 0).forEach((q) => { const c = dodaj(q.z, 0, v); c.n++; }); });
+    // vrstica s kljucno besedo; ce v njej ni stevilke, prva vrstica pod njo, ki je skoraj sama stevilka
+    V.forEach((v, i) => { if (!v.kljuc) return;
+      let q = v.zn.filter((x) => x.z > 0).slice(-1)[0], u = v, t = (v.skupaj || (v.znesek && v.B.length > 1) ? 4 : 3) - (v.placano ? 1.5 : 0);
+      if (!q && V[i + 1] && !V[i + 1].ne && !V[i + 1].gotovina && !V[i + 1].vracilo && V[i + 1].B.filter((b) => b.length > 3).length === 0) { u = V[i + 1]; q = u.zn.filter((x) => x.z > 0).slice(-1)[0]; t -= 0.5; }
+      if (q) { const c = dodaj(q.z, 0, u); c.kljuc = Math.max(c.kljuc, t); if (!c.vk || u.h > c.vk.h) c.vk = u; } });
+    // placilna vrstica, gotovina - vracilo, osnova + DDV = skupaj, vsota artiklov
+    V.forEach((v) => { if (v.placano && !v.ne) v.zn.filter((q) => q.z > 0).slice(-1).forEach((q) => dodaj(q.z, 0, null, "placilo")); });
+    const got = V.filter((v) => v.gotovina).map((v) => v.zn.map((q) => q.z).pop()).filter((z) => z > 0), vrn = V.filter((v) => v.vracilo).map((v) => v.zn.map((q) => Math.abs(q.z)).pop()).filter((z) => z >= 0);
+    const enak = (a, b) => Math.abs(a - b) < 0.006, dokazi = (z, ime) => { const c = [...K.values()].find((x) => enak(x.z, z)); if (c) c.dok.add(ime); };
+    got.forEach((g) => { if (vrn.length) vrn.forEach((r) => dokazi(g - r, "gotovina")); else dokazi(g, "gotovina"); });
+    V.forEach((v) => { const a = v.zn.map((q) => q.z); for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) for (let k = 0; k < a.length; k++) if (k !== i && k !== j && a[i] > 0 && a[j] > 0 && enak(a[i] + a[j], a[k])) dokazi(a[k], "ddv"); });
+    const osn = V.filter((v) => v.ddv || v.B.includes("OSNOVA") || v.B.includes("OSNOVICA")).flatMap((v) => v.zn.map((q) => q.z)); osn.forEach((a, i) => osn.slice(i + 1).forEach((b) => dokazi(a + b, "ddv")));
+    { let vs = 0, n = 0; for (const v of V) { if (v.kljuc && n) { const q = v.zn.slice(-1)[0]; if (q && enak(vs, q.z)) dokazi(q.z, "artikli"); break; } if (v.ne && !v.zn.some((q) => q.z < 0)) continue; const q = v.zn.slice(-1)[0]; if (q) { vs += q.z; n++; } } }
+    const kand = [...K.values()]; if (!kand.length) return prazno;
+    const mx = Math.max(...kand.map((c) => c.z)), skoraj = (a, b) => { const x = a.toFixed(2), y = b.toFixed(2); return x.length === y.length && [...x].filter((q, i) => q !== y[i]).length === 1; };
+    let dvom = false; // ena stevka razlike med vrstico s skupnim zneskom in ostalim racunom: OCR se je nekje zmotil
+    kand.filter((c) => c.kljuc).forEach((c) => kand.forEach((d) => { if (d === c || d.kljuc || !skoraj(c.z, d.z)) return; const mc = c.dok.size + c.n - 1, md = d.dok.size + d.n; if (md > mc) { d.kljuc = c.kljuc; d.vk = c.vk; d.h = Math.max(d.h, c.h); c.kljuc = 1; dvom = true; } else if (d.dok.size) dvom = true; }));
+    kand.forEach((c) => { c.vel = c.h / hMed; c.s += c.kljuc + Math.min(2, Math.max(0, (c.vel - 1.08) * 3)) + c.dok.size * 1.5 + Math.min(1.5, (c.n - 1) * 0.75) + (c.z === mx ? 0.3 : 0); });
+    kand.sort((a, b) => b.s - a.s || b.z - a.z);
+    const [a, b] = kand, prednost = a.s - (b ? b.s : 0), velik = a.vel >= 1.2 && kand.every((c) => c === a || c.vel < a.vel * 0.9);
+    // zanesljivo: kljucna beseda in isti znesek se kje na racunu (ali se izide racun); ocitno najvecja stevilka na racunu zadosca za predlog, ne za zanesljivost
+    const predlog = a.kljuc >= 2.5 || velik || a.dok.size >= 2, zanesljivo = !dvom && a.kljuc >= 2.5 && prednost >= 1 && (a.dok.size >= 1 || a.n >= 2), trdno = zanesljivo && a.dok.size >= 1 && a.n >= 2;
+    const m = (a.vk || a.v), W = m && m.w.filter((w) => isFinite(w.x0));
+    return { znesek: predlog ? a.z : null, zanesljivo, trdno, tocke: kand.slice(0, 6).map((c) => [c.z, c.s]), kandidati: kand.slice(predlog ? 1 : 0).filter((c) => c.z !== a.z || !predlog).slice(0, 5).map((c) => c.z), ...opisK, vrstic: V.length,
+      mesto: predlog && W && W.length ? { x0: Math.min(...W.map((w) => w.x0)), y0: Math.min(...W.map((w) => w.y0)), x1: Math.max(...W.map((w) => w.x1)), y1: Math.max(...W.map((w) => w.y1)) } : null };
+  }
+  // dve neodvisni branji iste slike: znesek je zanesljiv samo, ce se ujemata; sicer obvelja tisti z vec dokazi, drugi je prvi med kandidati
+  function zdruziBranji(a, b) {
+    const opis = b.gotovost > a.gotovost ? b : a, vs = new Map(); [a, b].forEach((r) => r.tocke.forEach(([z, t]) => vs.set(z, (vs.get(z) || 0) + t)));
+    const enaka = a.znesek !== null && a.znesek === b.znesek, z = enaka ? a.znesek : [a.znesek, b.znesek].filter((x) => x !== null).sort((x, y) => vs.get(y) - vs.get(x))[0], znesek = z === undefined ? null : z;
+    const ost = [...vs.entries()].sort((x, y) => y[1] - x[1]).map(([x]) => x).filter((x) => x !== znesek), drugi = [a.znesek, b.znesek].filter((x) => x !== null && x !== znesek);
+    return { znesek, zanesljivo: enaka && (a.zanesljivo || b.zanesljivo), kandidati: [...new Set([...drugi, ...ost])].slice(0, 5), opis: opis.opis, k: opis.k, vrstic: Math.max(a.vrstic, b.vrstic), izA: znesek === a.znesek, mesto: znesek === null ? null : znesek === a.znesek ? a.mesto : b.mesto };
+  }
+  // trgovec z vrha racuna: znan opis iz dosedanjih stroskov, znana trgovina, sicer vrstica z imenom podjetja ali najvecji napis. Naslov, davcna in datum niso ime.
+  const TRGOVCI = [["Lidl", "LIDL", "trg"], ["Hofer", "HOFER", "trg"], ["Interspar", "INTERSPAR", "trg"], ["Spar", "SPAR", "trg"], ["Mercator", "MERCATOR", "trg"], ["Tuš", "ENGROTUS", "trg"], ["Tuš", "TUS", "trg"], ["Eurospin", "EUROSPIN", "trg"], ["Jager", "JAGER", "trg"], ["Kaufland", "KAUFLAND", "trg"],
+    ["dm", "DROGERIE", "trg"], ["Müller", "MULLER", "trg"], ["Petrol", "PETROL", "gas"], ["OMV", "OMV", "gas"], ["MOL", "MOL", "gas"], ["Shell", "SHELL", "gas"], ["Elektro", "ELEKTRO", "bil"], ["Telekom", "TELEKOM", "bil"], ["Telemach", "TELEMACH", "bil"], ["Komunala", "KOMUNALA", "bil"], ["Komunala", "KOMUNALNO", "bil"], ["Energetika", "ENERGETIKA", "bil"],
+    ["Konzum", "KONZUM", "trg"], ["Leclerc", "LECLERC", "trg"], ["Merkur", "MERKUR", ""], ["Ikea", "IKEA", ""], ["Bauhaus", "BAUHAUS", ""], ["OBI", "OBI", ""], ["Jysk", "JYSK", ""], ["Pepco", "PEPCO", ""], ["Decathlon", "DECATHLON", ""], ["Hervis", "HERVIS", ""], ["Intersport", "INTERSPORT", ""]];
+  const SKUPINE = { trg: ["trgovina", "hrana", "zivila", "market", "nakupi", "groceries"], gas: ["gas", "gorivo", "bencin", "nafta"], bil: ["bills", "racuni", "poloznice"] };
+  const NI_IME = /\b(ULICA|UL|CESTA|C|TRG|POT|NASELJE|DAVCNA|DAVCNI|DDV|ID|TEL|TELEFON|WWW|HTTP|RACUN|RACUNA|ST|DATUM|URA|BLAGAJNA|BLAGAJNIK|NATAKAR|MIZA|IZVOD|KOPIJA|DOBRODOSLI|POZDRAVLJENI|MATICNA|TRR|IBAN|POS|PE|EUR|NAROCILO|STRANKA|KUPEC|HVALA|OBISK|BANKA|NLB|NKBM|SKB|TERMINAL|TID|MID|PRODAJNO|POTRDILO|POGLAVJE|STRAN)\b|\b[1-9]\d{3}\b|\bWWW|\.SI\b|\.COM\b|@/;
+  const PODJETJE = /\s*[,.]?\s*\b(D\s?[.,]?\s?[O0]\s?[.,]?\s?[O0]|D\s?[.,]\s?D|S\s?[.,]\s?P|K\s?[.,]\s?D|D\s?[.,]\s?N\s?[.,]\s?O|Z\s?[.,]\s?O\s?[.,]\s?O)\b\.?.*$/;
+  function lepoIme(s) {
+    const t = String(s).replace(/^[^A-Za-zÀ-ž0-9]+|[^A-Za-zÀ-ž0-9)!]+$/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+    return t !== t.toUpperCase() || t.length <= 4 ? t : t.toLowerCase().split(" ").map((w, i) => (i && /^(pri|na|v|za|in|pod|ob|nad|s|z|k|h|do|iz|od)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+  }
+  // najpogostejsa kategorija dosedanjih stroskov z istim opisom (velike in male crke ter presledki ne stejejo), sicer ""
+  function kategorijaZaOpis(zgodovina, kategorije, opis) {
+    const kl = katKljuc(opis), n = {}; if (!kl) return "";
+    (zgodovina || []).forEach((x) => { if (x && x.k && katKljuc(x.o) === kl && (kategorije || []).some((k) => k.id === x.k)) n[x.k] = (n[x.k] || 0) + 1; });
+    return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "";
+  }
   function racunOpis(V, zgodovina, kategorije) {
-    const T = " " + brezStresic(V.map((x) => x.t).join(" ")).replace(/[^A-Z0-9]+/g, " ") + " ", K = kategorije || [], ima = (id) => K.some((k) => k.id === id);
-    const najK = (opis) => { const n = {}; (zgodovina || []).forEach((x) => { if (x && x.k && ima(x.k) && katKljuc(x.o) === katKljuc(opis)) n[x.k] = (n[x.k] || 0) + 1; });
-      const s = Object.keys(n).sort((a, b) => n[b] - n[a]); return s[0] || ""; };
+    const K = kategorije || [], ima = (id) => K.some((k) => k.id === id);
+    const najK = (opis) => kategorijaZaOpis(zgodovina, K, opis);
+    // vrh racuna: do prvega artikla ali vsote, najvec 8 vrstic
+    let k = V.findIndex((v) => racZneski(v.t).length); if (k < 0) k = V.length;
+    const vrh = V.slice(0, Math.min(8, k)).filter((v) => /[A-Za-zÀ-ž]{2}/.test(v.t));
+    const T = " " + vrh.map((v) => brezStresic(v.t)).join(" ").replace(/[^A-Z0-9]+/g, " ") + " ", B = racBesede(T);
     let opis = "";
-    (zgodovina || []).forEach((x) => { const o = String((x && x.o) || "").trim(), b = brezStresic(o).replace(/[^A-Z0-9]+/g, " ").trim();
-      if (b.length >= 3 && T.includes(" " + b + " ") && o.length > opis.length) opis = o; });
-    if (opis) return { opis, k: najK(opis) };
-    const tr = TRGOVCI.find(([, re]) => re.test(T));
-    if (!tr) return { opis: "", k: "" };
-    const k = najK(tr[0]) || ((K.find((c) => SKUPINE[tr[2]].includes(brezStresic(c.ime).toLowerCase().trim())) || {}).id || "");
-    return { opis: tr[0], k };
+    (zgodovina || []).forEach((x) => { const o = String((x && x.o) || "").trim(), b = brezStresic(o).replace(/[^A-Z0-9]+/g, " ").trim(); if (b.length >= 3 && T.includes(" " + b + " ") && o.length > opis.length) opis = o; });
+    if (opis) return { opis, k: najK(opis), gotovost: 3 };
+    const tr = TRGOVCI.find(([, r]) => B.includes(r)) || TRGOVCI.find(([, r]) => r.length >= 5 && B.some((b) => razdalja(b, r) <= 1));
+    if (tr) return { opis: tr[0], k: najK(tr[0]) || ((K.find((c) => (SKUPINE[tr[2]] || []).includes(brezStresic(c.ime).toLowerCase().trim())) || {}).id || ""), gotovost: 2 };
+    const visine = V.flatMap((v) => (v.w || []).map((w) => +w.h)).filter((h) => h > 0), hMed = sred(visine) || 1;
+    const kand = vrh.slice(0, 5).map((v, i) => { const D = brezStresic(v.t), podj = PODJETJE.test(D), w = (v.w || []).filter((x) => /[A-Za-zÀ-ž]{2}/.test(x.t)), c = w.length && w.every((x) => isFinite(x.c)) ? sred(w.map((x) => x.c)) : null, h = w.length ? sred(w.map((x) => +x.h)) / hMed : 1;
+      let ime = v.t; if (podj) ime = v.t.slice(0, D.search(PODJETJE)); const crke = (ime.match(/[A-Za-zÀ-ž]/g) || []).length;
+      if (crke < 3 || crke < ime.replace(/\s/g, "").length * 0.75 || NI_IME.test(D) || (!podj && /\d/.test(ime)) || (c !== null && c < 70)) return null;
+      return { ime, c, s: (podj ? (/\bS\s?[.,]\s?P\b/.test(D) ? 1.35 : 2) : 0) + Math.min(2, Math.max(0, (h - 1.1) * 4)) + (i === 0 ? 1.1 : 0) + (i === 0 && ime === ime.toUpperCase() ? 0.3 : 0) }; /* vrhnji napis pred imenom podjetja ali lastnika pod njim */ }).filter(Boolean).sort((a, b) => b.s - a.s);
+    if (!kand.length || kand[0].s < 1.3) return { opis: "", k: "", gotovost: 0 }; // ni ocitno ime: raje prazno
+    opis = lepoIme(kand[0].ime); return { opis, k: najK(opis), gotovost: 0.5 + (kand[0].c === null ? 0 : kand[0].c / 200) };
   }
   // znesek, kot ga kopira Google Sheet: "$1,234.56", "1.234,56 €", "18,3", "-5"
   function znesekIz(s) {
@@ -739,7 +812,7 @@
     return { racuni, vnosi, napaka: "" };
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);
