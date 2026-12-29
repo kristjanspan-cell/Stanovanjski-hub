@@ -86,5 +86,11 @@ ok(u3.racuni.map((x) => x.ime).join() === "A,B", "stolpec Skupaj ni račun");
 ok(C.uvozStanja("2026\t1\t2").napaka === "glava", "brez glave");
 ok(C.uvozStanja("Datum\tA\nnapis\t5").napaka === "vrstice", "brez vrstic z datumom");
 
+// deleži: celi odstotki se vedno seštejejo v 100
+ok(C.odstotki([11716, 3956, 1133]).join() === "70,23,7", "70 + 24 + 7 ni 101: " + C.odstotki([11716, 3956, 1133]));
+ok(C.odstotki([1, 1, 1]).join() === "34,33,33" && C.odstotki([5]).join() === "100" && C.odstotki([0, 3]).join() === "0,100", "tretjine, en del, prazen del");
+ok(C.odstotki([]) === null && C.odstotki([0, 0]) === null && C.odstotki([5, -1]) === null, "brez vsote ali z negativnim zneskom: brez deležev");
+for (let i = 0; i < 500; i++) { const v = Array.from({ length: 1 + (i % 8) }, (_, j) => ((i * 7919 + j * 104729) % 9973) + 0.37), o = C.odstotki(v), vs = v.reduce((a, b) => a + b, 0); if (o.reduce((a, b) => a + b, 0) !== 100 || o.some((x, j) => Math.abs(x - (v[j] / vs) * 100) >= 1)) { ok(false, "vsota 100, odmik pod 1: " + v); break; } }
+
 console.log(napak ? `${napak} NAPAK` : "ALL OK (stanje)");
 process.exitCode = napak ? 1 : 0;

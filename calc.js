@@ -812,7 +812,16 @@
     return { racuni, vnosi, napaka: "" };
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
+  // celi odstotki, ki se seštejejo v 100 (največji ostanki dobijo manjkajoče točke); null, če je vsota 0 ali je kateri znesek negativen
+  function odstotki(zneski) {
+    const v = zneski.map((x) => +x || 0), vs = v.reduce((a, b) => a + b, 0);
+    if (!(vs > 0) || v.some((x) => x < 0)) return null;
+    const t = v.map((x) => (x / vs) * 100), o = t.map((x) => Math.floor(x + 1e-9)); let manjka = 100 - o.reduce((a, b) => a + b, 0);
+    t.map((x, i) => [x - o[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([, i]) => { if (manjka > 0) { o[i]++; manjka--; } });
+    return o;
+  }
+
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, odstotki, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);
