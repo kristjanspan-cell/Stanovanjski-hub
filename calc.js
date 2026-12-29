@@ -734,6 +734,17 @@
   // z = { vrste: [{ id, ime }], racuni: [{ id, ime, vrsta }], vnosi: [{ id, d: "LLLL-MM-DD", z: { <id računa>: znesek } }] }
   const PRIVZETE_VRSTE = [{ id: "pri", ime: "Prihranki" }, { id: "del", ime: "Delnice" }, { id: "kri", ime: "Kripto" }];
   const c2 = (x) => Math.round((+x || 0) * 100) / 100;
+  // stolpci po mesecih: zadnje stanje v mesecu, največ 12 mesecev do meseca »danes« (ali zadnjega vpisa); mesec brez vpisa prevzame prejšnje stanje (nov = false)
+  function stanjeMeseci(vnosi, danes) {
+    if (!vnosi.length) return [];
+    const prvi = vnosi[0].d.slice(0, 7), zad = vnosi[vnosi.length - 1].d.slice(0, 7), kon = zad > danes ? zad : danes, out = [];
+    for (let i = 11; i >= 0; i--) {
+      const m = mesecPremik(kon, -i); if (m < prvi) continue;
+      const v = vnosi.filter((x) => x.d.slice(0, 7) <= m).pop();
+      out.push({ m, d: v.d, po: v.po, skupaj: v.skupaj, nov: v.d.slice(0, 7) === m });
+    }
+    return out;
+  }
   // leto: najvišje in najnižje stanje velja za to leto (tekoče leto; če v njem še ni vpisov, leto zadnjega vpisa)
   function stanjeRacunov(z, leto) {
     const vrste = (z && Array.isArray(z.vrste) && z.vrste.length ? z.vrste : PRIVZETE_VRSTE).filter((v) => v && v.id), ids = vrste.map((v) => v.id);
@@ -821,7 +832,7 @@
     return o;
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, odstotki, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, stanjeMeseci, odstotki, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);

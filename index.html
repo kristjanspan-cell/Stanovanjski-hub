@@ -1290,7 +1290,6 @@ button.mz-chip{min-height:34px;padding:3px 12px;border:1px solid rgba(var(--fx),
 .mz-fakti span{font-size:13.5px;color:var(--mz-t2)}
 .mz-tile .pr-svg{max-height:none;margin-top:16px}
 .st-mini{margin-top:auto;padding-top:16px}
-.st-mini .st-svg{margin-top:8px}
 .mz-foot{max-width:1260px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:13.5px;color:var(--mz-t2)}
 
 /* prijava, nalaganje, povabilo, skupni HUB */
@@ -1623,9 +1622,25 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 .st-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .st-leg b{font:700 17px var(--fig);font-stretch:88%;font-variant-numeric:tabular-nums}
 .st-leg small{grid-column:1/-1;padding-left:18px;font-size:12.5px;color:var(--mz-t3)}
-.st-svg{display:block;max-height:300px;overflow:visible}
-.st-ax{fill:var(--mute);font-size:12px}
-.st-lb{fill:var(--ink);font-size:12px;font-weight:600}
+/* stolpci po mesecih: znesek nad stolpcem, mesec pod njim */
+.st-bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 clamp(4px,1.4cqw,18px);height:260px;margin-top:10px}
+.st-bars.mini{height:200px;margin-top:2px;gap:0 5px}
+.st-bars .c{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;text-align:center}
+.st-bars .a{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;padding-top:24px}
+.st-bars b{flex:none;margin-bottom:5px;font:500 13px/1.2 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mz-t2)}
+.st-bars.mini b{font-size:12px}
+.st-bars .s{flex:none;display:flex;flex-direction:column;gap:2px;width:100%;max-width:72px;min-height:2px;border-radius:4px;overflow:hidden;opacity:.55}
+.st-bars .s i{display:block;min-height:1px}
+.st-bars.mini .s{background:rgba(var(--fx),.3);opacity:1}
+.st-bars .c.brez .s{opacity:.25}
+.st-bars .c.on .s{opacity:1}
+.st-bars.mini .c.on .s{background:var(--acc)}
+.st-bars em{padding-top:8px;font:500 12px/1.25 Outfit,system-ui,sans-serif;color:var(--mz-t2)}
+.st-bars em small{display:block;min-height:15px;font-size:12px;color:var(--mz-t3)}
+.st-bars .on b,.st-bars .on em{color:var(--ink);font-weight:700}
+.st-bars .krat{display:none}
+@container (max-width:760px){.st-bars .krat{display:inline}.st-bars .dolg{display:none}.st-bars:not(.mini){height:220px;gap:0 5px}.st-bars b{font-size:12px}}
+@container (max-width:340px){.st-bars .c:nth-last-child(even)>em,.st-bars .c:nth-last-child(even) b{visibility:hidden}} /* zelo ozek telefon: oznaka na vsak drugi mesec */
 .st-t td:first-child{white-space:nowrap}
 @container (max-width:980px) and (min-width:641px){.st-k3{grid-column:1/-1}.st-k3 .mz-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.st-k3 .mz-rows .r{flex-direction:column;align-items:flex-start;gap:4px}}
 .st-dol{color:var(--ink)}
@@ -1637,24 +1652,37 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 .st-mt tbody th{font:600 13.5px Outfit,system-ui,sans-serif;color:var(--ink)}
 .st-mt tr.st-rr th,.st-mt tr.st-rr td{font-size:12.5px;font-weight:500;color:var(--mz-t2);border-bottom-style:dashed}
 .st-mt tr.st-rr td.st-gor{color:var(--ok)}
-/* obrazec vpisa: računi po kategorijah, ime levo, znesek desno */
-.st-skupaj{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
-.st-skupaj small{font-size:12px;color:var(--mz-t3)}
-.st-skupaj b{font:700 22px var(--fig);font-stretch:88%;font-variant-numeric:tabular-nums;white-space:nowrap}
-.st-vd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 4px}
+/* obrazec vpisa: levo seznam računov, desno vsota in shranjevanje */
+.st-vg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 36px}
+.st-vp{padding-left:36px;border-left:1px solid var(--line)}
+.st-vp .mz-big{margin:2px 0 0}
+.st-vp .st-ch{min-height:20px}
+.st-vp .mz-rows{margin-top:16px}
+.st-vp .pr-akc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.st-vp .pr-akc .mz-pill{margin:0}
+.st-vd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
 .st-vd label{font-size:14px;color:var(--mz-t2)}
 .st-vd .dtw{width:170px;margin:-4px}
-.st-vd .st-ch{margin:0;font-size:13.5px}
-.st-sk-g{columns:300px 3;column-gap:28px} /* kategorije v stolpcih, poravnano po višini */
-.st-sku{min-width:0;break-inside:avoid}
-.st-skh{display:flex;align-items:center;gap:8px;padding:12px 0 4px;font:600 14px Outfit,system-ui,sans-serif;color:var(--ink)}
+.st-vo{font-size:13.5px;color:var(--mz-t2)}
+.st-skh{display:flex;align-items:center;gap:8px;padding:14px 0 6px;font:600 14px Outfit,system-ui,sans-serif;color:var(--ink)}
 .st-skh i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
-.st-skh span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st-skh b{font-weight:600;color:var(--mz-t2);font-variant-numeric:tabular-nums}
-.st-f{display:grid;grid-template-columns:minmax(0,1fr) 132px;align-items:center;gap:10px;min-height:44px;padding:3px 0;border-top:1px solid var(--line);cursor:text}
-.st-f>span{font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mzs .st-f input[type=text]{height:36px;font-size:15px}
-.st-vnos .pr-akc .mz-pill{margin-top:14px}
+.st-f{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 150px minmax(0,1fr);align-items:center;gap:0 14px;min-height:46px;padding:3px 0;border-top:1px solid var(--line);cursor:text}
+.st-f .n{font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-f .p,.st-f .c,.st-f .h{text-align:right;font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mz-t2)}
+.st-f .c.gor{color:var(--ok);font-weight:600}
+.st-f .c.dol{color:var(--ink);font-weight:600}
+.st-f.gl{min-height:0;padding:0;border:0;cursor:default}
+.st-f.gl>span{font-size:13px;color:var(--mz-t3)}
+.st-f.gl+.st-skh{padding-top:10px}
+.mzs .st-f input[type=text]{height:38px;font-size:15px}
+@container (max-width:860px){.st-vg{grid-template-columns:minmax(0,1fr)}.st-vp{margin-top:18px;padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}}
+@container (max-width:560px){
+  .st-f{grid-template:"n n u" auto "p c u" auto/auto minmax(0,1fr) 132px;gap:1px 10px;min-height:56px}
+  .st-f .n{grid-area:n}.st-f .p{grid-area:p;font-size:13px}.st-f .c{grid-area:c;font-size:13px;text-align:left}.st-f .u{grid-area:u}
+  .st-f.gl{display:none}
+  .st-vp .pr-akc .prim{flex:1 1 100%;justify-content:center}
+}
+@container (max-width:340px){.st-f{grid-template-columns:auto minmax(0,1fr) 112px}}
 /* vpisi kot tabela v Excelu */
 .st-vt{font-size:13.5px}
 .st-vt th,.st-vt td{padding:7px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1674,7 +1702,7 @@ html[data-skin=mz] .invite{background:rgba(var(--ax),.1);border:1px solid rgba(v
 .st-k{display:grid;grid-template-columns:12px minmax(0,1fr) auto 36px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .st-dot{display:inline-block;width:10px;height:10px;border-radius:50%}
 .st-kn{font-size:13px;color:var(--mz-t3);white-space:nowrap}
-@container (max-width:560px){.st-r{grid-template-columns:12px minmax(0,1fr) 36px}.st-r select{grid-column:2/-1}.st-f{grid-template-columns:minmax(0,1fr) 120px}}
+@container (max-width:560px){.st-r{grid-template-columns:12px minmax(0,1fr) 36px}.st-r select{grid-column:2/-1}}
 /* uvoz iz Excela */
 .st-koraki{margin:2px 0 8px;padding-left:20px;font-size:14.5px;line-height:1.55;color:var(--ink)}
 .st-pred{margin:0 0 6px;padding:10px 12px;border-radius:12px;background:rgba(var(--fx),.04);border:1px solid var(--mz-bd);font-size:14px;line-height:1.5;color:var(--mz-t2)}
@@ -2602,62 +2630,62 @@ function stRes(r) {
     <div class="r"><span>Najvišje<small>${fmtD(r.naj.d)}</small></span><b>${eur(r.naj.skupaj)}</b></div>
     <div class="r"><span>Najnižje<small>${fmtD(r.min.d)}</small></span><b>${eur(r.min.skupaj)}</b></div>
     <div class="r"><span>Razlika</span><b>${eur(Math.abs(r.razpon))}</b></div></div></section>`;
-  return k1 + k2 + k3 + `<section class="mz-card w3">${mzHead("trend", "Gibanje sredstev", `<span class="mz-chip sm">${r.vnosi.length} ${vpisov(r.vnosi.length)}</span>`)}${stTrend(r)}</section>` + stMeseci(r);
+  return k1 + k2 + k3 + `<section class="mz-card w3">${mzHead("trend", "Zadnje stanje v mesecu", `<span class="mz-chip sm">v €</span>`)}<div class="leg">${Z.vrste.map((v) => `<span><em style="background:${vBarva(v.id)}"></em>${esc(vIme(v.id))}</span>`).join("")}</div>${stStolpci(r)}${C.stanjeMeseci(r.vnosi, danesYmd().slice(0, 7)).some((x) => !x.nov) ? `<p class="mz-note">Bled stolpec: v tem mesecu ni vpisa, velja prejšnje stanje.</p>` : ""}</section>` + stMeseci(r);
 }
-// črtni graf vsote po datumih (čas je enakomerno razporejen); najvišje in najnižje stanje sta označena; mini = zadnjih 12 vpisov (domača stran)
-function stTrend(r, mini) {
-  const V = mini ? r.vnosi.slice(-12) : r.vnosi;
-  if (V.length < 2) return `<p class="mz-empty">Graf se pokaže po drugem vpisu.</p>`;
-  let vNaj = V[0], vMin = V[0]; V.forEach((v) => { if (v.skupaj > vNaj.skupaj) vNaj = v; if (v.skupaj < vMin.skupaj) vMin = v; });
-  const ozek = prTelefon(), sir = window.innerWidth - (window.innerWidth > 900 ? 300 : 28), siroka = !mini || (sir > 640 && sir <= 980), // mini je širok samo na tablici (kartica čez vso širino)
-    W = mini && !siroka ? Math.max(250, Math.min(340, sir - 40)) : ozek ? 340 : 720, H = mini ? 200 : ozek ? 210 : 250, L = ozek || !siroka ? 34 : 52, Rp = ozek || !siroka ? 10 : 16, T = 20, B = 28, f1 = (x) => x.toFixed(1); // telefon: ožja risba, oznake ostanejo berljive
-  const t = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), t0 = t(V[0].d), sp = Math.max(864e5, t(V[V.length - 1].d) - t0);
-  const lo0 = vMin.skupaj, hi0 = vNaj.skupaj, raz = Math.max(1, hi0 - lo0);
-  const mag = Math.pow(10, Math.floor(Math.log10(raz / 4))), korak = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((k) => raz / k <= (mini ? 3 : 5)) || 10 * mag;
-  let lo = Math.floor(lo0 / korak) * korak, hi = Math.ceil(hi0 / korak) * korak; if (hi === lo) hi = lo + korak;
-  const zadnji = V[V.length - 1], oznaci = (v) => !mini || v.id !== zadnji.id; // na domači strani je zadnje stanje že velika številka nad grafom
-  const pod = vMin.id !== vNaj.id && oznaci(vMin) && ((lo0 - lo) / (hi - lo)) * (H - T - B) < 22 ? 20 : 0; // prostor za oznako ▼, da ne pade na datume
-  const x = (d) => L + ((t(d) - t0) / sp) * (W - L - Rp), y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B - pod);
-  const k = (v) => (Math.abs(v) >= 1000 ? `${num(v / 1000, v % 1000 ? (v % 100 ? 2 : 1) : 0)}k` : num(v, 0));
-  let mreza = "";
-  for (let v = lo; v <= hi + korak / 2; v += korak) mreza += `<line x1="${L}" x2="${W - Rp}" y1="${f1(y(v))}" y2="${f1(y(v))}" stroke="var(--line)"/><text x="${L - 8}" y="${f1(y(v) + 4)}" text-anchor="end" class="st-ax">${k(v)}</text>`;
-  const d0 = new Date(t0), mes = []; for (let m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); m.getTime() <= t0 + sp; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) mes.push(m);
-  const vsak = [1, 2, 3, 4, 6, 12].find((n) => mes.length / n <= (mini && !siroka ? 6 : ozek ? 5 : 8)) || 12, naOsi = mes.filter((m) => m.getUTCMonth() % vsak === 0);
-  // kratko obdobje brez dveh oznak mesecev: na osi sta prvi in zadnji datum
-  const os = naOsi.length < 2 ? [[V[0], "start"], [V[V.length - 1], "end"]].map(([v, a]) => `<text x="${f1(x(v.d))}" y="${H - 8}" text-anchor="${a}" class="st-ax">${fmtD(v.d)}</text>`).join("") : naOsi.map((m) => { const xx = L + ((m.getTime() - t0) / sp) * (W - L - Rp); return `<line x1="${f1(xx)}" x2="${f1(xx)}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--line)"/><text x="${f1(xx)}" y="${H - 8}" text-anchor="middle" class="st-ax">${m.getUTCMonth() === 0 ? m.getUTCFullYear() : MESECI_K[m.getUTCMonth()]}</text>`; }).join("");
-  const pot = V.map((v, i) => `${i ? "L" : "M"}${f1(x(v.d))} ${f1(y(v.skupaj))}`).join(" ");
-  const tocke = V.map((v) => `<circle cx="${f1(x(v.d))}" cy="${f1(y(v.skupaj))}" r="${ozek || mini ? 2.6 : 3.2}" fill="var(--acc)" stroke="var(--soft)" stroke-width="1.5"><title>${fmtD(v.d)}: ${eur(v.skupaj)}</title></circle>`).join("");
-  const oznaka = (v, nad, txt) => `<circle cx="${f1(x(v.d))}" cy="${f1(y(v.skupaj))}" r="5.5" fill="none" stroke="var(--ink)" stroke-width="1.6"/><text x="${f1(Math.min(W - Rp - 34, Math.max(L + 36, x(v.d))))}" y="${f1(y(v.skupaj) + (nad ? -11 : 19))}" text-anchor="middle" class="st-lb">${txt} ${eur(v.skupaj)}</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="st-svg" role="img" aria-label="Gibanje sredstev: od ${eur(V[0].skupaj)} (${fmtD(V[0].d)}) do ${eur(V[V.length - 1].skupaj)} (${fmtD(V[V.length - 1].d)}), najvišje ${eur(vNaj.skupaj)}, najnižje ${eur(vMin.skupaj)}">
-    ${mreza}${os}<path d="${pot} L${f1(x(V[V.length - 1].d))} ${H - B} L${f1(x(V[0].d))} ${H - B} Z" fill="var(--acc)" opacity=".1"/><path d="${pot}" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${tocke}${mini ? `<circle cx="${f1(x(zadnji.d))}" cy="${f1(y(zadnji.skupaj))}" r="4.5" fill="var(--acc)" stroke="var(--soft)" stroke-width="2"/>` : ""}${oznaci(vNaj) ? oznaka(vNaj, true, "▲") : ""}${vMin.id !== vNaj.id && oznaci(vMin) ? oznaka(vMin, false, "▼") : ""}</svg>`;
+// stolpci po mesecih (zadnje stanje v mesecu), znesek nad vsakim stolpcem; mini = domača stran: samo vsota, brez barv kategorij
+// (modra in roza sta tam že osebi iz proračuna). HTML namesto SVG: oznake so na vsaki širini enako velike.
+const zKratko = (v) => (Math.abs(v) >= 1000 ? `${num(v / 1000, Math.abs(v) < 9950 ? 1 : 0)}k` : num(v, 0));
+function stStolpci(r, mini) {
+  const M = C.stanjeMeseci(r.vnosi, danesYmd().slice(0, 7)), mx = Math.max(1, ...M.map((x) => x.skupaj)), leta = !mini && M[0].m.slice(0, 4) !== M[M.length - 1].m.slice(0, 4), zad = M[M.length - 1];
+  const st = M.map((x, i) => {
+    const deli = mini ? "" : Z.vrste.filter((v) => x.po[v.id] > 0).map((v) => `<i style="flex:${x.po[v.id]} 0 0;background:${vBarva(v.id)}"></i>`).reverse().join(""); // prva kategorija spodaj
+    const tip = `${mesIme(x.m)}: ${eur(x.skupaj)}${mini ? "" : ` (${Z.vrste.map((v) => `${vIme(v.id)} ${eur(x.po[v.id] || 0)}`).join(", ")})`}, ${x.nov ? "stanje" : "brez vpisa, velja stanje"} ${fmtD(x.d)}`;
+    return `<div class="c${x === zad ? " on" : ""}${x.nov ? "" : " brez"}" title="${esc(tip)}"><div class="a"><b>${mini ? zKratko(x.skupaj) : `<span class="dolg">${num(x.skupaj, 0)}</span><span class="krat">${zKratko(x.skupaj)}</span>`}</b><span class="s" style="height:${((Math.max(0, x.skupaj) / mx) * 100).toFixed(1)}%">${deli}</span></div><em>${MESECI_K[+x.m.slice(5, 7) - 1]}${leta ? `<small>${!i || x.m.slice(5) === "01" ? x.m.slice(0, 4) : ""}</small>` : ""}</em></div>`;
+  }).join("");
+  return `<div class="st-bars${mini ? " mini" : ""}" style="--n:${Math.max(6, M.length)}" role="img" aria-label="Zadnje stanje v mesecu: ${esc(M.map((x) => `${MESECI_K[+x.m.slice(5, 7) - 1]} ${eur(x.skupaj)}`).join(", "))}">${st}</div>`;
 }
 // po mesecih kot v Excelu, a v širino: stolpci so meseci, vrstice leta, rast in indeks proti istemu mesecu leto prej
 function stMeseci(r) {
-  if (!r.leta.length) return "";
+  if (r.leta.length < 2) return ""; // eno leto je že v stolpcih nad tabelo
   const L = r.leta, M = r.tabela, kr = (y) => `'${String(y).slice(2)}`, zn = (x) => (x >= 0 ? "+" : "−");
   const vrst = L.map((y, i) => `<tr><th>${y}</th>${M.map((m) => `<td>${zKr(m.leta[i].v)}</td>`).join("")}</tr>` + (i ? `<tr class="st-rr"><th>Rast ${kr(L[i - 1])}/${kr(y)}</th>${M.map((m) => { const c = m.leta[i].rast; return `<td class="${c === null ? "" : c >= 0 ? "st-gor" : "st-dol"}">${c === null ? "–" : zn(c) + zKr(Math.abs(c))}</td>`; }).join("")}</tr><tr class="st-rr"><th>Indeks</th>${M.map((m) => { const c = m.leta[i].indeks; return `<td>${c === null ? "–" : zn(c) + num(Math.abs(c) * 100, 0) + " %"}</td>`; }).join("")}</tr>` : "")).join("");
   return `<section class="mz-card w3">${mzHead("cal", "Po mesecih", `<span class="mz-chip sm">zadnje stanje v mesecu, €</span>`)}<div class="scroll"><table class="mz-t st-mt"><thead><tr><th></th>${MESECI_K.map((m) => `<th>${m}</th>`).join("")}</tr></thead><tbody>${vrst}</tbody></table></div><p class="mz-note">Rast in indeks: razlika in odstotek proti istemu mesecu leto prej.</p></section>`;
 }
-// obrazec za vpis: računi po kategorijah (ime levo, znesek desno), vsota se sproti osveži
+// obrazec za vpis: levo en seznam računov (prej, novo stanje, sprememba), desno vsota in shranjevanje
 function stVnos(r) {
   if (!Z.racuni.length) return "";
-  const o = zOsnutek(), ured = !!o.id, sk = Z.racuni.reduce((a, rc) => a + (+o.z[rc.id] || 0), 0);
+  const o = zOsnutek(), ured = !!o.id;
   const skupine = Z.vrste.map((v) => ({ v, rac: Z.racuni.filter((rc) => rc.vrsta === v.id) })).filter((g) => g.rac.length);
-  const opis = ured ? "Popravi zneske in klikni Shrani spremembe." : r.vnosi.some((v) => v.d === o.d) ? "Za ta datum vpis že obstaja: s shranjevanjem ga posodobiš." : "V obrazcu je zadnje stanje vseh računov: popravi spremenjene zneske in klikni Shrani vpis.";
-  return `<section class="mz-card w3 st-vnos" id="st-vnos">${mzHead(ured ? "list" : "plus", ured ? `Uredi vpis · ${fmtD(o.d)}` : "Nov vpis", `<span class="st-skupaj"><small>skupaj</small><b id="st-sk">${eur(sk)}</b></span>`)}
-    <div class="st-vd"><label for="z-osn-d">Datum</label><span class="dtw"><input type="date" class="dt" id="z-osn-d" data-zf-d="1" value="${o.d}"></span><span class="st-ch" id="st-skch"></span></div>
-    <div class="st-sk-g">${skupine.map((g) => `<div class="st-sku"><div class="st-skh"><i style="background:${vBarva(g.v.id)}"></i><span>${esc(vIme(g.v.id))}</span><b id="st-skv-${g.v.id}"></b></div>
-      ${g.rac.map((rc) => `<label class="st-f" for="z-osn-${rc.id}"><span>${esc(rc.ime || "Račun")}</span><div class="u"><input type="text" inputmode="decimal" id="z-osn-${rc.id}" data-zf="${rc.id}" value="${esc(zZnesek(o.z[rc.id]))}" aria-label="${esc(rc.ime || "Račun")}"><span>€</span></div></label>`).join("")}</div>`).join("")}</div>
-    <div class="pr-akc"><button class="mz-pill sm prim" data-st-shrani="1">${ured ? "Shrani spremembe" : "Shrani vpis"}</button>${ured || zOsn ? `<button class="mz-pill sm" data-st-preklici="1">${ured ? "Prekliči" : "Počisti"}</button>` : ""}${ured ? `<button class="mz-pill sm" data-st-brisi="${o.id}">Izbriši vpis</button>` : ""}</div>
-    <p class="mz-note${zMsg ? " pr-msg" : ""}" role="status" id="st-msg">${esc(zMsg || opis)}</p></section>`;
+  return `<section class="mz-card w3 st-vnos" id="st-vnos">${mzHead(ured ? "list" : "plus", ured ? `Uredi vpis · ${fmtD(o.d)}` : "Nov vpis")}
+    <div class="st-vg"><div class="st-vl">
+      <div class="st-vd"><label for="z-osn-d">Datum</label><span class="dtw"><input type="date" class="dt" id="z-osn-d" data-zf-d="1" value="${o.d}"></span><span class="st-vo" id="st-vo" role="status"></span></div>
+      <div class="st-f gl" aria-hidden="true"><span class="n">Račun</span><span class="p" id="st-ph"></span><span class="h">Novo stanje</span><span class="c">Sprememba</span></div>
+      ${skupine.map((g) => `<div class="st-skh"><i style="background:${vBarva(g.v.id)}"></i><span>${esc(vIme(g.v.id))}</span></div>
+      ${g.rac.map((rc) => `<label class="st-f" for="z-osn-${rc.id}"><span class="n">${esc(rc.ime || "Račun")}</span><span class="p" id="st-p-${rc.id}"></span><div class="u"><input type="text" inputmode="decimal" id="z-osn-${rc.id}" data-zf="${rc.id}" value="${esc(zZnesek(o.z[rc.id]))}" aria-label="${esc(rc.ime || "Račun")}, novo stanje"><span>€</span></div><span class="c" id="st-c-${rc.id}"></span></label>`).join("")}`).join("")}
+    </div><div class="st-vp">
+      <div class="mz-cap">Skupaj</div><div class="mz-big"><b class="fig" id="st-sk"></b><span>€</span></div><p class="st-ch" id="st-skch"></p>
+      <div class="mz-rows">${skupine.map((g) => `<div class="r"><span><i class="st-dot" style="background:${vBarva(g.v.id)}"></i>${esc(vIme(g.v.id))}</span><b id="st-skv-${g.v.id}"></b></div>`).join("")}</div>
+      <div class="pr-akc"><button class="mz-pill prim" data-st-shrani="1" id="st-shrani"></button>${ured || zOsn ? `<button class="mz-pill" data-st-preklici="1">${ured ? "Prekliči" : "Počisti"}</button>` : ""}${ured ? `<button class="mz-pill" data-st-brisi="${o.id}">Izbriši vpis</button>` : ""}</div>
+      <p class="mz-note${zMsg ? " pr-msg" : ""}" role="status" id="st-msg">${esc(zMsg || "Popravi samo zneske, ki so se spremenili.")}</p>
+    </div></div></section>`;
 }
-// sproti med tipkanjem v obrazcu: vsota, vsote kategorij, sprememba od prejšnjega vpisa (brez ponovnega izrisa)
+// sproti med tipkanjem v obrazcu: razlika pri računu, vsota, vsote kategorij, sprememba od prejšnjega vpisa (brez ponovnega izrisa)
 function stVnosZivo() {
   const o = zOsnutek(), el = document.getElementById("st-sk"); if (!el) return;
-  const sk = Z.racuni.reduce((a, rc) => a + (+o.z[rc.id] || 0), 0); el.textContent = eur(sk);
-  Z.vrste.forEach((v) => { const b = document.getElementById(`st-skv-${v.id}`); if (b) b.textContent = eur(Z.racuni.filter((rc) => rc.vrsta === v.id).reduce((a, rc) => a + (+o.z[rc.id] || 0), 0)); });
-  const r = zIzr(), prej = r.vnosi.filter((v) => v.d < o.d && v.id !== o.id).pop(), ch = document.getElementById("st-skch");
+  const daj = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; return e; };
+  const sk = Z.racuni.reduce((a, rc) => a + (+o.z[rc.id] || 0), 0); el.textContent = num(sk, 0);
+  Z.vrste.forEach((v) => daj(`st-skv-${v.id}`, eur(Z.racuni.filter((rc) => rc.vrsta === v.id).reduce((a, rc) => a + (+o.z[rc.id] || 0), 0))));
+  const r = zIzr(), prej = r.vnosi.filter((v) => v.d < o.d && v.id !== o.id).pop(), pz = prej ? (Z.vnosi.find((v) => v.id === prej.id) || { z: {} }).z : null, ch = document.getElementById("st-skch");
+  daj("st-ph", prej ? fmtD(prej.d) : "Prej");
+  Z.racuni.forEach((rc) => {
+    const p = pz && pz[rc.id] != null ? +pz[rc.id] : null, x = p === null ? 0 : (+o.z[rc.id] || 0) - p, c = document.getElementById(`st-c-${rc.id}`);
+    daj(`st-p-${rc.id}`, p === null ? "–" : eur(p));
+    if (c) { c.className = "c" + zSmer(x); c.textContent = Math.abs(x) < 0.5 ? "–" : `${x > 0 ? "▲" : "▼"}\u00a0${eur(Math.abs(x))}`; }
+  });
   if (ch) { const x = prej ? sk - prej.skupaj : null; ch.className = "st-ch" + zSmer(x); ch.textContent = prej ? zSprem(x, fmtD(prej.d)) : ""; }
+  const isti = r.vnosi.some((v) => v.d === o.d && v.id !== o.id);
+  daj("st-vo", isti ? "Za ta dan že imaš vpis. S shranjevanjem ga posodobiš." : "");
+  daj("st-shrani", o.id ? "Shrani spremembe" : isti ? "Posodobi vpis" : "Shrani vpis");
 }
 // vpisi kot tabela v Excelu: datum, računi, skupaj, sprememba (na telefonu samo datum, skupaj in sprememba)
 function stVpisi(r) {
@@ -4400,14 +4428,9 @@ function stanjeTile() {
   const body = cloudOn && !user ? `<p class="mz-sub">Prijavi se in vpisuj stanje na svojih računih. Vidiš ga samo ti.</p>`
     : cloudOn && !zSt.nalozeno ? `<p class="mz-sub">Nalagam …</p>`
     : zSt.napaka ? `<p class="mz-sub">${zSt.napaka === "pravila" ? "Za shranjevanje v Firebase objavi nova pravila iz firestore.rules." : esc(zSt.napaka)}</p>`
-    : z ? `<div class="mz-cap">Skupaj · ${fmtD(z.d)}</div>${mzBig(z.skupaj)}<p class="mz-sub st-ch${zSmer(z.razlika)}">${zSprem(z.razlika, r.prej ? fmtD(r.prej.d) : "")}</p>${r.lanskaRast !== null ? `<div class="mz-fakti">${mzFakt(`${r.lanskaRast >= 0 ? "+" : "−"}${eur(Math.abs(r.lanskaRast))}`, `proti lanskemu ${MESECI_M[+z.d.slice(5, 7) - 1]}`)}</div>` : ""}${stMini(r)}`
+    : z ? `<div class="mz-cap">Skupaj · ${fmtD(z.d)}</div>${mzBig(z.skupaj)}<p class="mz-sub st-ch${zSmer(z.razlika)}">${zSprem(z.razlika, r.prej ? fmtD(r.prej.d) : "")}</p>${r.lanskaRast !== null ? `<div class="mz-fakti">${mzFakt(`${r.lanskaRast >= 0 ? "+" : "−"}${eur(Math.abs(r.lanskaRast))}`, `proti lanskemu ${MESECI_M[+z.d.slice(5, 7) - 1]}`)}</div>` : ""}<div class="st-mini"><div class="mz-cap">Zadnje stanje v mesecu</div>${stStolpci(r, true)}</div>`
     : `<p class="mz-sub">Še ni vpisov. Vpiši prvo stanje ali prilepi vrstice iz svojega Excela.</p>`;
   return `<section class="mz-card mz-tile st-tile">${mzHead("lock", mzPov("stanje", "Stanje na računih"), `<span class="mz-chip sm">vidiš samo ti</span>`)}${body}</section>`;
-}
-// potek zadnjih 12 vpisov: isti graf kot v orodju, manjši, z zneski in meseci na oseh
-function stMini(r) {
-  const n = Math.min(12, r.vnosi.length); if (n < 3) return "";
-  return `<div class="st-mini"><div class="mz-cap">${n < 5 ? "Zadnji" : "Zadnjih"} ${n} ${vpisov(n)}</div>${stTrend(r, true)}</div>`;
 }
 // vsa orodja za kredit v eni kartici: odplačevanje z glavno številko, ostala kot vrstice z izidom desno
 function kreditKartica() {

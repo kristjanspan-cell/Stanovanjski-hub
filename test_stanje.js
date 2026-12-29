@@ -92,5 +92,14 @@ ok(C.odstotki([1, 1, 1]).join() === "34,33,33" && C.odstotki([5]).join() === "10
 ok(C.odstotki([]) === null && C.odstotki([0, 0]) === null && C.odstotki([5, -1]) === null, "brez vsote ali z negativnim zneskom: brez deležev");
 for (let i = 0; i < 500; i++) { const v = Array.from({ length: 1 + (i % 8) }, (_, j) => ((i * 7919 + j * 104729) % 9973) + 0.37), o = C.odstotki(v), vs = v.reduce((a, b) => a + b, 0); if (o.reduce((a, b) => a + b, 0) !== 100 || o.some((x, j) => Math.abs(x - (v[j] / vs) * 100) >= 1)) { ok(false, "vsota 100, odmik pod 1: " + v); break; } }
 
+// stolpci po mesecih: zadnje stanje v mesecu, mesec brez vpisa prevzame prejšnje
+const mv = (d, a) => ({ id: d, d, z: { a } }), ms = (v, danes) => C.stanjeMeseci(C.stanjeRacunov({ racuni: [{ id: "a", ime: "A", vrsta: "pri" }], vnosi: v }).vnosi, danes);
+const m1 = ms([mv("2026-10-05", 10), mv("2026-10-28", 20), mv("2026-12-02", 40)], "2026-12");
+ok(m1.map((x) => `${x.m}:${x.skupaj}:${x.nov}`).join() === "2026-10:20:true,2026-11:20:false,2026-12:40:true", "zadnje v mesecu in prazen mesec");
+ok(m1[0].po.pri === 20 && m1[1].d === "2026-10-28", "delitev po kategorijah in datum prevzetega stanja");
+const m2 = ms([mv("2025-01-05", 5), mv("2026-11-05", 7)], "2026-12");
+ok(m2.length === 12 && m2[0].m === "2026-01" && m2[0].skupaj === 5 && !m2[0].nov && m2[11].skupaj === 7, "največ 12 mesecev, starejše stanje se prenese");
+ok(ms([mv("2027-02-01", 9)], "2026-12").map((x) => x.m).join() === "2027-02" && ms([], "2026-12").length === 0, "vpis v prihodnosti, brez vpisov");
+
 console.log(napak ? `${napak} NAPAK` : "ALL OK (stanje)");
 process.exitCode = napak ? 1 : 0;
