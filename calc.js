@@ -835,6 +835,42 @@
     return { racuni, vnosi, napaka: "" };
   }
 
+  // ---------- STANOVANJE: dnevnik (mejniki, dela, termini, plačila) in seznam večjih nakupov ----------
+  // dn = { zapisi: [{ id, d, v, n, z, kdo, tel, o }], nakupi: [{ id, n, p, z, o, k: datum nakupa ali "", zk: plačano ali null (ni vpisano) }] }
+  // Dnevnik doda še kupljene stvari (vir "n") ter plačila lastnih sredstev (vir "l") in izredna odplačila (vir "i") iz Odplačevanja, da se nič ne vpisuje dvakrat.
+  // V načrtu: datum po dnevu D, plačilo lastnih sredstev brez datuma in termin na dan D (še pride). Vsote so brez rednih obrokov kredita.
+  // Vsak zapis ima t (čas zadnje spremembe) in c (čas nastanka); izbrisan zapis ostane kot { id, t, x: 1 }.
+  // Seznama z dveh naprav se združita po id: velja novejši zapis. Vrstni red združevanja ne vpliva na izid, zato se tudi zapis brez povezave ne izgubi.
+  function zdruziZapise(a, b) {
+    const M = new Map(), t = (x) => +x.t || 0;
+    [a, b].forEach((l) => (Array.isArray(l) ? l : []).forEach((x) => { if (!x || !x.id) return; const y = M.get(x.id); if (!y || t(x) > t(y) || (t(x) === t(y) && JSON.stringify(x) > JSON.stringify(y))) M.set(x.id, x); }));
+    return [...M.values()].sort((x, y) => (x.id < y.id ? -1 : 1));
+  }
+  const zivi = (l) => (Array.isArray(l) ? l : []).filter((x) => x && !x.x).sort((x, y) => (+x.c || 0) - (+y.c || 0)); // brez izbrisanih, po času nastanka
+  function dnevnik(dn, odpl, D) {
+    const L = (x) => (Array.isArray(x) ? x : []), zn = (x) => (+x > 0 ? +x : 0), V = [];
+    zivi(dn && dn.zapisi).forEach((x) => V.push({ id: x.id, vir: "z", d: x.d || "", v: x.v || "drugo", n: x.n || "", z: zn(x.z), kdo: x.kdo || "", tel: x.tel || "", o: x.o || "" }));
+    zivi(dn && dn.nakupi).filter((x) => x.k).forEach((x) => V.push({ id: x.id, vir: "n", d: x.k, v: "nakup", n: x.n || "", z: zn(x.zk), kdo: "", tel: "", o: x.o || "" }));
+    L(odpl && odpl.lastnaPlacila).forEach((x, i) => { if (zn(x.znesek)) V.push({ id: "l" + i, vir: "l", d: x.datum || "", v: "placilo", n: x.opis || "", z: zn(x.znesek), kdo: x.kdo || "", tel: "", o: "" }); });
+    L(odpl && odpl.osebe).forEach((p, j) => L(p.izredna).forEach((x, i) => { if (x.datum && zn(x.znesek)) V.push({ id: `i${j}-${i}`, vir: "i", d: x.datum, v: "placilo", n: "", z: zn(x.znesek), kdo: p.id || "", tel: "", o: "" }); }));
+    const caka = (x) => !x.d || x.d > D || (x.d === D && x.v === "termin"), po = (s) => (a, b) => (a.d === b.d ? 0 : (a.d || "9") < (b.d || "9") ? -s : s);
+    const nacrt = V.filter(caka).sort(po(1)), preteklo = V.filter((x) => !caka(x)).sort(po(-1)), vs = (l, f) => c2(l.filter(f || (() => true)).reduce((a, x) => a + x.z, 0));
+    const meseci = [];
+    preteklo.forEach((x) => { const m = x.d.slice(0, 7); let g = meseci[meseci.length - 1]; if (!g || g.m !== m) meseci.push((g = { m, zapisi: [] })); g.zapisi.push(x); });
+    return { nacrt, meseci, stevilo: V.length, naslednji: nacrt.find((x) => x.d) || null,
+      nakup: vs(preteklo, (x) => x.vir === "l" || x.vir === "i"), dela: vs(preteklo, (x) => x.vir === "z"), oprema: vs(preteklo, (x) => x.vir === "n"), placano: vs(preteklo), vNacrtu: vs(nacrt) };
+  }
+  // dni od D do d (po koledarju, brez vpliva poletnega časa)
+  function dniDo(D, d) { const u = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); return Math.round((u(d) - u(D)) / 864e5); }
+  // nakupi po prostorih (vrstni red iz prostori); v prostoru najprej še nekupljeno. Stvar brez cene se šteje, vsote ne spremeni.
+  function nakupi(seznam, prostori) {
+    const L = zivi(seznam), cena = (x) => +(x.k ? x.zk : x.z) || 0, vs = (l) => c2(l.reduce((a, x) => a + cena(x), 0));
+    const zad = prostori[prostori.length - 1], pr = (x) => (prostori.includes(x.p) ? x.p : zad);
+    const skupine = prostori.map((p) => { const l = L.filter((x) => pr(x) === p), se = l.filter((x) => !x.k); return { p, stvari: se.concat(l.filter((x) => x.k)), ostane: vs(se), nekupljenih: se.length }; }).filter((g) => g.stvari.length);
+    const se = L.filter((x) => !x.k), ku = L.filter((x) => x.k);
+    return { skupine, ostane: vs(se), kupljeno: vs(ku), skupaj: c2(vs(se) + vs(ku)), nekupljenih: se.length, kupljenih: ku.length, brezCene: se.filter((x) => !(+x.z > 0)).length };
+  }
+
   // celi odstotki, ki se seštejejo v 100 (največji ostanki dobijo manjkajoče točke); null, če je vsota 0 ali je kateri znesek negativen
   function odstotki(zneski) {
     const v = zneski.map((x) => +x || 0), vs = v.reduce((a, b) => a + b, 0);
@@ -844,7 +880,7 @@
     return o;
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, porabaPoDnevih, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, stanjeMeseci, odstotki, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, porabaPoDnevih, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, stanjeMeseci, odstotki, uvozStanja, vrstaPoImenu, dnevnik, dniDo, nakupi, zdruziZapise, PRIVZETE_VRSTE };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);

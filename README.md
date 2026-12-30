@@ -4,14 +4,15 @@
 
 ## Orodja
 
-Na telefonu je meni spodaj kot v aplikacijah: Domov, Proračun, **+** (odpre kartico **Nov strošek**), Stanje in Več (orodja za kredit, skupni HUB, nastavitve, odjava). TheLoftly lahko dodaš na začetni zaslon (Safari: Deli > Dodaj na začetni zaslon); takrat se odpre brez vrstice brskalnika. Aplikacija na začetnem zaslonu ima na iPhonu svojo shrambo: prvič se v njej prijaviš znova in vpišeš obnovitveno kodo.
+Na telefonu je meni spodaj kot v aplikacijah: Domov, Proračun, **+** (odpre kartico **Nov strošek**), Stanje in Več (stanovanje, orodja za kredit, skupni HUB, nastavitve, odjava). TheLoftly lahko dodaš na začetni zaslon (Safari: Deli > Dodaj na začetni zaslon); takrat se odpre brez vrstice brskalnika. Aplikacija na začetnem zaslonu ima na iPhonu svojo shrambo: prvič se v njej prijaviš znova in vpišeš obnovitveno kodo.
 
-V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za kredit so zbrana pod **Kredit**: skupina se odpre ob kliku, na strani orodja za kredit je odprta sama. Na domači strani so v eni kartici.
+V meniju so spredaj **Mesečni proračun**, **Stanje na računih** in **Stanovanje**. Orodja za kredit so zbrana pod **Kredit**: skupina se odpre ob kliku, na strani orodja za kredit je odprta sama. Na domači strani so v eni kartici.
 
 | Orodje | Kaj izračuna |
 |---|---|
 | **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, graf po kategorijah in ploščice zadnjih 12 mesecev (klik odpre mesec), poraba skupaj z obrokom kredita. Kategorije lahko dodajaš, preimenuješ in združuješ (tudi vse z enakim imenom z enim klikom), vrstice prilepiš tudi iz Google Sheeta. **Nov strošek** (gumb + na telefonu, gumb zgoraj desno na računalniku) odpre kartico z zneskom, datumom, opisom in kategorijo: kategorijo predlaga po opisu iz dosedanjih stroškov, **Dodaj in naslednji** pa pusti kartico odprto za več stroškov zapored. Na telefonu je vsak strošek ena vrstica, ob dotiku se odpre za urejanje. Odstranjen strošek vrneš z **Razveljavi**. Strošek dodaš tudi s **Skeniraj račun**: brskalnik poravna sliko in dvakrat prebere račun, predlaga skupni znesek (vrstica SKUPAJ / ZA PLAČILO / ZNESEK, večji tisk, ujemanje z ostalim računom), trgovca z vrha računa in kategorijo iz dosedanjih stroškov. Predlog z izrezom fotografije potrdiš v kartici **Preveri račun**; šele takrat se strošek shrani. Če znesek ali trgovec nista jasna, ostaneta prazna. Nova vrstica prevzame zadnji izbrani datum. Vsak razdelek lahko skrčiš s puščico (glavna številka ostane vidna; na telefonu so stranske kartice na začetku skrčene), v tabeli kategorij izbereš stolpce in prazne kategorije (izbira velja za ta brskalnik), vse vnose meseca izbrišeš z enim gumbom (z razveljavitvijo). Pogled A4: osebi druga ob drugi, kategorije pod njima. |
 | **Stanje na računih** (zasebno) | Stanje na računih po datumih: skupaj in sprememba od prejšnjega vpisa, razdelitev po kategorijah (privzeto prihranki, delnice, kripto; dodaš lahko svoje), najvišje in najnižje stanje v tekočem letu, graf stanja (ploščice po mesecih ali krivulja) in tabela po mesecih z rastjo proti lanskemu letu. Celotno tabelo prilepiš iz Excela. Vidi ga samo prijavljena oseba v svojem HUB-u. |
+| **Stanovanje** | **Dnevnik**: mejniki, dela, termini in plačila na eni časovnici, z naslednjim dogodkom in vsoto plačil. **Nakupi**: seznam večjih stvari po prostorih z ocenjenimi cenami. |
 | **Kalkulator kredita** | Obrok z vodenjem in paketom, gotovina ob nakupu, kreditna sposobnost in koliko ostane od plače. |
 | **Ponudbe bank** | Tri ponudbe drug ob drugi: gotovina, mesečno in skupaj preplačano. |
 | **Produkti banke** | Ali se zavarovanje ali paket splača zaradi nižje obrestne mere. |
@@ -33,6 +34,16 @@ V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za
 - **Računi in kategorije:** račune in kategorije dodajaš, preimenuješ in odstranjuješ tukaj. Vsak račun spada v eno kategorijo, kategorije so v razdelitvi na vrhu strani (do 8).
 - **Uvoz iz Excela:** v Excelu označi celotno tabelo (vrstico z naslovi `Datum` in imena računov ter vse vrstice z datumi), kopiraj in prilepi. HUB pokaže predogled (koliko računov in vpisov prepozna), nato klikneš **Uvozi**. Datumi so lahko `18.12.2025` ali `2025-12-18`, zneski s pikami za tisočice. Stolpci z vsotami (npr. `Savings`, `Stocks`, `Coins`, `Skupaj`) niso računi: HUB jih prepozna po vsoti in iz njih določi kategorijo računa. Vse desno od stolpca `Skupaj` (npr. Higher/Lower, Best/Worst) odpade. Računi z enakim imenom se ujemajo z obstoječimi, vpisi z enakim datumom se posodobijo.
 - **Po mesecih:** HUB izračuna sam: v vsakem mesecu velja zadnje stanje, rast in indeks sta proti istemu mesecu leto prej.
+
+### Stanovanje: dnevnik in nakupi
+
+- **Nov zapis:** izbereš vrsto (mejnik, dela, termin, plačilo, drugo), vpišeš kaj in kdaj. Izvajalec, telefon, znesek in opomba niso obvezni. Klik na zapis ga odpre za urejanje ali brisanje (z **Razveljavi**), klik na telefon pokliče.
+- **V načrtu** je vse z datumom v prihodnosti in današnji termini. Najbližji zapis je v kartici **Naslednje**. Ko datum mine, gre zapis sam med pretekle.
+- **Nič se ne vpisuje dvakrat:** plačila lastnih sredstev in izredna odplačila pridejo iz Odplačevanja kredita, kupljene stvari s seznama nakupov. Prva urejaš v Odplačevanju kredita.
+- **Plačano do danes** sešteje nakup (lastna sredstva in izredna odplačila), dela in plačila ter kupljene stvari. Rednih obrokov kredita ni zraven.
+- **Nakupi** so za pohištvo, aparate in material za prenovo, ne za živila: te vpisuj v Mesečni proračun. Ko stvar označiš kot kupljeno, potrdiš datum in plačani znesek in nakup je v dnevniku.
+- Zneski na tej strani se ne štejejo v Mesečni proračun.
+- Dnevnik in nakupe vidijo in urejajo vsi člani skupnega HUB-a. Vsak zapis ima svoj čas spremembe, zato se vpisi dveh ljudi združijo, tudi če shranita hkrati ali je ena naprava nekaj časa brez povezave. **Ponastavi vse** dnevnika ne izbriše.
 
 ### Nastavitve: barvna shema
 
@@ -121,7 +132,7 @@ Vrednosti v `firebase-config.js` niso skrivnost: vsak brskalnik jih mora prebrat
 2. Kopiraj povezavo in jo pošlji osebi, s katero deliš kredit. Povezava velja za eno pridružitev; za naslednjo osebo ustvari novo.
 3. Oseba odpre povezavo, se prijavi s svojim računom in klikne **Pridruži se**.
 
-Povabljeni član vidi samo **Mesečni proračun** in **Odplačevanje kredita**. **Stanje na računih** je zasebno: shrani se v ločen zapis `zasebno/<uid>`, ki ga pravila v `firestore.rules` dovolijo brati in pisati samo njegovemu lastniku. Ostala orodja za kredit so članu le skrita v meniju, njihove številke so del skupnega HUB-a.
+Povabljeni član vidi samo **Mesečni proračun**, **Stanovanje** in **Odplačevanje kredita**. **Stanje na računih** je zasebno: shrani se v ločen zapis `zasebno/<uid>`, ki ga pravila v `firestore.rules` dovolijo brati in pisati samo njegovemu lastniku. Ostala orodja za kredit so članu le skrita v meniju, njihove številke so del skupnega HUB-a.
 
 Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako orodje in vsak kreditojemalec se shranjujeta posebej, zato se vpisi dveh ljudi ob istem času ne prepišejo. Če dva hkrati spremenita isto polje, obvelja zadnja sprememba.
 
@@ -152,6 +163,7 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 | `test_odplacilo.js` | Testi delitve kredita med kreditojemalce (`node test_odplacilo.js`) |
 | `test_proracun.js` | Testi mesečnega proračuna, uvoza iz Google Sheeta, združevanja kategorij in branja računa (`node test_proracun.js`) |
 | `test_stanje.js` | Testi stanja na računih in uvoza iz Excela (`node test_stanje.js`) |
+| `test_dnevnik.js` | Testi dnevnika stanovanja, nakupov in združevanja zapisov z dveh naprav (`node test_dnevnik.js`) |
 | `test_sifra.js` | Testi šifriranja, obnovitvene kode in njene zamenjave (`node test_sifra.js`) |
 
 ## Omejitve
