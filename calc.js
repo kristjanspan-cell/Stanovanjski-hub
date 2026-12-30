@@ -499,6 +499,18 @@
       prejsnji: { mesec: pm, skupaj: prej }, sprememba: prej > 0 ? (skupaj - prej) / prej : null,
       meseci, povprecje: zVnosi.length ? zVnosi.reduce((s, x) => s + x.skupaj, 0) / zVnosi.length : 0 };
   }
+  // skupna poraba od 1. do vsakega dne v mesecu (vse osebe). Strošek brez datuma ali z datumom iz drugega meseca šteje od 1. dne,
+  // zato je zadnji dan enak vsoti meseca. zadnji = zadnji dan s stroškom (0 = ni stroškov).
+  function porabaPoDnevih(v, m) {
+    const n = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate(), dni = Array(n).fill(0); let zadnji = 0;
+    ((v && v.osebe) || []).forEach((o) => (o.vnosi || []).forEach((x) => {
+      if (!x || x.m !== m || !isFinite(+x.z) || !+x.z) return;
+      const d = typeof x.d === "string" && x.d.slice(0, 7) === m ? Math.min(n, Math.max(1, +x.d.slice(8, 10) || 1)) : 1;
+      dni[d - 1] += +x.z; zadnji = Math.max(zadnji, d);
+    }));
+    for (let i = 1; i < n; i++) dni[i] += dni[i - 1];
+    return { dni: dni.map((x) => Math.round(x * 100) / 100), zadnji };
+  }
   // ime kategorije za primerjavo: velike in male crke, presledki in nevidni znaki (npr. iz Google Sheeta) ne stejejo
   function katKljuc(s) {
     return String(s === null || s === undefined ? "" : s).normalize("NFC").replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -832,7 +844,7 @@
     return o;
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, stanjeMeseci, odstotki, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, porabaPoDnevih, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, stanjeMeseci, odstotki, uvozStanja, vrstaPoImenu, PRIVZETE_VRSTE };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);

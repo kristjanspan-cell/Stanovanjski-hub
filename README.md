@@ -10,8 +10,8 @@ V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za
 
 | Orodje | Kaj izračuna |
 |---|---|
-| **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, grafa po kategorijah in zadnjih 12 mesecev, poraba skupaj z obrokom kredita. Kategorije lahko dodajaš, preimenuješ in združuješ (tudi vse z enakim imenom z enim klikom), vrstice prilepiš tudi iz Google Sheeta. **Nov strošek** (gumb + na telefonu, gumb zgoraj desno na računalniku) odpre kartico z zneskom, datumom, opisom in kategorijo: kategorijo predlaga po opisu iz dosedanjih stroškov, **Dodaj in naslednji** pa pusti kartico odprto za več stroškov zapored. Na telefonu je vsak strošek ena vrstica, ob dotiku se odpre za urejanje. Odstranjen strošek vrneš z **Razveljavi**. Strošek dodaš tudi s **Skeniraj račun**: brskalnik poravna sliko in dvakrat prebere račun, predlaga skupni znesek (vrstica SKUPAJ / ZA PLAČILO / ZNESEK, večji tisk, ujemanje z ostalim računom), trgovca z vrha računa in kategorijo iz dosedanjih stroškov. Predlog z izrezom fotografije potrdiš v kartici **Preveri račun**; šele takrat se strošek shrani. Če znesek ali trgovec nista jasna, ostaneta prazna. Nova vrstica prevzame zadnji izbrani datum. Vsak razdelek lahko skrčiš s puščico (glavna številka ostane vidna; na telefonu so stranske kartice na začetku skrčene), v tabeli kategorij izbereš stolpce in prazne kategorije (izbira velja za ta brskalnik), vse vnose meseca izbrišeš z enim gumbom (z razveljavitvijo). Pogled A4: osebi druga ob drugi, kategorije pod njima. |
-| **Stanje na računih** (zasebno) | Stanje na računih po datumih: skupaj in sprememba od prejšnjega vpisa, razdelitev po kategorijah (privzeto prihranki, delnice, kripto; dodaš lahko svoje), najvišje in najnižje stanje v tekočem letu, stolpci zadnjega stanja po mesecih in tabela po mesecih z rastjo proti lanskemu letu. Celotno tabelo prilepiš iz Excela. Vidi ga samo prijavljena oseba v svojem HUB-u. |
+| **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, graf po kategorijah in ploščice zadnjih 12 mesecev (klik odpre mesec), poraba skupaj z obrokom kredita. Kategorije lahko dodajaš, preimenuješ in združuješ (tudi vse z enakim imenom z enim klikom), vrstice prilepiš tudi iz Google Sheeta. **Nov strošek** (gumb + na telefonu, gumb zgoraj desno na računalniku) odpre kartico z zneskom, datumom, opisom in kategorijo: kategorijo predlaga po opisu iz dosedanjih stroškov, **Dodaj in naslednji** pa pusti kartico odprto za več stroškov zapored. Na telefonu je vsak strošek ena vrstica, ob dotiku se odpre za urejanje. Odstranjen strošek vrneš z **Razveljavi**. Strošek dodaš tudi s **Skeniraj račun**: brskalnik poravna sliko in dvakrat prebere račun, predlaga skupni znesek (vrstica SKUPAJ / ZA PLAČILO / ZNESEK, večji tisk, ujemanje z ostalim računom), trgovca z vrha računa in kategorijo iz dosedanjih stroškov. Predlog z izrezom fotografije potrdiš v kartici **Preveri račun**; šele takrat se strošek shrani. Če znesek ali trgovec nista jasna, ostaneta prazna. Nova vrstica prevzame zadnji izbrani datum. Vsak razdelek lahko skrčiš s puščico (glavna številka ostane vidna; na telefonu so stranske kartice na začetku skrčene), v tabeli kategorij izbereš stolpce in prazne kategorije (izbira velja za ta brskalnik), vse vnose meseca izbrišeš z enim gumbom (z razveljavitvijo). Pogled A4: osebi druga ob drugi, kategorije pod njima. |
+| **Stanje na računih** (zasebno) | Stanje na računih po datumih: skupaj in sprememba od prejšnjega vpisa, razdelitev po kategorijah (privzeto prihranki, delnice, kripto; dodaš lahko svoje), najvišje in najnižje stanje v tekočem letu, graf stanja (ploščice po mesecih ali krivulja) in tabela po mesecih z rastjo proti lanskemu letu. Celotno tabelo prilepiš iz Excela. Vidi ga samo prijavljena oseba v svojem HUB-u. |
 | **Kalkulator kredita** | Obrok z vodenjem in paketom, gotovina ob nakupu, kreditna sposobnost in koliko ostane od plače. |
 | **Ponudbe bank** | Tri ponudbe drug ob drugi: gotovina, mesečno in skupaj preplačano. |
 | **Produkti banke** | Ali se zavarovanje ali paket splača zaradi nižje obrestne mere. |
@@ -28,7 +28,7 @@ V meniju sta spredaj **Mesečni proračun** in **Stanje na računih**. Orodja za
 
 ### Stanje na računih
 
-- **Nov vpis:** v obrazcu je zadnje stanje vseh računov, razvrščenih po kategorijah. Pri vsakem računu vidiš prejšnje stanje, novo stanje in spremembo, ob seznamu pa vsoto. Popraviš spremenjene zneske in klikneš **Shrani vpis**. Na dan je en vpis: vpis za datum, ki že obstaja, se posodobi.
+- **Nov vpis:** gumb zgoraj desno odpre majhno okno z zadnjim stanjem vseh računov, razvrščenih po kategorijah. Popraviš spremenjene zneske; sprememba se pokaže samo pri računih, ki so se spremenili, spodaj sta vsota in gumb **Shrani vpis**. Enter shrani, Esc ali klik ob oknu ga zapre (neshranjen nov vpis ostane, dokler strani ne osvežiš). Na dan je en vpis: vpis za datum, ki že obstaja, se posodobi.
 - **Vpisi:** tabela kot v Excelu (datum, skupaj, sprememba, nato računi). Klik na datum odpre vpis za urejanje ali brisanje.
 - **Računi in kategorije:** račune in kategorije dodajaš, preimenuješ in odstranjuješ tukaj. Vsak račun spada v eno kategorijo, kategorije so v razdelitvi na vrhu strani (do 8).
 - **Uvoz iz Excela:** v Excelu označi celotno tabelo (vrstico z naslovi `Datum` in imena računov ter vse vrstice z datumi), kopiraj in prilepi. HUB pokaže predogled (koliko računov in vpisov prepozna), nato klikneš **Uvozi**. Datumi so lahko `18.12.2025` ali `2025-12-18`, zneski s pikami za tisočice. Stolpci z vsotami (npr. `Savings`, `Stocks`, `Coins`, `Skupaj`) niso računi: HUB jih prepozna po vsoti in iz njih določi kategorijo računa. Vse desno od stolpca `Skupaj` (npr. Higher/Lower, Best/Worst) odpade. Računi z enakim imenom se ujemajo z obstoječimi, vpisi z enakim datumom se posodobijo.
@@ -47,6 +47,21 @@ V **Nastavitvah** (zadnja vrstica menija; na telefonu zobnik zgoraj desno) izber
 | **Samodejno** | sledi svetli ali temni temi naprave: v svetli Papir, v temni Oglje |
 
 Izbira se shrani v brskalnik na tej napravi (`localStorage`, ključ `hub-tema`), ne v oblak, zato ima vsak član skupnega HUB-a in vsaka naprava svojo. Besedilo in grafi so v vseh shemah preverjeni na kontrast. Dokumenta A4 in PDF sta v vseh shemah enaka in bela.
+
+### Nastavitve: grafi
+
+Za vsako od dveh kartic na domači strani izbereš vrsto grafa. Tudi ta izbira velja samo za ta brskalnik (`localStorage`, ključ `hub-grafi`).
+
+| Kartica | Graf | Pokaže |
+|---|---|---|
+| Mesečni proračun | **Merilnik** (privzeto) | poraba tega meseca proti povprečnemu mesecu in delež vsake osebe |
+| | **Krivulja** | skupna poraba po dnevih, črtkano prejšnji mesec |
+| | **Ploščice** | zadnjih 12 mesecev, močnejša barva je višji znesek |
+| Stanje na računih | **Razdelitev** (privzeto) | zneski in deleži po kategorijah |
+| | **Krivulja** | vpisi zadnjih 12 mesecev (od dveh vpisov naprej) |
+| | **Ploščice** | zadnje stanje v vsakem mesecu |
+
+Povprečje je povprečje mesecev s stroški v zadnjih 12 mesecih, brez obroka kredita. Osebe in kategorije so odtenki poudarka izbrane sheme.
 
 ### Kako se deli kredit pri odplačevanju
 
