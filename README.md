@@ -12,7 +12,7 @@ V meniju so spredaj **Mesečni proračun**, **Stanje na računih** in **Stanovan
 |---|---|
 | **Mesečni proračun** | Stroški gospodinjstva po mesecih: vsak vpisuje svoje (datum, znesek, opis, kategorija), skupni stroški se delijo (privzeto 50 : 50) in vidiš, kdo komu nakaže razliko. Primerjava s prejšnjim mesecem, graf po kategorijah in ploščice zadnjih 12 mesecev (klik odpre mesec), poraba skupaj z obrokom kredita. Kategorije lahko dodajaš, preimenuješ in združuješ (tudi vse z enakim imenom z enim klikom), vrstice prilepiš tudi iz Google Sheeta. **Nov strošek** (gumb + na telefonu, gumb zgoraj desno na računalniku) odpre kartico z zneskom, datumom, opisom in kategorijo: kategorijo predlaga po opisu iz dosedanjih stroškov, **Dodaj in naslednji** pa pusti kartico odprto za več stroškov zapored. Na telefonu je vsak strošek ena vrstica, ob dotiku se odpre za urejanje. Odstranjen strošek vrneš z **Razveljavi**. Strošek dodaš tudi s **Skeniraj račun**: brskalnik poravna sliko in dvakrat prebere račun, predlaga skupni znesek (vrstica SKUPAJ / ZA PLAČILO / ZNESEK, večji tisk, ujemanje z ostalim računom), trgovca z vrha računa in kategorijo iz dosedanjih stroškov. Predlog z izrezom fotografije potrdiš v kartici **Preveri račun**; šele takrat se strošek shrani. Če znesek ali trgovec nista jasna, ostaneta prazna. Nova vrstica prevzame zadnji izbrani datum. Vsak razdelek lahko skrčiš s puščico (glavna številka ostane vidna; na telefonu so stranske kartice na začetku skrčene), v tabeli kategorij izbereš stolpce in prazne kategorije (izbira velja za ta brskalnik), vse vnose meseca izbrišeš z enim gumbom (z razveljavitvijo). Pogled A4: osebi druga ob drugi, kategorije pod njima. |
 | **Stanje na računih** (zasebno) | Stanje na računih po datumih: skupaj in sprememba od prejšnjega vpisa, razdelitev po kategorijah (privzeto prihranki, delnice, kripto; dodaš lahko svoje), najvišje in najnižje stanje v tekočem letu, graf stanja (ploščice po mesecih ali krivulja) in tabela po mesecih z rastjo proti lanskemu letu. Celotno tabelo prilepiš iz Excela. Vidi ga samo prijavljena oseba v svojem HUB-u. |
-| **Stanovanje** | **Dnevnik**: mejniki, dela, termini in plačila na eni časovnici, z naslednjim dogodkom in vsoto plačil. **Nakupi**: seznam večjih stvari po prostorih z ocenjenimi cenami. |
+| **Stanovanje** | **Dnevnik**: mejniki, dela, termini in plačila na eni časovnici, z naslednjim dogodkom in vsoto plačil. **Nakupi**: seznam večjih stvari po prostorih z ocenjenimi cenami. **Vzdrževanje**: ponavljajoča opravila (klima, napa, plinski grelnik …) z roki, zgodovino in tedenskim opomnikom po e-pošti. |
 | **Kalkulator kredita** | Obrok z vodenjem in paketom, gotovina ob nakupu, kreditna sposobnost in koliko ostane od plače. |
 | **Ponudbe bank** | Tri ponudbe drug ob drugi: gotovina, mesečno in skupaj preplačano. |
 | **Produkti banke** | Ali se zavarovanje ali paket splača zaradi nižje obrestne mere. |
@@ -44,6 +44,19 @@ V meniju so spredaj **Mesečni proračun**, **Stanje na računih** in **Stanovan
 - **Nakupi** so za pohištvo, aparate in material za prenovo, ne za živila: te vpisuj v Mesečni proračun. Ko stvar označiš kot kupljeno, potrdiš datum in plačani znesek in nakup je v dnevniku.
 - Zneski na tej strani se ne štejejo v Mesečni proračun.
 - Dnevnik in nakupe vidijo in urejajo vsi člani skupnega HUB-a. Vsak zapis ima svoj čas spremembe, zato se vpisi dveh ljudi združijo, tudi če shranita hkrati ali je ena naprava nekaj časa brez povezave. **Ponastavi vse** dnevnika ne izbriše.
+
+### Stanovanje: vzdrževanje
+
+- **Predlagana opravila:** na praznem seznamu izbereš, kar imaš, in jih dodaš naenkrat. Pogostosti so izhodišče: če navodila naprave pravijo drugače, veljajo navodila.
+- **Rok šteje od zadnje izvedbe.** Krogec ob opravilu ga označi kot opravljeno danes in izračuna naslednji rok. Če zamujaš, se zamakne tudi naslednji.
+- **Klik na opravilo** odpre pogostost, sezono (npr. filtri klime samo maj–september), navodilo in zgodovino. Datum in osebo lahko popraviš ali dodaš za nazaj.
+- Opravljena opravila ostanejo v svoji zgodovini, v Dnevnik ne gredo.
+
+**Opomnik po e-pošti.** HUB nima strežnika, zato sporočila pošilja skripta v tvojem Google računu (Google Apps Script, brezplačno), iz tvojega Gmaila. Vsako soboto med 8. in 9. uro pride eno sporočilo z opravili za naslednjih 7 dni in z zamujenimi. Če ni ničesar, sporočila ni. Nastavi ga enkrat en član: **Vzdrževanje → Opomnik po e-pošti → Nastavi**, navodila so v oknu.
+
+- Skripta dobi samo imena opravil, roke in navodila. V Google računu so nešifrirani, zato v navodila ne vpisuj zasebnih podatkov. Povezava in ključ skripte sta v HUB-u šifrirana.
+- HUB pošlje nov seznam ob vsaki spremembi opravil, ko je odprt. Prejemnike, dan in uro spremeniš v prvih vrsticah skripte, nato jo shraniš in še enkrat zaženeš funkcijo `nastavi`.
+- **Odklopi opomnik** izprazni seznam v skripti, zato sporočil ni več. Projekt nato lahko izbrišeš na script.google.com.
 
 ### Nastavitve: barvna shema
 
@@ -143,6 +156,7 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 - **S prijavo** so številke shranjene v Googlovi storitvi Firebase (Cloud Firestore), šifrirane v brskalniku. Berejo jih samo člani tvojega HUB-a. Skrbnik strani (lastnik Firebase projekta) številk ne vidi, vidi pa e-naslove uporabnikov.
 - **Stanje na računih** se s prijavo shrani šifrirano v tvoj zasebni zapis (`zasebno/<uid>`), ki ga ne vidijo člani skupnega HUB-a. Brez prijave ostane v tem brskalniku. Ob posodobitvi HUB-a v Firebase znova objavi `firestore.rules`, sicer se stanje ne shrani.
 - **Skeniraj račun**: sliko računa prebere brskalnik sam (Tesseract.js); slika in besedilo ne zapustita naprave. Ob prvi uporabi se z `cdn.jsdelivr.net` naložita bralnik (Tesseract.js 7.0.0) in slovenski jezikovni model (skupaj nekaj MB), brskalnik ju shrani za naslednjič.
+- **Opomnik za vzdrževanje** (samo če ga nastaviš): imena opravil, roki in navodila gredo nešifrirani v skripto v tvojem Google računu. Zneskov, dnevnika in drugih podatkov ne dobi.
 - Pisave se naložijo z Google Fonts. Knjižnice Firebase se naložijo z `gstatic.com`, samo ko je prijava nastavljena. Knjižnici za PDF se naložita s `cdnjs.cloudflare.com`, ko shraniš PDF.
 
 ## Datoteke
@@ -154,6 +168,7 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 | `defaults.js` | Začetne številke (primeri) |
 | `firebase-config.js` | Nastavitve Firebase (prazno = brez prijave) |
 | `racun.js` | Branje računa s kamere: izravnava senc in nagiba, bralnik besedila, dve branji |
+| `opomnik.js` | Opomnik za vzdrževanje: besedilo skripte za Google in pošiljanje seznama opravil |
 | `sifra.js` | Šifriranje v brskalniku: obnovitvena koda, ključi HUB-ov, AES-GCM |
 | `cloud.js` | Prijava in shranjevanje v Firebase |
 | `firestore.rules` | Varnostna pravila za Cloud Firestore |
@@ -164,6 +179,7 @@ Lastnik lahko člana odstrani, član lahko izstopi in se vrne v svoj HUB. Vsako 
 | `test_proracun.js` | Testi mesečnega proračuna, uvoza iz Google Sheeta, združevanja kategorij in branja računa (`node test_proracun.js`) |
 | `test_stanje.js` | Testi stanja na računih in uvoza iz Excela (`node test_stanje.js`) |
 | `test_dnevnik.js` | Testi dnevnika stanovanja, nakupov in združevanja zapisov z dveh naprav (`node test_dnevnik.js`) |
+| `test_vzdrzevanje.js` | Testi rokov, sezone in skripte za opomnik v posnemanem okolju Google (`node test_vzdrzevanje.js`) |
 | `test_sifra.js` | Testi šifriranja, obnovitvene kode in njene zamenjave (`node test_sifra.js`) |
 
 ## Omejitve

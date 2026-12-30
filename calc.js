@@ -871,6 +871,33 @@
     return { skupine, ostane: vs(se), kupljeno: vs(ku), skupaj: c2(vs(se) + vs(ku)), nekupljenih: se.length, kupljenih: ku.length, brezCene: se.filter((x) => !(+x.z > 0)).length };
   }
 
+  // ---------- VZDRŽEVANJE: ponavljajoča opravila ----------
+  // Seznam ima dve vrsti zapisov: opravilo { id, n, i, e: "t" teden | "m" mesec | "l" leto, od, do: meseci sezone (0 = vse leto), o, zac: prvi rok } in
+  // opravljeno { id, op: id opravila, d, kdo }. Vsaka izvedba je svoj zapis, zato se ob hkratnem vpisu dveh ljudi ne izgubi.
+  // Rok šteje od zadnje izvedbe, ne po koledarju: če opravilo zamuja, se zamakne tudi naslednje.
+  const datumIzD = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  function rokPo(d, i, e) {
+    const [y, m, dn] = d.split("-").map(Number), n = Math.max(1, Math.round(+i || 1));
+    if (e === "t") { const x = new Date(Date.UTC(y, m - 1, dn + 7 * n)); return datumIzD(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); }
+    const k = y * 12 + m - 1 + n * (e === "l" ? 12 : 1), ly = Math.floor(k / 12), lm = (k % 12) + 1; // 31. januar + 1 mesec = zadnji dan februarja
+    return datumIzD(ly, lm, Math.min(dn, new Date(Date.UTC(ly, lm, 0)).getUTCDate()));
+  }
+  function vSezoni(d, od, kon) { const m = +d.slice(5, 7); return !(+od && +kon) || (+od <= +kon ? m >= +od && m <= +kon : m >= +od || m <= +kon); }
+  function naslednjiRok(x, zad, D) {
+    const zacetek = (d) => { const y = +d.slice(0, 4), z = datumIzD(y, +x.od, 1); return z >= d ? z : datumIzD(y + 1, +x.od, 1); }; // prvi dan prihodnje sezone
+    let r = zad ? rokPo(zad, x.i, x.e) : x.zac || D;
+    if (!vSezoni(r, x.od, x.do)) r = zacetek(r);
+    if (r < D && !vSezoni(D, x.od, x.do)) r = zacetek(D); // zamujeno v sezoni, ki je mimo: počaka na naslednjo
+    return r;
+  }
+  function vzdrzevanje(seznam, D) {
+    const L = zivi(seznam).filter((x) => x.id !== "eposta"), op = L.filter((x) => !x.op).map((x) => {
+      const zg = L.filter((y) => y.op === x.id && y.d).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (+b.c || 0) - (+a.c || 0))), rok = naslednjiRok(x, zg.length ? zg[0].d : "", D);
+      return { x, zg, rok, dni: dniDo(D, rok) };
+    }).sort((a, b) => (a.rok < b.rok ? -1 : a.rok > b.rok ? 1 : 0));
+    return { vsa: op, zamuja: op.filter((q) => q.dni < 0), kmalu: op.filter((q) => q.dni >= 0 && q.dni <= 7), pozneje: op.filter((q) => q.dni > 7) };
+  }
+
   // celi odstotki, ki se seštejejo v 100 (največji ostanki dobijo manjkajoče točke); null, če je vsota 0 ali je kateri znesek negativen
   function odstotki(zneski) {
     const v = zneski.map((x) => +x || 0), vs = v.reduce((a, b) => a + b, 0);
@@ -880,7 +907,7 @@
     return o;
   }
 
-  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, porabaPoDnevih, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, stanjeMeseci, odstotki, uvozStanja, vrstaPoImenu, dnevnik, dniDo, nakupi, zdruziZapise, PRIVZETE_VRSTE };
+  const api = { pmt, rate, kredit, ponudbe, produkti, prenova, stanovanji, odplacilo, odplaciloOsebe, zapadlost, proracun, porabaPoDnevih, mesecPremik, katKljuc, podvojeneKategorije, zdruziKategorije, zdruziEnake, racunIzOcr, kategorijaZaOpis, zdruziBranji, znesekIz, datumIz, uvozVrstice, uvozZgodovine, lastnaSredstva, stanjeRacunov, stanjeMeseci, odstotki, uvozStanja, vrstaPoImenu, dnevnik, dniDo, nakupi, zdruziZapise, rokPo, vSezoni, naslednjiRok, vzdrzevanje, PRIVZETE_VRSTE };
   if (typeof module !== "undefined") module.exports = api;
   root.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);
